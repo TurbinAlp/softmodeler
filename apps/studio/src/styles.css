@@ -29,6 +29,55 @@
   display: none !important;
 }
 
+/* Breadcrumbs for subprocess drill-down navigation */
+.bjs-breadcrumbs {
+  top: 12px !important;
+  left: 12px !important;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+  padding: 6px 12px !important;
+  border: 1.5px solid #D1DAE0;
+  box-shadow: 0 2px 8px rgba(61, 90, 108, 0.1);
+}
+
+.bjs-breadcrumbs li a {
+  color: #5B7A8C !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  font-family: inherit !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease;
+}
+
+.bjs-breadcrumbs li a:hover {
+  color: #3D5A6C !important;
+}
+
+.bjs-breadcrumbs li:last-of-type a {
+  color: #1A1A1A !important;
+  font-weight: 600 !important;
+}
+
+.bjs-breadcrumbs li:not(:first-child)::before {
+  content: "›" !important;
+  color: #5B7A8C !important;
+  margin: 0 6px !important;
+  font-size: 14px !important;
+}
+
+/* Drilldown overlay on collapsed subprocesses */
+.bjs-drilldown {
+  cursor: pointer !important;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.bjs-drilldown:hover {
+  opacity: 1;
+}
+
 .djs-context-pad {
   z-index: 20 !important;
 }
