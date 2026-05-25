@@ -8,6 +8,7 @@ import {
   Redo2,
   Code,
   AlertTriangle,
+  PanelRight,
 } from "lucide-react";
 import { useEditorStore } from "../store/editor-store.js";
 import { FileMenu } from "./FileMenu.js";
@@ -20,8 +21,10 @@ export function TopBar() {
     validationIssues,
     showXmlViewer,
     showValidationPanel,
+    showPropertiesPanel,
     toggleXmlViewer,
     toggleValidationPanel,
+    togglePropertiesPanel,
   } = useEditorStore();
 
   const errorCount = validationIssues.filter((i) => i.severity === "error").length;
@@ -90,6 +93,15 @@ export function TopBar() {
           tooltip="XML Viewer (Ctrl+E)"
         >
           <Code size={16} />
+        </IconButton>
+
+        <IconButton
+          variant={showPropertiesPanel ? "secondary" : "ghost"}
+          size="sm"
+          onClick={togglePropertiesPanel}
+          tooltip="Properties Panel"
+        >
+          <PanelRight size={16} />
         </IconButton>
       </div>
     </header>

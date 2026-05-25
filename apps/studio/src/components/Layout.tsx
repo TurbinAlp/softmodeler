@@ -3,23 +3,14 @@ import type { ValidationIssue } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { TopBar } from "./TopBar.js";
 import { Toolbar } from "./Toolbar.js";
+import { PalettePanel } from "./PalettePanel.js";
 import { ValidationPanel } from "./ValidationPanel.js";
 import { XmlViewer } from "./XmlViewer.js";
 
 interface LayoutProps {
-  /** Callback when a property is changed in the properties panel */
   onPropertyChange: (changes: Record<string, any>) => void;
 }
 
-/**
- * Main application layout rendered as an absolute overlay on top of the bpmn-js canvas.
- *
- * Structure:
- * - Top: TopBar (48px)
- * - Center: transparent pass-through for the bpmn-js canvas (pointer-events: none)
- * - Right: PropertiesPanel (320px, collapsible) and/or XML viewer (480px, collapsible)
- * - Bottom: ValidationPanel (200px, collapsible)
- */
 export function Layout({ onPropertyChange }: LayoutProps) {
   const {
     selectedElement,
@@ -42,6 +33,11 @@ export function Layout({ onPropertyChange }: LayoutProps) {
 
       {/* Main content area */}
       <div className="flex flex-1 min-h-0">
+        {/* Left: Custom palette panel */}
+        <div className="pointer-events-auto shrink-0 h-full">
+          <PalettePanel />
+        </div>
+
         {/* Center: canvas region + bottom panel */}
         <div className="relative flex flex-1 flex-col min-w-0">
           {/* Transparent pass-through so bpmn-js canvas receives mouse events */}

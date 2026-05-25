@@ -22,9 +22,9 @@
   height: 100% !important;
 }
 
-/* bpmn-js palette and context pad must sit above the UI overlay */
+/* Hide the default bpmn-js palette — we use our own custom React palette */
 .djs-palette {
-  z-index: 20 !important;
+  display: none !important;
 }
 
 .djs-context-pad {
