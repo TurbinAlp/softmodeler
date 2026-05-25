@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "bpmn-js/dist/assets/diagram-js.css";
+@import "bpmn-js/dist/assets/bpmn-js.css";
+@import "bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css";
+
+@theme {
+  --color-slate-blue: #3D5A6C;
+  --color-slate-blue-soft: #5B7A8C;
+  --color-slate-blue-faint: #E8EEF2;
+  --color-sage-green: #6B8270;
+  --color-sage-green-soft: #8AA092;
+  --color-sage-green-faint: #ECF1EE;
+  --color-off-white: #F8F9FA;
+  --color-sm-black: #1A1A1A;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+}
+
+/* Ensure the bpmn-js container fills its parent */
+.bjs-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* bpmn-js palette and context pad must sit above the UI overlay */
+.djs-palette {
+  z-index: 20 !important;
+}
+
+.djs-context-pad {
+  z-index: 20 !important;
+}
+
+.djs-popup {
+  z-index: 25 !important;
+}
+
+.djs-direct-editing-parent {
+  z-index: 20 !important;
+}
+
+/* Hide the default bpmn-js powered-by logo */
+.bjs-powered-by {
+  display: none !important;
+}
