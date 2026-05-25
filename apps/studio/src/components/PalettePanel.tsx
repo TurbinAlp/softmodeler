@@ -2,13 +2,14 @@ import { useCallback, useRef, useState } from "react";
 import { useModeler } from "@softmodeler/modeler-core";
 import {
   IconButton,
-  Separator,
 } from "@softmodeler/ui-kit";
 import {
   ChevronDown,
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
+  X,
   GripVertical,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -81,7 +82,7 @@ interface PaletteGroup {
   items: PaletteItem[];
 }
 
-const I = 20; // icon size
+const I = 18; // icon size
 
 const PALETTE_GROUPS: PaletteGroup[] = [
   {
@@ -188,12 +189,12 @@ const PALETTE_GROUPS: PaletteGroup[] = [
 function PaletteItemRow({ item, onDragCreate }: { item: PaletteItem; onDragCreate: (item: PaletteItem, event: React.MouseEvent) => void }) {
   return (
     <button
-      className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] font-medium text-gray-900 hover:bg-slate-blue-faint hover:text-slate-blue transition-colors cursor-grab active:cursor-grabbing"
+      className="sm-palette-item"
       onMouseDown={(e) => onDragCreate(item, e)}
       title={item.label}
     >
-      <span className="shrink-0 text-gray-800">{item.icon}</span>
-      <span className="truncate">{item.label}</span>
+      <span className="sm-palette-item-icon">{item.icon}</span>
+      <span className="sm-palette-item-label">{item.label}</span>
     </button>
   );
 }
@@ -210,17 +211,19 @@ function PaletteGroupSection({
   onDragCreate: (item: PaletteItem, event: React.MouseEvent) => void;
 }) {
   return (
-    <div>
+    <div className="sm-palette-group">
       <button
         onClick={onToggle}
-        className="flex w-full items-center gap-1.5 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-700 hover:text-slate-blue hover:bg-gray-50 transition-colors"
+        className="sm-palette-group-header"
       >
-        {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        <span>{group.label}</span>
-        <span className="ml-auto text-[10px] font-medium text-gray-500">{group.items.length}</span>
+        <span className="sm-palette-group-chevron">
+          {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+        </span>
+        <span className="sm-palette-group-label">{group.label}</span>
+        <span className="sm-palette-group-count">{group.items.length}</span>
       </button>
       {expanded && (
-        <div className="pb-1">
+        <div className="sm-palette-group-items">
           {group.items.map((item) => (
             <PaletteItemRow key={item.id} item={item} onDragCreate={onDragCreate} />
           ))}
@@ -236,8 +239,9 @@ export function PalettePanel() {
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
     () => new Set(),
   );
-  const [width, setWidth] = useState(220);
+  const [width, setWidth] = useState(230);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
 
   const toggleGroup = useCallback((groupId: string) => {
@@ -296,7 +300,7 @@ export function PalettePanel() {
       const handleMouseMove = (ev: MouseEvent) => {
         if (!resizeRef.current) return;
         const delta = ev.clientX - resizeRef.current.startX;
-        const newWidth = Math.max(160, Math.min(400, resizeRef.current.startWidth + delta));
+        const newWidth = Math.max(180, Math.min(400, resizeRef.current.startWidth + delta));
         setWidth(newWidth);
       };
 
@@ -323,78 +327,85 @@ export function PalettePanel() {
 
   if (collapsed) {
     return (
-      <div className="flex flex-col items-center bg-white border-r border-gray-200 py-2 w-10 shrink-0">
+      <div className="sm-palette-collapsed">
         <IconButton
           variant="ghost"
           size="sm"
           onClick={() => setCollapsed(false)}
           tooltip="Show Palette"
         >
-          <PanelLeftOpen size={16} />
+          <PanelLeftOpen size={16} style={{ color: "#3D5A6C" }} />
         </IconButton>
       </div>
     );
   }
 
   return (
-    <div className="relative flex h-full shrink-0" style={{ width }}>
-      <div className="flex h-full w-full flex-col border-r border-gray-200 bg-white overflow-hidden">
+    <div className="sm-palette-root" style={{ width }}>
+      <div className="sm-palette-container">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-2 py-1.5 shrink-0">
-          <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
-            Palette
-          </span>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            onClick={() => setCollapsed(true)}
-            tooltip="Hide Palette"
-          >
-            <PanelLeftClose size={14} />
-          </IconButton>
-        </div>
+        <div className="sm-palette-header">
+          <div className="sm-palette-title-row">
+            <span className="sm-palette-title">Elements</span>
+            <button
+              className="sm-palette-close"
+              onClick={() => setCollapsed(true)}
+              title="Hide Palette"
+            >
+              <PanelLeftClose size={14} />
+            </button>
+          </div>
 
-        {/* Search */}
-        <div className="border-b border-gray-200 px-2 py-1.5 shrink-0">
-          <input
-            type="text"
-            placeholder="Search elements..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-900 placeholder:text-gray-500 focus:border-slate-blue focus:outline-none focus:ring-1 focus:ring-slate-blue"
-          />
+          {/* Search */}
+          <div className={`sm-palette-search ${searchFocused ? "focused" : ""}`}>
+            <Search size={13} className="sm-palette-search-icon" />
+            <input
+              type="text"
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
+              className="sm-palette-search-input"
+            />
+            {searchQuery && (
+              <button
+                className="sm-palette-search-clear"
+                onClick={() => setSearchQuery("")}
+              >
+                <X size={11} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Groups - scrollable */}
-        <div className="flex-1 min-h-0 overflow-y-auto">
-          <div className="py-1">
-            {filteredGroups.map((group, idx) => (
-              <div key={group.id}>
-                {idx > 0 && <Separator className="my-1" />}
-                <PaletteGroupSection
-                  group={group}
-                  expanded={searchQuery.trim() ? true : expandedGroups.has(group.id)}
-                  onToggle={() => toggleGroup(group.id)}
-                  onDragCreate={handleDragCreate}
-                />
-              </div>
-            ))}
-            {filteredGroups.length === 0 && (
-              <div className="px-3 py-4 text-center text-xs text-gray-500">
-                No elements found
-              </div>
-            )}
-          </div>
+        <div className="sm-palette-body">
+          {filteredGroups.map((group) => (
+            <PaletteGroupSection
+              key={group.id}
+              group={group}
+              expanded={searchQuery.trim() ? true : expandedGroups.has(group.id)}
+              onToggle={() => toggleGroup(group.id)}
+              onDragCreate={handleDragCreate}
+            />
+          ))}
+          {filteredGroups.length === 0 && (
+            <div className="sm-palette-empty">
+              <Search size={16} style={{ opacity: 0.3 }} />
+              <span>No matches</span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Resize handle */}
       <div
-        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-slate-blue/20 active:bg-slate-blue/30 z-10"
+        className="sm-palette-resize"
         onMouseDown={handleResizeStart}
       >
-        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 left-1/2">
-          <GripVertical size={10} className="text-gray-300" />
+        <div className="sm-palette-resize-grip">
+          <GripVertical size={10} />
         </div>
       </div>
     </div>
