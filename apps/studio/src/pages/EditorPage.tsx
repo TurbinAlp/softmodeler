@@ -360,6 +360,57 @@ function EditorShell() {
             }
           }
 
+          // --- Form fields (flowable:FormProperty) ---
+          if (key === "__addFormField") {
+            const { enumValues, ...attrs } = value as any;
+            if (!bo.extensionElements) {
+              bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
+              bo.extensionElements.$parent = bo;
+            }
+            const fp = moddle.create("flowable:FormProperty", attrs);
+            fp.$parent = bo.extensionElements;
+            if (enumValues && enumValues.length > 0) {
+              fp.values = enumValues.map((ev: any) => {
+                const v = moddle.create("flowable:Value", { id: ev.id, name: ev.name });
+                v.$parent = fp;
+                return v;
+              });
+            }
+            bo.extensionElements.values.push(fp);
+            modeling.updateProperties(sel, {});
+          }
+
+          if (key === "__updateFormField") {
+            const { index, enumValues, ...attrs } = value as any;
+            const formProps = bo.extensionElements?.values?.filter(
+              (e: any) => e.$type === "flowable:FormProperty",
+            ) ?? [];
+            const fp = formProps[index];
+            if (fp) {
+              Object.assign(fp, attrs);
+              if (enumValues !== undefined) {
+                fp.values = enumValues.map((ev: any) => {
+                  const v = moddle.create("flowable:Value", { id: ev.id, name: ev.name });
+                  v.$parent = fp;
+                  return v;
+                });
+              }
+            }
+            modeling.updateProperties(sel, {});
+          }
+
+          if (key === "__removeFormField") {
+            const formProps = bo.extensionElements?.values?.filter(
+              (e: any) => e.$type === "flowable:FormProperty",
+            ) ?? [];
+            const toRemove = formProps[value as number];
+            if (toRemove && bo.extensionElements?.values) {
+              const idx = bo.extensionElements.values.indexOf(toRemove);
+              if (idx >= 0) bo.extensionElements.values.splice(idx, 1);
+            }
+            modeling.updateProperties(sel, {});
+          }
+
           // --- Call Activity in/out parameters ---
           if (key === "__addCallActivityIn" || key === "__addCallActivityOut") {
             if (!bo.extensionElements) {

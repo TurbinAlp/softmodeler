@@ -7,6 +7,7 @@ export type {
   FlowableField,
   FlowableExecutionListener,
   FlowableTaskListener,
+  FlowableValue,
   FlowableFormProperty,
   FlowableHttpRequestHandler,
   FlowableHttpResponseHandler,

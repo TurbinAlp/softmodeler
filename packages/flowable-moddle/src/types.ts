@@ -50,16 +50,24 @@ export interface FlowableTaskListener {
   fields?: FlowableField[];
 }
 
+export interface FlowableValue {
+  id?: string;
+  name?: string;
+}
+
 export interface FlowableFormProperty {
   id?: string;
   name?: string;
   type?: string;
   expression?: string;
   variable?: string;
+  default?: string;
+  defaultExpression?: string;
   required?: string;
   readable?: string;
   writable?: string;
   datePattern?: string;
+  values?: FlowableValue[];
 }
 
 export interface FlowableHttpRequestHandler {
