@@ -32,7 +32,9 @@ export function SoftModelerCanvas({
   onChangeRef.current = onChange;
 
   useEffect(() => {
-    // StrictMode guard: skip if already initialised during this component's lifetime.
+    // StrictMode guard: in dev, React mounts → unmounts → remounts.
+    // bpmn-js cannot survive destroy + re-create on the same container,
+    // so we skip the first mount and only initialise on the second.
     if (initGuardRef.current) return;
     initGuardRef.current = true;
 
@@ -76,16 +78,8 @@ export function SoftModelerCanvas({
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     eventBus.on('commandStack.changed', handleChanged);
 
-    return () => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      eventBus.off('commandStack.changed', handleChanged);
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      instance.destroy();
-      modelerRef.current = null;
-      initGuardRef.current = false;
-      setModeler(null);
-    };
-    // initialXml is intentionally read only on mount — changing it after mount is not supported.
+    // No cleanup — bpmn-js Modeler does not support destroy + re-create
+    // on the same DOM container, and StrictMode would cause that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
