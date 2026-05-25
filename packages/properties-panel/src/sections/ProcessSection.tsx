@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Input } from "@softmodeler/ui-kit";
+import { Switch } from "@softmodeler/ui-kit";
+import { PropertyInput } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface ProcessSectionProps {
@@ -14,17 +15,34 @@ export const ProcessSection: React.FC<ProcessSectionProps> = ({
 }) => {
   return (
     <div className="flex flex-col gap-2">
-      <Input
+      <div className="flex items-center justify-between">
+        <label className="text-body font-medium text-sm-gray-700">
+          Executable
+        </label>
+        <Switch
+          checked={element.isExecutable ?? false}
+          onCheckedChange={(checked) =>
+            onChange({ isExecutable: checked === true })
+          }
+        />
+      </div>
+      <PropertyInput
         label="Candidate Starter Users"
         value={element.candidateStarterUsers ?? ""}
         placeholder="Comma-separated user IDs"
-        onChange={(e) => onChange({ candidateStarterUsers: e.target.value })}
+        onCommit={(v) => onChange({ "flowable:candidateStarterUsers": v })}
       />
-      <Input
+      <PropertyInput
         label="Candidate Starter Groups"
         value={element.candidateStarterGroups ?? ""}
         placeholder="Comma-separated group IDs"
-        onChange={(e) => onChange({ candidateStarterGroups: e.target.value })}
+        onCommit={(v) => onChange({ "flowable:candidateStarterGroups": v })}
+      />
+      <PropertyInput
+        label="History Time To Live"
+        value={element.historyTimeToLive ?? ""}
+        placeholder="e.g. P180D (180 days)"
+        onCommit={(v) => onChange({ "flowable:historyTimeToLive": v })}
       />
     </div>
   );

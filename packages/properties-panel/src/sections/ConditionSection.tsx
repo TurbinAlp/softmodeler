@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Textarea } from "@softmodeler/ui-kit";
+import { PropertyTextarea } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface ConditionSectionProps {
@@ -22,14 +22,12 @@ export const ConditionSection: React.FC<ConditionSectionProps> = ({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-1">
-        <Textarea
+        <PropertyTextarea
           label="Condition Expression"
           value={conditionBody}
           placeholder="e.g. ${approved == true}"
           rows={4}
-          onChange={(e) =>
-            onChange({ "conditionExpression.body": e.target.value })
-          }
+          onCommit={(v) => onChange({ "__conditionExpression": v })}
         />
         {conditionError && (
           <p className="text-micro text-slate-blue underline">

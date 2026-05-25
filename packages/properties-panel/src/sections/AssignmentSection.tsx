@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Input } from "@softmodeler/ui-kit";
+import { PropertyInput } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface AssignmentSectionProps {
@@ -20,11 +20,11 @@ export const AssignmentSection: React.FC<AssignmentSectionProps> = ({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-1">
-        <Input
+        <PropertyInput
           label="Assignee"
           value={element.assignee ?? ""}
           placeholder="e.g. ${initiator}"
-          onChange={(e) => onChange({ assignee: e.target.value })}
+          onCommit={(v) => onChange({ assignee: v })}
         />
         {assignmentError && (
           <p className="text-micro text-slate-blue underline">
@@ -32,36 +32,36 @@ export const AssignmentSection: React.FC<AssignmentSectionProps> = ({
           </p>
         )}
       </div>
-      <Input
+      <PropertyInput
         label="Candidate Users"
         value={element.candidateUsers ?? ""}
         placeholder="Comma-separated user IDs"
-        onChange={(e) => onChange({ candidateUsers: e.target.value })}
+        onCommit={(v) => onChange({ candidateUsers: v })}
       />
-      <Input
+      <PropertyInput
         label="Candidate Groups"
         value={element.candidateGroups ?? ""}
         placeholder="Comma-separated group IDs"
-        onChange={(e) => onChange({ candidateGroups: e.target.value })}
+        onCommit={(v) => onChange({ candidateGroups: v })}
       />
-      <Input
+      <PropertyInput
         label="Form Key"
         value={element.formKey ?? ""}
         placeholder="e.g. myForm"
-        onChange={(e) => onChange({ formKey: e.target.value })}
+        onCommit={(v) => onChange({ formKey: v })}
       />
-      <Input
+      <PropertyInput
         label="Due Date"
         value={element.dueDate ?? ""}
         placeholder="e.g. ${dueDate} or ISO date"
-        onChange={(e) => onChange({ dueDate: e.target.value })}
+        onCommit={(v) => onChange({ dueDate: v })}
       />
-      <Input
+      <PropertyInput
         label="Priority"
         type="number"
         value={element.priority ?? ""}
         placeholder="e.g. 50"
-        onChange={(e) => onChange({ priority: e.target.value })}
+        onCommit={(v) => onChange({ priority: v })}
       />
     </div>
   );

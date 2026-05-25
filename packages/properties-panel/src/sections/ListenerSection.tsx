@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-  Input,
   Button,
   Select,
   SelectTrigger,
@@ -8,18 +7,13 @@ import {
   SelectContent,
   SelectItem,
 } from "@softmodeler/ui-kit";
+import { PropertyInput } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface ListenerSectionProps {
   element: any;
   onChange: (changes: Record<string, any>) => void;
   validationIssues?: ValidationIssue[];
-}
-
-interface ListenerEntry {
-  event: string;
-  implementationType: "class" | "expression" | "delegateExpression";
-  implementationValue: string;
 }
 
 const EXECUTION_EVENTS = ["start", "end", "take"];
@@ -47,13 +41,12 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
   const availableEvents = isTask ? TASK_EVENTS : EXECUTION_EVENTS;
 
   const handleAdd = () => {
-    const newListener: ListenerEntry = {
-      event: availableEvents[0] ?? "start",
-      implementationType: "class",
-      implementationValue: "",
-    };
     onChange({
-      __addListener: newListener,
+      __addListener: {
+        listenerType: isTask ? "flowable:TaskListener" : "flowable:ExecutionListener",
+        event: availableEvents[0] ?? "start",
+        class: "",
+      },
     });
   };
 
@@ -67,7 +60,7 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
     value: string
   ) => {
     onChange({
-      __updateListener: { index, field, value },
+      __updateListener: { index, [field]: value },
     });
   };
 
@@ -123,32 +116,28 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
               </SelectContent>
             </Select>
           </div>
-          <Input
+          <PropertyInput
             label="Class"
             value={listener.class ?? ""}
             placeholder="e.g. com.example.MyListener"
-            onChange={(e) =>
-              handleListenerChange(index, "class", e.target.value)
+            onCommit={(v) =>
+              handleListenerChange(index, "class", v)
             }
           />
-          <Input
+          <PropertyInput
             label="Expression"
             value={listener.expression ?? ""}
             placeholder="e.g. ${myBean.notify()}"
-            onChange={(e) =>
-              handleListenerChange(index, "expression", e.target.value)
+            onCommit={(v) =>
+              handleListenerChange(index, "expression", v)
             }
           />
-          <Input
+          <PropertyInput
             label="Delegate Expression"
             value={listener.delegateExpression ?? ""}
             placeholder="e.g. ${myDelegate}"
-            onChange={(e) =>
-              handleListenerChange(
-                index,
-                "delegateExpression",
-                e.target.value
-              )
+            onCommit={(v) =>
+              handleListenerChange(index, "delegateExpression", v)
             }
           />
         </div>

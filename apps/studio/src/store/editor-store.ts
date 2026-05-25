@@ -19,6 +19,8 @@ export interface EditorState {
   showValidationPanel: boolean;
   showPropertiesPanel: boolean;
   toasts: ToastMessage[];
+  /** Bumped on every element property change to force re-render of properties panel */
+  propertyRevision: number;
 
   setCurrentXml: (xml: string) => void;
   setFileName: (name: string) => void;
@@ -27,6 +29,7 @@ export interface EditorState {
   toggleXmlViewer: () => void;
   toggleValidationPanel: () => void;
   togglePropertiesPanel: () => void;
+  bumpPropertyRevision: () => void;
   markClean: () => void;
   resetToDefault: () => void;
   addToast: (toast: Omit<ToastMessage, "id">) => void;
@@ -45,6 +48,7 @@ export const useEditorStore = create<EditorState>((set) => ({
   showValidationPanel: false,
   showPropertiesPanel: true,
   toasts: [],
+  propertyRevision: 0,
 
   setCurrentXml: (xml: string) =>
     set({ currentXml: xml, isDirty: true }),
@@ -66,6 +70,9 @@ export const useEditorStore = create<EditorState>((set) => ({
 
   togglePropertiesPanel: () =>
     set((s) => ({ showPropertiesPanel: !s.showPropertiesPanel })),
+
+  bumpPropertyRevision: () =>
+    set((s) => ({ propertyRevision: s.propertyRevision + 1 })),
 
   markClean: () =>
     set({ isDirty: false }),

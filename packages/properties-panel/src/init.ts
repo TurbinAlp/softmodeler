@@ -13,6 +13,12 @@ import { multiInstanceProviders } from "./providers/MultiInstanceProvider.js";
 import { asyncProviders } from "./providers/AsyncProvider.js";
 import { sequenceFlowProvider } from "./providers/SequenceFlowProvider.js";
 import { processProvider } from "./providers/ProcessProvider.js";
+import { eventDefinitionProviders } from "./providers/EventDefinitionProvider.js";
+import { flowableTaskProvider } from "./providers/FlowableTaskProvider.js";
+import { callActivityProvider } from "./providers/CallActivityProvider.js";
+import { sendTaskProvider, receiveTaskProvider } from "./providers/SendReceiveProvider.js";
+import { businessRuleProvider } from "./providers/BusinessRuleProvider.js";
+import { textAnnotationProvider } from "./providers/TextAnnotationProvider.js";
 
 // Register general providers for all element types
 for (const provider of generalProviders) {
@@ -22,9 +28,19 @@ for (const provider of generalProviders) {
 // Register type-specific providers
 registerProvider(userTaskProvider);
 registerProvider(serviceTaskProvider);
+registerProvider(flowableTaskProvider);
 registerProvider(scriptTaskProvider);
+registerProvider(callActivityProvider);
+registerProvider(sendTaskProvider);
+registerProvider(receiveTaskProvider);
+registerProvider(businessRuleProvider);
+registerProvider(textAnnotationProvider);
 
 for (const provider of gatewayProviders) {
+  registerProvider(provider);
+}
+
+for (const provider of eventDefinitionProviders) {
   registerProvider(provider);
 }
 

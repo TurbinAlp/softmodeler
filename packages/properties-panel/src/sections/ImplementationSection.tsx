@@ -1,12 +1,12 @@
 import * as React from "react";
 import {
-  Input,
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
 } from "@softmodeler/ui-kit";
+import { PropertyInput } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface ImplementationSectionProps {
@@ -41,13 +41,11 @@ export const ImplementationSection: React.FC<ImplementationSectionProps> = ({
   const handleTypeChange = (value: string) => {
     const newType = value as ImplType;
     setImplType(newType);
-    // Clear all implementation fields and set the new one
     onChange({
-      class: undefined,
-      expression: undefined,
-      delegateExpression: undefined,
-      type: undefined,
-      [newType]: element[implType] ?? "",
+      __implTypeChange: {
+        newType,
+        currentValue: element[implType] ?? "",
+      },
     });
   };
 
@@ -86,21 +84,21 @@ export const ImplementationSection: React.FC<ImplementationSectionProps> = ({
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Input
+        <PropertyInput
           label={labelMap[implType]}
           value={element[implType] ?? ""}
           placeholder={placeholderMap[implType]}
-          onChange={(e) => onChange({ [implType]: e.target.value })}
+          onCommit={(v) => onChange({ [implType]: v })}
         />
         {implError && (
           <p className="text-micro text-slate-blue underline">{implError}</p>
         )}
       </div>
-      <Input
+      <PropertyInput
         label="Result Variable"
         value={element.resultVariableName ?? ""}
         placeholder="Variable name for result"
-        onChange={(e) => onChange({ resultVariableName: e.target.value })}
+        onCommit={(v) => onChange({ resultVariableName: v })}
       />
     </div>
   );

@@ -1,12 +1,12 @@
 import * as React from "react";
 import {
-  Input,
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
 } from "@softmodeler/ui-kit";
+import { PropertyInput } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface MultiInstanceSectionProps {
@@ -53,32 +53,28 @@ export const MultiInstanceSection: React.FC<MultiInstanceSectionProps> = ({
       </div>
       {miType !== "none" && (
         <>
-          <Input
+          <PropertyInput
             label="Collection"
             value={mi?.collection ?? ""}
             placeholder="e.g. ${myCollection}"
-            onChange={(e) =>
-              onChange({ "loopCharacteristics.collection": e.target.value })
+            onCommit={(v) =>
+              onChange({ "__loopCharacteristics.collection": v })
             }
           />
-          <Input
+          <PropertyInput
             label="Element Variable"
             value={mi?.elementVariable ?? ""}
             placeholder="e.g. item"
-            onChange={(e) =>
-              onChange({
-                "loopCharacteristics.elementVariable": e.target.value,
-              })
+            onCommit={(v) =>
+              onChange({ "__loopCharacteristics.elementVariable": v })
             }
           />
-          <Input
+          <PropertyInput
             label="Completion Condition"
             value={mi?.completionCondition?.body ?? ""}
             placeholder="e.g. ${nrOfCompletedInstances/nrOfInstances >= 0.5}"
-            onChange={(e) =>
-              onChange({
-                "loopCharacteristics.completionCondition": e.target.value,
-              })
+            onCommit={(v) =>
+              onChange({ "__loopCharacteristics.completionCondition": v })
             }
           />
         </>

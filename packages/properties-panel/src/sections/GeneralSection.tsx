@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Input, Textarea } from "@softmodeler/ui-kit";
+import { Input } from "@softmodeler/ui-kit";
+import { PropertyInput, PropertyTextarea } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface GeneralSectionProps {
@@ -30,26 +31,22 @@ export const GeneralSection: React.FC<GeneralSectionProps> = ({
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <Input
+        <PropertyInput
           label="Name"
           value={element.name ?? ""}
           placeholder="Enter element name"
-          onChange={(e) => onChange({ name: e.target.value })}
+          onCommit={(v) => onChange({ name: v })}
         />
         {nameError && (
           <p className="text-micro text-slate-blue underline">{nameError}</p>
         )}
       </div>
-      <Textarea
+      <PropertyTextarea
         label="Documentation"
         value={element.documentation?.[0]?.text ?? ""}
         placeholder="Enter documentation"
         rows={3}
-        onChange={(e) =>
-          onChange({
-            "documentation": e.target.value,
-          })
-        }
+        onCommit={(v) => onChange({ "__documentation": v })}
       />
     </div>
   );

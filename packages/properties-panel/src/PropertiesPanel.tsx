@@ -21,6 +21,8 @@ export interface PropertiesPanelProps {
   onPropertyChange: (changes: Record<string, any>) => void;
   /** Validation issues to display, filtered to the selected element. */
   validationIssues?: ValidationIssue[];
+  /** Revision counter — forces re-render when element properties change in-place. */
+  revision?: number;
 }
 
 export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
@@ -36,7 +38,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
     );
   }
 
-  const elementType: string = element.$type ?? "";
+  // bpmn-js shape elements store BPMN properties on element.businessObject.
+  // Sections need the businessObject to read values like name, assignee, etc.
+  const bo = element.businessObject ?? element;
+  const elementType: string = element.type ?? bo.$type ?? "";
   const providers = getProviders(elementType);
 
   // Collect all sections from matching providers
@@ -44,7 +49,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
 
   // Filter validation issues for this element
   const elementIssues = validationIssues.filter(
-    (v) => v.elementId === element.id
+    (v) => v.elementId === (element.id ?? bo.id)
   );
 
   // Determine which accordion items should be open by default
@@ -57,7 +62,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
     <div className="flex h-full flex-col bg-white">
       <div className="border-b border-sm-gray-200 px-4 py-3">
         <h2 className="text-body font-medium text-sm-gray-700">
-          {element.name || element.id || "Properties"}
+          {bo.name || element.id || "Properties"}
         </h2>
         <p className="text-micro text-sm-gray-500">{elementType}</p>
       </div>
@@ -71,7 +76,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                 </AccordionTrigger>
                 <AccordionContent>
                   <section.component
-                    element={element}
+                    element={bo}
                     onChange={onPropertyChange}
                     validationIssues={elementIssues}
                   />
@@ -85,7 +90,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                 </AccordionTrigger>
                 <AccordionContent>
                   <ValidationSection
-                    element={element}
+                    element={bo}
                     onChange={onPropertyChange}
                     validationIssues={elementIssues}
                   />

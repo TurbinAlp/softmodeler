@@ -21,6 +21,7 @@ export function Layout({ onPropertyChange }: LayoutProps) {
     showPropertiesPanel,
     toasts,
     dismissToast,
+    propertyRevision,
   } = useEditorStore();
 
   const elementIssues: ValidationIssue[] = selectedElement
@@ -71,6 +72,7 @@ export function Layout({ onPropertyChange }: LayoutProps) {
               element={selectedElement}
               onPropertyChange={onPropertyChange}
               validationIssues={elementIssues}
+              revision={propertyRevision}
             />
           </div>
         )}

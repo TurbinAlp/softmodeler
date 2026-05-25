@@ -1,12 +1,12 @@
 import * as React from "react";
 import {
-  Textarea,
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
 } from "@softmodeler/ui-kit";
+import { PropertyTextarea } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface ScriptSectionProps {
@@ -47,13 +47,13 @@ export const ScriptSection: React.FC<ScriptSectionProps> = ({
           <p className="text-micro text-slate-blue underline">{formatError}</p>
         )}
       </div>
-      <Textarea
+      <PropertyTextarea
         label="Script"
         value={element.script ?? ""}
         placeholder="Enter script body"
         rows={8}
         className="font-mono text-micro"
-        onChange={(e) => onChange({ script: e.target.value })}
+        onCommit={(v) => onChange({ script: v })}
       />
     </div>
   );
