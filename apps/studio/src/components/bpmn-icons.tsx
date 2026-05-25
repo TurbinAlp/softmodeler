@@ -161,12 +161,12 @@ function IntermediateCircles({ dashed = false }: { dashed?: boolean }) {
       <circle
         cx={C} cy={C} r={R}
         stroke="currentColor" strokeWidth={1.5} fill="none"
-        strokeDasharray={dashed ? "3 2" : undefined}
+        strokeDasharray={dashed ? "4 3" : undefined}
       />
       <circle
         cx={C} cy={C} r={Ri}
         stroke="currentColor" strokeWidth={1} fill="none"
-        strokeDasharray={dashed ? "3 2" : undefined}
+        strokeDasharray={dashed ? "4 3" : undefined}
       />
     </>
   );

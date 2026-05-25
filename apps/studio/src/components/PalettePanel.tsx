@@ -26,12 +26,6 @@ import {
   IntermediateCatchSignalIcon,
   IntermediateThrowMessageIcon,
   IntermediateThrowSignalIcon,
-  // Boundary Events
-  BoundaryTimerIcon,
-  BoundaryMessageIcon,
-  BoundaryErrorIcon,
-  BoundarySignalIcon,
-  BoundaryEscalationIcon,
   // End Events
   EndEventIcon,
   EndErrorEventIcon,
@@ -108,17 +102,6 @@ const PALETTE_GROUPS: PaletteGroup[] = [
       { id: "intermediate-catch-signal", label: "Signal Catch", icon: <IntermediateCatchSignalIcon size={I} />, bpmnType: "bpmn:IntermediateCatchEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
       { id: "intermediate-throw-message", label: "Message Throw", icon: <IntermediateThrowMessageIcon size={I} />, bpmnType: "bpmn:IntermediateThrowEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
       { id: "intermediate-throw-signal", label: "Signal Throw", icon: <IntermediateThrowSignalIcon size={I} />, bpmnType: "bpmn:IntermediateThrowEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
-    ],
-  },
-  {
-    id: "events-boundary",
-    label: "Boundary Events",
-    items: [
-      { id: "boundary-timer", label: "Timer Boundary", icon: <BoundaryTimerIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:TimerEventDefinition" },
-      { id: "boundary-message", label: "Message Boundary", icon: <BoundaryMessageIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
-      { id: "boundary-error", label: "Error Boundary", icon: <BoundaryErrorIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:ErrorEventDefinition" },
-      { id: "boundary-signal", label: "Signal Boundary", icon: <BoundarySignalIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
-      { id: "boundary-escalation", label: "Escalation Boundary", icon: <BoundaryEscalationIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:EscalationEventDefinition" },
     ],
   },
   {
