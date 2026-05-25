@@ -21,6 +21,8 @@ export interface PropertySection {
   }>;
   /** Returns key-value pairs for the read-only sidebar summary. */
   getSummary?: (element: any) => SectionSummaryItem[];
+  /** If provided, section is only shown when this returns true. */
+  isVisible?: (element: any) => boolean;
   /** Contextual help text shown in the edit modal sidebar. */
   helpText?: string;
 }

@@ -17,6 +17,11 @@ export const eventDefinitionProviders: PropertyProvider[] = eventTypes.map(
         id: "eventDefinition",
         label: "Event Definition",
         component: EventDefinitionSection,
+        isVisible: (el: any) => {
+          const bo = el.businessObject ?? el;
+          const defs: any[] = bo.eventDefinitions ?? el.eventDefinitions ?? [];
+          return defs.length > 0;
+        },
         getSummary: (el: any) => {
           const bo = el.businessObject ?? el;
           const defs: any[] = bo.eventDefinitions ?? [];

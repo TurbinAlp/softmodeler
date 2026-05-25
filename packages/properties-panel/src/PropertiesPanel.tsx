@@ -66,7 +66,9 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
   const bo = element.businessObject ?? element;
   const elementType: string = element.type ?? bo.$type ?? "";
   const providers = getProviders(elementType);
-  const sections: PropertySection[] = providers.flatMap((p) => p.sections);
+  const sections: PropertySection[] = providers
+    .flatMap((p) => p.sections)
+    .filter((s) => !s.isVisible || s.isVisible(bo));
   const elementIssues = validationIssues.filter(
     (v) => v.elementId === (element.id ?? bo.id)
   );
