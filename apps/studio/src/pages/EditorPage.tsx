@@ -378,6 +378,20 @@ function EditorShell() {
             }
           }
 
+          if (key.startsWith("__pool.")) {
+            const field = key.replace("__pool.", "");
+            const processRef = bo.processRef;
+            if (!processRef) continue;
+            if (field === "processId") {
+              processRef.id = value;
+            } else if (field === "processName") {
+              processRef.name = value;
+            } else if (field === "isExecutable") {
+              processRef.isExecutable = value;
+            }
+            modeling.updateProperties(sel, {});
+          }
+
           if (key === "__conditionExpression") {
             const body = value as string;
             if (body) {

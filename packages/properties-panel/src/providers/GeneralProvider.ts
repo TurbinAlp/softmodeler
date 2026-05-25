@@ -28,6 +28,7 @@ const generalTypes = [
   "bpmn:SequenceFlow",
   "bpmn:Process",
   "bpmn:Participant",
+  "bpmn:Lane",
   "bpmn:DataObjectReference",
   "bpmn:DataStoreReference",
   "bpmn:TextAnnotation",

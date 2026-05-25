@@ -592,3 +592,27 @@ export function GroupIcon(props: IconProps) {
     props,
   );
 }
+
+// ─── Participants (Pool & Lane) ───
+
+export function PoolIcon(props: IconProps) {
+  return svg(
+    <>
+      <rect x={2} y={4} width={24} height={20} rx={2} stroke="currentColor" strokeWidth={1.5} fill="none" />
+      <line x1={8} y1={4} x2={8} y2={24} stroke="currentColor" strokeWidth={1.5} />
+      <text x={5} y={16} fontSize={6} fontWeight="bold" fill="currentColor" textAnchor="middle" transform="rotate(-90, 5, 15)">P</text>
+    </>,
+    props,
+  );
+}
+
+export function LaneIcon(props: IconProps) {
+  return svg(
+    <>
+      <rect x={2} y={4} width={24} height={20} rx={2} stroke="currentColor" strokeWidth={1.5} fill="none" />
+      <line x1={8} y1={4} x2={8} y2={24} stroke="currentColor" strokeWidth={1.5} />
+      <line x1={8} y1={14} x2={26} y2={14} stroke="currentColor" strokeWidth={1} strokeDasharray="2 2" />
+    </>,
+    props,
+  );
+}

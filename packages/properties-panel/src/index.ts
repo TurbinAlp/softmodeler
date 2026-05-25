@@ -20,6 +20,8 @@ export { AsyncSection } from "./sections/AsyncSection.js";
 export { ConditionSection } from "./sections/ConditionSection.js";
 export { ProcessSection } from "./sections/ProcessSection.js";
 export { ValidationSection } from "./sections/ValidationSection.js";
+export { PoolSection } from "./sections/PoolSection.js";
+export { LaneSection } from "./sections/LaneSection.js";
 
 // Providers (for reference / re-registration)
 export { generalProviders } from "./providers/GeneralProvider.js";
@@ -32,6 +34,8 @@ export { multiInstanceProviders } from "./providers/MultiInstanceProvider.js";
 export { asyncProviders } from "./providers/AsyncProvider.js";
 export { sequenceFlowProvider } from "./providers/SequenceFlowProvider.js";
 export { processProvider } from "./providers/ProcessProvider.js";
+export { poolProvider } from "./providers/PoolProvider.js";
+export { laneProvider } from "./providers/LaneProvider.js";
 
 // Side-effect: register built-in providers
 import "./init.js";

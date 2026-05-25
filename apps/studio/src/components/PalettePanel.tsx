@@ -60,6 +60,8 @@ import {
   // Artifacts
   TextAnnotationIcon,
   GroupIcon,
+  // Participants
+  PoolIcon,
 } from "./bpmn-icons.js";
 
 interface PaletteItem {
@@ -70,6 +72,7 @@ interface PaletteItem {
   flowableType?: string;
   eventDefinitionType?: string;
   isExpanded?: boolean;
+  isParticipant?: boolean;
 }
 
 interface PaletteGroup {
@@ -166,6 +169,13 @@ const PALETTE_GROUPS: PaletteGroup[] = [
     ],
   },
   {
+    id: "participants",
+    label: "Participants",
+    items: [
+      { id: "pool", label: "Pool", icon: <PoolIcon size={I} />, bpmnType: "bpmn:Participant", isParticipant: true },
+    ],
+  },
+  {
     id: "artifacts",
     label: "Artifacts",
     items: [
@@ -245,8 +255,8 @@ export function PalettePanel() {
   const handleDragCreate = useCallback(
     (item: PaletteItem, event: React.MouseEvent) => {
       if (!modeler) return;
-      const create = modeler.get("create");
-      const elementFactory = modeler.get("elementFactory");
+      const create = modeler.get("create") as any;
+      const elementFactory = modeler.get("elementFactory") as any;
 
       const attrs: Record<string, unknown> = { type: item.bpmnType };
 
@@ -256,6 +266,13 @@ export function PalettePanel() {
 
       if (item.eventDefinitionType) {
         attrs["eventDefinitionType"] = item.eventDefinitionType;
+      }
+
+      // Pool/Participant: create with proper size
+      if (item.isParticipant) {
+        const shape = elementFactory.createParticipantShape();
+        create.start(event.nativeEvent, shape);
+        return;
       }
 
       const shape = elementFactory.createShape(attrs);

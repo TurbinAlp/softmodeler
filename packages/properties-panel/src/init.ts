@@ -19,6 +19,8 @@ import { callActivityProvider } from "./providers/CallActivityProvider.js";
 import { sendTaskProvider, receiveTaskProvider } from "./providers/SendReceiveProvider.js";
 import { businessRuleProvider } from "./providers/BusinessRuleProvider.js";
 import { textAnnotationProvider } from "./providers/TextAnnotationProvider.js";
+import { poolProvider } from "./providers/PoolProvider.js";
+import { laneProvider } from "./providers/LaneProvider.js";
 
 // Register general providers for all element types
 for (const provider of generalProviders) {
@@ -58,3 +60,5 @@ for (const provider of asyncProviders) {
 
 registerProvider(sequenceFlowProvider);
 registerProvider(processProvider);
+registerProvider(poolProvider);
+registerProvider(laneProvider);
