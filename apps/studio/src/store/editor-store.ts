@@ -2,6 +2,13 @@ import { create } from "zustand";
 import type { ValidationIssue } from "@softmodeler/validators";
 import { DEFAULT_XML } from "../lib/default-xml.js";
 
+export interface ToastMessage {
+  id: number;
+  variant: "info" | "error" | "success";
+  title: string;
+  description?: string;
+}
+
 export interface EditorState {
   currentXml: string;
   fileName: string;
@@ -11,6 +18,7 @@ export interface EditorState {
   showXmlViewer: boolean;
   showValidationPanel: boolean;
   showPropertiesPanel: boolean;
+  toasts: ToastMessage[];
 
   setCurrentXml: (xml: string) => void;
   setFileName: (name: string) => void;
@@ -21,7 +29,11 @@ export interface EditorState {
   togglePropertiesPanel: () => void;
   markClean: () => void;
   resetToDefault: () => void;
+  addToast: (toast: Omit<ToastMessage, "id">) => void;
+  dismissToast: (id: number) => void;
 }
+
+let toastId = 0;
 
 export const useEditorStore = create<EditorState>((set) => ({
   currentXml: DEFAULT_XML,
@@ -32,6 +44,7 @@ export const useEditorStore = create<EditorState>((set) => ({
   showXmlViewer: false,
   showValidationPanel: false,
   showPropertiesPanel: true,
+  toasts: [],
 
   setCurrentXml: (xml: string) =>
     set({ currentXml: xml, isDirty: true }),
@@ -65,4 +78,15 @@ export const useEditorStore = create<EditorState>((set) => ({
       validationIssues: [],
       selectedElement: null,
     }),
+
+  addToast: (toast) => {
+    const id = ++toastId;
+    set((s) => ({ toasts: [...s.toasts, { ...toast, id }] }));
+    setTimeout(() => {
+      set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
+    }, 5000);
+  },
+
+  dismissToast: (id) =>
+    set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));

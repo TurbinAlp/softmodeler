@@ -1,4 +1,5 @@
 import { PropertiesPanel } from "@softmodeler/properties-panel";
+import { Toast, ToastContainer } from "@softmodeler/ui-kit";
 import type { ValidationIssue } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { TopBar } from "./TopBar.js";
@@ -18,6 +19,8 @@ export function Layout({ onPropertyChange }: LayoutProps) {
     showXmlViewer,
     showValidationPanel,
     showPropertiesPanel,
+    toasts,
+    dismissToast,
   } = useEditorStore();
 
   const elementIssues: ValidationIssue[] = selectedElement
@@ -72,6 +75,20 @@ export function Layout({ onPropertyChange }: LayoutProps) {
           </div>
         )}
       </div>
+      {/* Toast notifications */}
+      {toasts.length > 0 && (
+        <ToastContainer position="bottom-center">
+          {toasts.map((t) => (
+            <Toast
+              key={t.id}
+              variant={t.variant}
+              title={t.title}
+              description={t.description}
+              onClose={() => dismissToast(t.id)}
+            />
+          ))}
+        </ToastContainer>
+      )}
     </div>
   );
 }

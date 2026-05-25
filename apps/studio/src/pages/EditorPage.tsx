@@ -23,6 +23,7 @@ function EditorShell() {
     setValidationIssues,
     markClean,
     toggleXmlViewer,
+    addToast,
   } = useEditorStore();
 
   // Sync selection to store
@@ -86,6 +87,39 @@ function EditorShell() {
     const timer = setTimeout(runValidation, 1000);
     return () => clearTimeout(timer);
   }, [modeler, runValidation]);
+
+  // Notify user when bpmn-js auto-replaces an element (e.g. Error Start Event in regular process)
+  useEffect(() => {
+    if (!modeler) return;
+    const eventBus = modeler.get("eventBus");
+
+    const REPLACE_REASONS: Record<string, string> = {
+      "bpmn:ErrorEventDefinition": "Error Start Events can only be used inside Event Sub-Processes",
+      "bpmn:EscalationEventDefinition": "Escalation Start Events can only be used inside Event Sub-Processes",
+      "bpmn:CompensateEventDefinition": "Compensate Start Events can only be used inside Event Sub-Processes",
+    };
+
+    const handler = (e: any) => {
+      const { oldShape, newShape } = e.context;
+      if (!oldShape || !newShape) return;
+      // Detect when a typed start event was replaced with a plain one
+      const oldBo = oldShape.businessObject;
+      const newBo = newShape.businessObject;
+      if (oldBo?.$type === "bpmn:StartEvent" && newBo?.$type === "bpmn:StartEvent") {
+        const oldDefs = oldBo.eventDefinitions || [];
+        const newDefs = newBo.eventDefinitions || newBo.get?.("eventDefinitions") || [];
+        if (oldDefs.length > 0 && newDefs.length === 0) {
+          const defType = oldDefs[0]?.$type as string;
+          const reason = REPLACE_REASONS[defType] ||
+            `This typed Start Event was converted to a plain Start Event (not valid in this context)`;
+          addToast({ variant: "info", title: "Element replaced", description: reason });
+        }
+      }
+    };
+
+    eventBus.on("commandStack.shape.replace.postExecute", handler);
+    return () => eventBus.off("commandStack.shape.replace.postExecute", handler);
+  }, [modeler, addToast]);
 
   // Handle property changes from the properties panel
   const handlePropertyChange = useCallback(
