@@ -18,34 +18,31 @@ export const GeneralSection: React.FC<GeneralSectionProps> = ({
   const nameError = validationIssues.find((v) => v.rule === "missingName")?.message;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-1">
-        <Input
-          label="ID"
-          value={element.id ?? ""}
-          readOnly
-          className="bg-sm-gray-50"
-        />
-        {idError && (
-          <p className="text-micro text-slate-blue underline">{idError}</p>
-        )}
-      </div>
-      <div className="flex flex-col gap-1">
-        <PropertyInput
-          label="Name"
-          value={element.name ?? ""}
-          placeholder="Enter element name"
-          onCommit={(v) => onChange({ name: v })}
-        />
-        {nameError && (
-          <p className="text-micro text-slate-blue underline">{nameError}</p>
-        )}
+    <div className="flex flex-col gap-4">
+      <div className="sm-field-grid">
+        <div className="flex flex-col gap-1">
+          <Input
+            label="Model ID"
+            value={element.id ?? ""}
+            readOnly
+          />
+          {idError && <p className="sm-field-error">{idError}</p>}
+        </div>
+        <div className="flex flex-col gap-1">
+          <PropertyInput
+            label="Name"
+            value={element.name ?? ""}
+            placeholder="Enter element name"
+            onCommit={(v) => onChange({ name: v })}
+          />
+          {nameError && <p className="sm-field-error">{nameError}</p>}
+        </div>
       </div>
       <PropertyTextarea
         label="Documentation"
         value={element.documentation?.[0]?.text ?? ""}
-        placeholder="Enter documentation"
-        rows={3}
+        placeholder="Add a description for this element..."
+        rows={4}
         onCommit={(v) => onChange({ "__documentation": v })}
       />
     </div>

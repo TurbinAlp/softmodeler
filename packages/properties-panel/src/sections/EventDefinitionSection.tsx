@@ -197,7 +197,7 @@ export const EventDefinitionSection: React.FC<EventDefinitionSectionProps> = ({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <Fields def={def} onChange={onChange} />
     </div>
   );

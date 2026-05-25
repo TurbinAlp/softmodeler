@@ -14,7 +14,7 @@ export const AsyncSection: React.FC<AsyncSectionProps> = ({
 }) => {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
+      <div className="sm-switch-row">
         <label className="text-body font-medium text-sm-gray-700">
           Async Before
         </label>
@@ -25,7 +25,7 @@ export const AsyncSection: React.FC<AsyncSectionProps> = ({
           }
         />
       </div>
-      <div className="flex items-center justify-between">
+      <div className="sm-switch-row">
         <label className="text-body font-medium text-sm-gray-700">
           Async After
         </label>
@@ -36,7 +36,7 @@ export const AsyncSection: React.FC<AsyncSectionProps> = ({
           }
         />
       </div>
-      <div className="flex items-center justify-between">
+      <div className="sm-switch-row">
         <label className="text-body font-medium text-sm-gray-700">
           Exclusive
         </label>

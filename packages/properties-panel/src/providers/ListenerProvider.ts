@@ -29,6 +29,20 @@ export const listenerProviders: PropertyProvider[] = listenerTypes.map(
         id: "listeners",
         label: "Listeners",
         component: ListenerSection,
+        getSummary: (el: any) => {
+          const bo = el.businessObject ?? el;
+          const ext = bo.extensionElements?.values ?? [];
+          const count = ext.filter(
+            (e: any) =>
+              e.$type === "flowable:ExecutionListener" ||
+              e.$type === "flowable:TaskListener"
+          ).length;
+          return [
+            { label: "Listeners", value: count > 0 ? `${count} listener(s)` : "" },
+          ];
+        },
+        helpText:
+          "Execution and task listeners let you hook into lifecycle events of an element — such as start, end, or assignment — to run custom logic like notifications, auditing, or variable manipulation.",
       },
     ],
   })

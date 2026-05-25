@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../../../packages/ui-kit/src";
+@source "../../../packages/properties-panel/src";
 @import "bpmn-js/dist/assets/diagram-js.css";
 @import "bpmn-js/dist/assets/bpmn-js.css";
 @import "bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css";
@@ -43,6 +44,222 @@
 /* Hide the default bpmn-js powered-by logo */
 .bjs-powered-by {
   display: none !important;
+}
+
+/* ── Properties Panel Edit Form ── */
+.sm-edit-form {
+  --sm-field-border: #D1DAE0;
+  --sm-field-bg: #FAFBFC;
+  --sm-field-focus: #3D5A6C;
+  --sm-field-radius: 8px;
+  --sm-label-color: #3D5A6C;
+}
+
+/* Labels within the form */
+.sm-edit-form label,
+.sm-edit-form .text-body.font-medium {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sm-label-color) !important;
+  margin-bottom: 2px;
+}
+
+/* Inputs */
+.sm-edit-form input[type="text"],
+.sm-edit-form input[type="number"],
+.sm-edit-form input[type="email"],
+.sm-edit-form input:not([type]) {
+  height: 38px !important;
+  border-radius: var(--sm-field-radius) !important;
+  border: 1.5px solid var(--sm-field-border) !important;
+  background: var(--sm-field-bg) !important;
+  font-size: 13px !important;
+  padding: 0 12px !important;
+  transition: all 0.2s ease;
+  color: #1A1A1A !important;
+}
+
+.sm-edit-form input:focus {
+  border-color: var(--sm-field-focus) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(61, 90, 108, 0.1) !important;
+  outline: none !important;
+}
+
+.sm-edit-form input::placeholder {
+  color: #9AABB7 !important;
+  font-style: italic;
+}
+
+.sm-edit-form input[readonly] {
+  background: #EEF1F4 !important;
+  color: #5B7A8C !important;
+  cursor: default;
+}
+
+/* Textareas */
+.sm-edit-form textarea {
+  border-radius: var(--sm-field-radius) !important;
+  border: 1.5px solid var(--sm-field-border) !important;
+  background: var(--sm-field-bg) !important;
+  font-size: 13px !important;
+  padding: 10px 12px !important;
+  transition: all 0.2s ease;
+  color: #1A1A1A !important;
+  line-height: 1.5;
+}
+
+.sm-edit-form textarea:focus {
+  border-color: var(--sm-field-focus) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(61, 90, 108, 0.1) !important;
+  outline: none !important;
+}
+
+.sm-edit-form textarea::placeholder {
+  color: #9AABB7 !important;
+  font-style: italic;
+}
+
+/* Select triggers */
+.sm-edit-form button[role="combobox"],
+.sm-edit-form [data-radix-select-trigger] {
+  height: 38px !important;
+  border-radius: var(--sm-field-radius) !important;
+  border: 1.5px solid var(--sm-field-border) !important;
+  background: var(--sm-field-bg) !important;
+  font-size: 13px !important;
+  padding: 0 12px !important;
+  transition: all 0.2s ease;
+}
+
+.sm-edit-form button[role="combobox"]:focus,
+.sm-edit-form [data-radix-select-trigger]:focus {
+  border-color: var(--sm-field-focus) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(61, 90, 108, 0.1) !important;
+}
+
+/* Switch rows */
+.sm-edit-form .sm-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--sm-field-bg);
+  border: 1.5px solid var(--sm-field-border);
+  border-radius: var(--sm-field-radius);
+  transition: all 0.15s ease;
+}
+
+.sm-edit-form .sm-switch-row:hover {
+  border-color: #B8C8D2;
+  background: #F3F6F8;
+}
+
+/* Grid layouts */
+.sm-edit-form .sm-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.sm-edit-form .sm-field-full {
+  grid-column: 1 / -1;
+}
+
+/* Validation errors */
+.sm-edit-form .sm-field-error {
+  font-size: 11px;
+  color: #C0392B;
+  margin-top: 2px;
+  padding-left: 2px;
+}
+
+/* Section dividers */
+.sm-edit-form .sm-section-divider {
+  border: none;
+  border-top: 1px solid #E8EEF2;
+  margin: 8px 0;
+}
+
+/* List item cards (listeners, form fields, parameters) */
+.sm-edit-form .sm-list-card {
+  border: 1.5px solid var(--sm-field-border);
+  border-radius: var(--sm-field-radius);
+  background: #fff;
+  padding: 14px;
+  transition: all 0.15s ease;
+}
+
+.sm-edit-form .sm-list-card:hover {
+  border-color: #B8C8D2;
+  box-shadow: 0 1px 4px rgba(61, 90, 108, 0.08);
+}
+
+.sm-edit-form .sm-list-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #E8EEF2;
+}
+
+/* Add buttons */
+.sm-edit-form .sm-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3D5A6C;
+  background: #E8EEF2;
+  border: 1.5px solid transparent;
+  border-radius: var(--sm-field-radius);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sm-edit-form .sm-add-btn:hover {
+  background: #D1DAE0;
+  color: #2D4A5C;
+}
+
+/* Remove buttons */
+.sm-edit-form .sm-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  color: #C0392B;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sm-edit-form .sm-remove-btn:hover {
+  background: #FDE8E8;
+  border-color: #F5C6CB;
+}
+
+/* Empty state */
+.sm-edit-form .sm-empty-state {
+  text-align: center;
+  padding: 24px 16px;
+  color: #9AABB7;
+  font-size: 12px;
+  font-style: italic;
+  background: var(--sm-field-bg);
+  border: 1.5px dashed var(--sm-field-border);
+  border-radius: var(--sm-field-radius);
 }
 
 /* Toast animations */

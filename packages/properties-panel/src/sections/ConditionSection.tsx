@@ -20,20 +20,16 @@ export const ConditionSection: React.FC<ConditionSectionProps> = ({
   const conditionBody = element.conditionExpression?.body ?? "";
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <PropertyTextarea
           label="Condition Expression"
           value={conditionBody}
           placeholder="e.g. ${approved == true}"
-          rows={4}
+          rows={5}
           onCommit={(v) => onChange({ "__conditionExpression": v })}
         />
-        {conditionError && (
-          <p className="text-micro text-slate-blue underline">
-            {conditionError}
-          </p>
-        )}
+        {conditionError && <p className="sm-field-error">{conditionError}</p>}
       </div>
     </div>
   );

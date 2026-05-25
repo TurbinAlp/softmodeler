@@ -1,6 +1,5 @@
 import * as React from "react";
 import {
-  Button,
   Select,
   SelectTrigger,
   SelectValue,
@@ -9,6 +8,7 @@ import {
 } from "@softmodeler/ui-kit";
 import { PropertyInput } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
+import { Plus, Trash2 } from "lucide-react";
 
 export interface ListenerSectionProps {
   element: any;
@@ -65,81 +65,85 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <span className="text-body font-medium text-sm-gray-700">
-          {isTask ? "Task Listeners" : "Execution Listeners"}
+        <span className="text-[12px] font-semibold uppercase tracking-wide text-[#3D5A6C]">
+          {isTask ? "Task Listeners" : "Execution Listeners"} ({listeners.length})
         </span>
-        <Button variant="secondary" size="sm" onClick={handleAdd}>
-          Add
-        </Button>
+        <button className="sm-add-btn" onClick={handleAdd}>
+          <Plus size={14} />
+          Add Listener
+        </button>
       </div>
+
       {listeners.length === 0 && (
-        <p className="text-micro text-sm-gray-500">No listeners configured.</p>
+        <div className="sm-empty-state">No listeners configured</div>
       )}
+
       {listeners.map((listener: any, index: number) => (
-        <div
-          key={index}
-          className="flex flex-col gap-2 rounded-md border border-sm-gray-200 p-2"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-micro font-medium text-sm-gray-700">
+        <div key={index} className="sm-list-card">
+          <div className="sm-list-card-header">
+            <span className="text-[12px] font-semibold text-[#3D5A6C]">
               Listener {index + 1}
             </span>
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              className="sm-remove-btn"
               onClick={() => handleRemove(index)}
+              title="Remove listener"
             >
-              Remove
-            </Button>
+              <Trash2 size={14} />
+            </button>
           </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-body font-medium text-sm-gray-700">
-              Event
-            </label>
-            <Select
-              value={listener.event ?? ""}
-              onValueChange={(value) =>
-                handleListenerChange(index, "event", value)
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="text-body font-medium text-sm-gray-700">
+                Event
+              </label>
+              <Select
+                value={listener.event ?? ""}
+                onValueChange={(value) =>
+                  handleListenerChange(index, "event", value)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableEvents.map((evt) => (
+                    <SelectItem key={evt} value={evt}>
+                      {evt}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <PropertyInput
+              label="Class"
+              value={listener.class ?? ""}
+              placeholder="e.g. com.example.MyListener"
+              onCommit={(v) =>
+                handleListenerChange(index, "class", v)
               }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {availableEvents.map((evt) => (
-                  <SelectItem key={evt} value={evt}>
-                    {evt}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            />
+            <div className="sm-field-grid">
+              <PropertyInput
+                label="Expression"
+                value={listener.expression ?? ""}
+                placeholder="e.g. ${myBean.notify()}"
+                onCommit={(v) =>
+                  handleListenerChange(index, "expression", v)
+                }
+              />
+              <PropertyInput
+                label="Delegate Expression"
+                value={listener.delegateExpression ?? ""}
+                placeholder="e.g. ${myDelegate}"
+                onCommit={(v) =>
+                  handleListenerChange(index, "delegateExpression", v)
+                }
+              />
+            </div>
           </div>
-          <PropertyInput
-            label="Class"
-            value={listener.class ?? ""}
-            placeholder="e.g. com.example.MyListener"
-            onCommit={(v) =>
-              handleListenerChange(index, "class", v)
-            }
-          />
-          <PropertyInput
-            label="Expression"
-            value={listener.expression ?? ""}
-            placeholder="e.g. ${myBean.notify()}"
-            onCommit={(v) =>
-              handleListenerChange(index, "expression", v)
-            }
-          />
-          <PropertyInput
-            label="Delegate Expression"
-            value={listener.delegateExpression ?? ""}
-            placeholder="e.g. ${myDelegate}"
-            onCommit={(v) =>
-              handleListenerChange(index, "delegateExpression", v)
-            }
-          />
         </div>
       ))}
     </div>

@@ -25,7 +25,7 @@ export const ScriptSection: React.FC<ScriptSectionProps> = ({
   )?.message;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <label className="text-body font-medium text-sm-gray-700">
           Script Format
@@ -43,16 +43,14 @@ export const ScriptSection: React.FC<ScriptSectionProps> = ({
             <SelectItem value="python">Python</SelectItem>
           </SelectContent>
         </Select>
-        {formatError && (
-          <p className="text-micro text-slate-blue underline">{formatError}</p>
-        )}
+        {formatError && <p className="sm-field-error">{formatError}</p>}
       </div>
       <PropertyTextarea
         label="Script"
         value={element.script ?? ""}
-        placeholder="Enter script body"
-        rows={8}
-        className="font-mono text-micro"
+        placeholder="Enter script body..."
+        rows={10}
+        className="font-mono text-[12px]"
         onCommit={(v) => onChange({ script: v })}
       />
     </div>

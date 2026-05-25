@@ -11,7 +11,9 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist",
@@ -20,10 +22,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@softmodeler/ui-kit": "workspace:*",
     "@softmodeler/flowable-moddle": "workspace:*",
+    "@softmodeler/tokens": "workspace:*",
+    "@softmodeler/ui-kit": "workspace:*",
     "@softmodeler/validators": "workspace:*",
-    "@softmodeler/tokens": "workspace:*"
+    "lucide-react": "^0.460.0"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

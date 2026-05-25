@@ -64,24 +64,32 @@ export const ImplementationSection: React.FC<ImplementationSectionProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-1">
-        <label className="text-body font-medium text-sm-gray-700">
-          Implementation Type
-        </label>
-        <Select value={implType} onValueChange={handleTypeChange}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="class">Java Class</SelectItem>
-            <SelectItem value="expression">Expression</SelectItem>
-            <SelectItem value="delegateExpression">
-              Delegate Expression
-            </SelectItem>
-            <SelectItem value="type">Type</SelectItem>
-          </SelectContent>
-        </Select>
+    <div className="flex flex-col gap-4">
+      <div className="sm-field-grid">
+        <div className="flex flex-col gap-1">
+          <label className="text-body font-medium text-sm-gray-700">
+            Implementation Type
+          </label>
+          <Select value={implType} onValueChange={handleTypeChange}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="class">Java Class</SelectItem>
+              <SelectItem value="expression">Expression</SelectItem>
+              <SelectItem value="delegateExpression">
+                Delegate Expression
+              </SelectItem>
+              <SelectItem value="type">Type</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <PropertyInput
+          label="Result Variable"
+          value={element.resultVariableName ?? ""}
+          placeholder="Variable name for result"
+          onCommit={(v) => onChange({ resultVariableName: v })}
+        />
       </div>
       <div className="flex flex-col gap-1">
         <PropertyInput
@@ -90,16 +98,8 @@ export const ImplementationSection: React.FC<ImplementationSectionProps> = ({
           placeholder={placeholderMap[implType]}
           onCommit={(v) => onChange({ [implType]: v })}
         />
-        {implError && (
-          <p className="text-micro text-slate-blue underline">{implError}</p>
-        )}
+        {implError && <p className="sm-field-error">{implError}</p>}
       </div>
-      <PropertyInput
-        label="Result Variable"
-        value={element.resultVariableName ?? ""}
-        placeholder="Variable name for result"
-        onCommit={(v) => onChange({ resultVariableName: v })}
-      />
     </div>
   );
 };

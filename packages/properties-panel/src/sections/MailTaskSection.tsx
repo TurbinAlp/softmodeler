@@ -21,31 +21,35 @@ export const MailTaskSection: React.FC<MailTaskSectionProps> = ({
   onChange,
 }) => {
   return (
-    <div className="flex flex-col gap-2">
-      <PropertyInput
-        label="To"
-        value={getField(element, "to")}
-        placeholder="e.g. user@example.com or ${recipientEmail}"
-        onCommit={(v) => onChange({ "__flowableField.to": v })}
-      />
-      <PropertyInput
-        label="From"
-        value={getField(element, "from")}
-        placeholder="e.g. noreply@example.com"
-        onCommit={(v) => onChange({ "__flowableField.from": v })}
-      />
-      <PropertyInput
-        label="CC"
-        value={getField(element, "cc")}
-        placeholder="Comma-separated emails"
-        onCommit={(v) => onChange({ "__flowableField.cc": v })}
-      />
-      <PropertyInput
-        label="BCC"
-        value={getField(element, "bcc")}
-        placeholder="Comma-separated emails"
-        onCommit={(v) => onChange({ "__flowableField.bcc": v })}
-      />
+    <div className="flex flex-col gap-4">
+      <div className="sm-field-grid">
+        <PropertyInput
+          label="To"
+          value={getField(element, "to")}
+          placeholder="e.g. user@example.com"
+          onCommit={(v) => onChange({ "__flowableField.to": v })}
+        />
+        <PropertyInput
+          label="From"
+          value={getField(element, "from")}
+          placeholder="e.g. noreply@example.com"
+          onCommit={(v) => onChange({ "__flowableField.from": v })}
+        />
+      </div>
+      <div className="sm-field-grid">
+        <PropertyInput
+          label="CC"
+          value={getField(element, "cc")}
+          placeholder="Comma-separated emails"
+          onCommit={(v) => onChange({ "__flowableField.cc": v })}
+        />
+        <PropertyInput
+          label="BCC"
+          value={getField(element, "bcc")}
+          placeholder="Comma-separated emails"
+          onCommit={(v) => onChange({ "__flowableField.bcc": v })}
+        />
+      </div>
       <PropertyInput
         label="Subject"
         value={getField(element, "subject")}
@@ -64,7 +68,7 @@ export const MailTaskSection: React.FC<MailTaskSectionProps> = ({
         value={getField(element, "html")}
         placeholder="<html>...</html>"
         rows={6}
-        className="font-mono text-micro"
+        className="font-mono text-[12px]"
         onCommit={(v) => onChange({ "__flowableField.html": v })}
       />
       <PropertyInput

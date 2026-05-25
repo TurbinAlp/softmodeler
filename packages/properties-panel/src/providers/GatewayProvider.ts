@@ -14,6 +14,13 @@ export const gatewayProviders: PropertyProvider[] = gatewayTypes.map(
         id: "gateway",
         label: "Gateway",
         component: GatewaySection,
+        getSummary: (el: any) => {
+          const bo = el.businessObject ?? el;
+          const defaultFlow = bo.default?.id ?? "";
+          return [{ label: "Default Flow", value: defaultFlow }];
+        },
+        helpText:
+          "The gateway controls how the process flow splits or merges. For exclusive and inclusive gateways you can designate a default outgoing sequence flow that is taken when no other condition evaluates to true.",
       },
     ],
   })

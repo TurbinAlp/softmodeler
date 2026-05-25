@@ -35,7 +35,7 @@ export const MultiInstanceSection: React.FC<MultiInstanceSectionProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <label className="text-body font-medium text-sm-gray-700">
           Loop Type
@@ -52,7 +52,7 @@ export const MultiInstanceSection: React.FC<MultiInstanceSectionProps> = ({
         </Select>
       </div>
       {miType !== "none" && (
-        <>
+        <div className="sm-field-grid">
           <PropertyInput
             label="Collection"
             value={mi?.collection ?? ""}
@@ -69,15 +69,17 @@ export const MultiInstanceSection: React.FC<MultiInstanceSectionProps> = ({
               onChange({ "__loopCharacteristics.elementVariable": v })
             }
           />
-          <PropertyInput
-            label="Completion Condition"
-            value={mi?.completionCondition?.body ?? ""}
-            placeholder="e.g. ${nrOfCompletedInstances/nrOfInstances >= 0.5}"
-            onCommit={(v) =>
-              onChange({ "__loopCharacteristics.completionCondition": v })
-            }
-          />
-        </>
+          <div className="sm-field-full">
+            <PropertyInput
+              label="Completion Condition"
+              value={mi?.completionCondition?.body ?? ""}
+              placeholder="e.g. ${nrOfCompletedInstances/nrOfInstances >= 0.5}"
+              onCommit={(v) =>
+                onChange({ "__loopCharacteristics.completionCondition": v })
+              }
+            />
+          </div>
+        </div>
       )}
     </div>
   );

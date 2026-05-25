@@ -16,7 +16,6 @@ export interface HttpTaskSectionProps {
 }
 
 function getField(element: any, name: string): string {
-  // Flowable HTTP task stores config in field injections
   const fields = element.extensionElements?.values?.filter(
     (ext: any) => ext.$type === "flowable:Field"
   ) ?? [];
@@ -29,29 +28,40 @@ export const HttpTaskSection: React.FC<HttpTaskSectionProps> = ({
   onChange,
 }) => {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-1">
-        <label className="text-body font-medium text-sm-gray-700">
-          HTTP Method
-        </label>
-        <Select
-          value={getField(element, "requestMethod") || "GET"}
-          onValueChange={(value) =>
-            onChange({ "__flowableField.requestMethod": value })
+    <div className="flex flex-col gap-4">
+      <div className="sm-field-grid">
+        <div className="flex flex-col gap-1">
+          <label className="text-body font-medium text-sm-gray-700">
+            HTTP Method
+          </label>
+          <Select
+            value={getField(element, "requestMethod") || "GET"}
+            onValueChange={(value) =>
+              onChange({ "__flowableField.requestMethod": value })
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="GET">GET</SelectItem>
+              <SelectItem value="POST">POST</SelectItem>
+              <SelectItem value="PUT">PUT</SelectItem>
+              <SelectItem value="DELETE">DELETE</SelectItem>
+              <SelectItem value="PATCH">PATCH</SelectItem>
+              <SelectItem value="HEAD">HEAD</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <PropertyInput
+          label="Connection Timeout (ms)"
+          type="number"
+          value={getField(element, "requestTimeout")}
+          placeholder="e.g. 5000"
+          onCommit={(v) =>
+            onChange({ "__flowableField.requestTimeout": v })
           }
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="GET">GET</SelectItem>
-            <SelectItem value="POST">POST</SelectItem>
-            <SelectItem value="PUT">PUT</SelectItem>
-            <SelectItem value="DELETE">DELETE</SelectItem>
-            <SelectItem value="PATCH">PATCH</SelectItem>
-            <SelectItem value="HEAD">HEAD</SelectItem>
-          </SelectContent>
-        </Select>
+        />
       </div>
       <PropertyInput
         label="Request URL"
@@ -75,36 +85,29 @@ export const HttpTaskSection: React.FC<HttpTaskSectionProps> = ({
         value={getField(element, "requestBody")}
         placeholder='e.g. {"orderId": "${orderId}"}'
         rows={4}
-        className="font-mono text-micro"
+        className="font-mono text-[12px]"
         onCommit={(v) =>
           onChange({ "__flowableField.requestBody": v })
         }
       />
-      <PropertyInput
-        label="Response Variable"
-        value={getField(element, "responseVariableName")}
-        placeholder="e.g. httpResponse"
-        onCommit={(v) =>
-          onChange({ "__flowableField.responseVariableName": v })
-        }
-      />
-      <PropertyInput
-        label="Result Variable (Status Code)"
-        value={getField(element, "resultVariableName")}
-        placeholder="e.g. httpStatus"
-        onCommit={(v) =>
-          onChange({ "__flowableField.resultVariableName": v })
-        }
-      />
-      <PropertyInput
-        label="Connection Timeout (ms)"
-        type="number"
-        value={getField(element, "requestTimeout")}
-        placeholder="e.g. 5000"
-        onCommit={(v) =>
-          onChange({ "__flowableField.requestTimeout": v })
-        }
-      />
+      <div className="sm-field-grid">
+        <PropertyInput
+          label="Response Variable"
+          value={getField(element, "responseVariableName")}
+          placeholder="e.g. httpResponse"
+          onCommit={(v) =>
+            onChange({ "__flowableField.responseVariableName": v })
+          }
+        />
+        <PropertyInput
+          label="Status Code Variable"
+          value={getField(element, "resultVariableName")}
+          placeholder="e.g. httpStatus"
+          onCommit={(v) =>
+            onChange({ "__flowableField.resultVariableName": v })
+          }
+        />
+      </div>
       <PropertyInput
         label="Handle Status Codes"
         value={getField(element, "handleStatusCodes")}

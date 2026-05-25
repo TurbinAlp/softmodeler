@@ -42,6 +42,13 @@ export const generalProviders: PropertyProvider[] = generalTypes.map(
         id: "general",
         label: "General",
         component: GeneralSection,
+        getSummary: (el: any) => [
+          { label: "Model Id", value: el.id ?? "" },
+          { label: "Name", value: el.name ?? "" },
+          { label: "Documentation", value: el.documentation?.[0]?.text ?? "" },
+        ],
+        helpText:
+          "The model id, name and documentation properties are used to uniquely identify the element, give it a user-friendly name and add a free-form description.",
       },
     ],
   })
