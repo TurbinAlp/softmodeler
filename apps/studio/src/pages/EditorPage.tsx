@@ -591,7 +591,8 @@ function EditorShell() {
       if (isCtrl && e.key === "s") {
         e.preventDefault();
         const state = useEditorStore.getState();
-        downloadFile(state.currentXml, state.fileName, "application/xml");
+        const exportName = `${state.fileName.replace(/\.(bpmn20\.xml|bpmn|xml)$/i, "")}.bpmn20.xml`;
+        downloadFile(state.currentXml, exportName, "application/xml");
         markClean();
       }
 

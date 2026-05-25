@@ -22,7 +22,7 @@ function createTab(name?: string, xml?: string): EditorTab {
   const num = nextTabNum++;
   return {
     id: `tab-${Date.now()}-${num}`,
-    name: name ?? `untitled-${num}.bpmn`,
+    name: name ?? `untitled-${num}`,
     xml: xml ?? DEFAULT_XML,
     isDirty: false,
   };
@@ -64,13 +64,13 @@ export interface EditorState {
 
 let toastId = 0;
 
-const initialTab = createTab("untitled.bpmn");
+const initialTab = createTab("untitled");
 
 export const useEditorStore = create<EditorState>((set, get) => ({
   tabs: [initialTab],
   activeTabId: initialTab.id,
   currentXml: DEFAULT_XML,
-  fileName: "untitled.bpmn",
+  fileName: "untitled",
   isDirty: false,
   validationIssues: [],
   selectedElement: null,
@@ -126,7 +126,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   resetToDefault: () =>
     set({
       currentXml: DEFAULT_XML,
-      fileName: "untitled.bpmn",
+      fileName: "untitled",
       isDirty: false,
       validationIssues: [],
       selectedElement: null,

@@ -9,8 +9,8 @@ import type { TextareaProps } from "@softmodeler/ui-kit";
  */
 export const PropertyInput = React.forwardRef<
   HTMLInputElement,
-  InputProps & { onCommit?: (value: string) => void }
->(({ value: externalValue, onCommit, onChange, onBlur, onKeyDown, ...props }, ref) => {
+  InputProps & { onCommit?: (value: string) => void; onType?: (value: string) => void }
+>(({ value: externalValue, onCommit, onType, onChange, onBlur, onKeyDown, ...props }, ref) => {
   const [localValue, setLocalValue] = React.useState(String(externalValue ?? ""));
   const [isFocused, setIsFocused] = React.useState(false);
 
@@ -29,7 +29,7 @@ export const PropertyInput = React.forwardRef<
       onFocus={() => setIsFocused(true)}
       onChange={(e) => {
         setLocalValue(e.target.value);
-        // Don't call parent onChange here — wait for blur
+        onType?.(e.target.value);
       }}
       onBlur={(e) => {
         setIsFocused(false);

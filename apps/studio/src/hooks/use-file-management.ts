@@ -4,6 +4,16 @@ import { useEditorStore } from "../store/editor-store.js";
 import { DEFAULT_XML } from "../lib/default-xml.js";
 import { downloadFile, downloadBlob, svgToPng } from "../lib/export-utils.js";
 
+/** Strip known BPMN/XML extensions from a filename for display */
+function stripBpmnExtension(name: string): string {
+  return name.replace(/\.(bpmn20\.xml|bpmn|xml)$/i, "");
+}
+
+/** Append .bpmn20.xml to a base name for export */
+function toBpmnFileName(baseName: string): string {
+  return `${stripBpmnExtension(baseName)}.bpmn20.xml`;
+}
+
 export function useFileManagement() {
   const modeler = useModeler();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -22,7 +32,7 @@ export function useFileManagement() {
     // Create a hidden file input and click it
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".bpmn,.xml";
+    input.accept = ".bpmn,.bpmn20.xml,.xml";
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
@@ -32,7 +42,7 @@ export function useFileManagement() {
         if (!modeler || !xml) return;
         void (modeler.importXML(xml) as Promise<unknown>).then(() => {
           setCurrentXml(xml);
-          setFileName(file.name);
+          setFileName(stripBpmnExtension(file.name));
           markClean();
         });
       };
@@ -42,19 +52,19 @@ export function useFileManagement() {
   }, [modeler, setCurrentXml, setFileName, markClean]);
 
   const handleSave = useCallback(() => {
-    downloadFile(currentXml, fileName, "application/xml");
+    downloadFile(currentXml, toBpmnFileName(fileName), "application/xml");
     markClean();
   }, [currentXml, fileName, markClean]);
 
   const handleExportBpmn = useCallback(() => {
-    downloadFile(currentXml, fileName, "application/xml");
+    downloadFile(currentXml, toBpmnFileName(fileName), "application/xml");
   }, [currentXml, fileName]);
 
   const handleExportSvg = useCallback(async () => {
     if (!modeler) return;
     try {
       const { svg } = (await modeler.saveSVG()) as { svg: string };
-      const svgFileName = fileName.replace(/\.(bpmn|xml)$/i, ".svg");
+      const svgFileName = `${stripBpmnExtension(fileName)}.svg`;
       downloadFile(svg, svgFileName, "image/svg+xml");
     } catch (err) {
       console.error("Failed to export SVG:", err);
@@ -66,7 +76,7 @@ export function useFileManagement() {
     try {
       const { svg } = (await modeler.saveSVG()) as { svg: string };
       const pngBlob = await svgToPng(svg);
-      const pngFileName = fileName.replace(/\.(bpmn|xml)$/i, ".png");
+      const pngFileName = `${stripBpmnExtension(fileName)}.png`;
       downloadBlob(pngBlob, pngFileName);
     } catch (err) {
       console.error("Failed to export PNG:", err);
