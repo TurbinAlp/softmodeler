@@ -361,6 +361,23 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
+          if (key === "__setDefaultFlow") {
+            // Set or unset this sequence flow as the default on its source gateway
+            const sourceRef = bo.sourceRef;
+            if (sourceRef) {
+              if (value) {
+                // Find the flow element by id
+                const flow = sourceRef.outgoing?.find((f: any) => f.id === value);
+                if (flow) {
+                  sourceRef.default = flow;
+                }
+              } else {
+                sourceRef.default = undefined;
+              }
+              modeling.updateProperties(sel, {});
+            }
+          }
+
           if (key === "__conditionExpression") {
             const body = value as string;
             if (body) {
