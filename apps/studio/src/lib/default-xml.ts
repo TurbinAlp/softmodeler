@@ -20,3 +20,30 @@ export const DEFAULT_XML = `<?xml version="1.0" encoding="UTF-8"?>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </definitions>`;
+
+/** Build process XML from create dialog values */
+export function buildProcessXml(opts: {
+  name: string;
+  key: string;
+  description?: string;
+}): string {
+  const docTag = opts.description
+    ? `\n    <documentation>${escapeXml(opts.description)}</documentation>`
+    : "";
+  return DEFAULT_XML
+    .replace('id="Process_1"', `id="${escapeXml(opts.key)}"`)
+    .replace('name=""', `name="${escapeXml(opts.name)}"`)
+    .replace(
+      '<startEvent id="StartEvent_1"',
+      `${docTag}\n    <startEvent id="StartEvent_1"`,
+    )
+    .replace('bpmnElement="Process_1"', `bpmnElement="${escapeXml(opts.key)}"`);
+}
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { ModelerContext, useModeler, useSelection, createModeler } from "@softmodeler/modeler-core";
 import { validate } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { Layout } from "../components/Layout.js";
 import { downloadFile } from "../lib/export-utils.js";
+import { buildProcessXml } from "../lib/default-xml.js";
 
 /**
  * Manages multiple bpmn-js Modeler instances — one per tab.
@@ -612,8 +614,62 @@ function EditorShell() {
 /**
  * The main editor page.
  * Uses MultiTabCanvas to manage one bpmn-js Modeler per tab.
+ * Reads navigation state from WelcomePage to initialize the first tab.
  */
 export function EditorPage() {
+  const location = useLocation();
+  const [ready, setReady] = useState(false);
+
+  // Initialize first tab from navigation state before rendering the canvas
+  useEffect(() => {
+    if (ready) return;
+
+    const state = location.state as {
+      name?: string;
+      key?: string;
+      description?: string;
+      modelType?: string;
+      xml?: string;
+      fileName?: string;
+    } | null;
+
+    if (state) {
+      const store = useEditorStore.getState();
+
+      if (state.xml && state.fileName) {
+        // Import flow: update the initial tab's XML before modeler mounts
+        store.renameTab(store.activeTabId, state.fileName);
+        store.setFileName(state.fileName);
+        // Update tab xml directly so the modeler gets it on creation
+        useEditorStore.setState((s) => ({
+          currentXml: state.xml,
+          tabs: s.tabs.map((t) =>
+            t.id === s.activeTabId ? { ...t, xml: state.xml! } : t
+          ),
+        }));
+      } else if (state.name && state.key) {
+        // Create flow: generate XML with the process name, key, and description
+        const xml = buildProcessXml({
+          name: state.name,
+          key: state.key,
+          description: state.description,
+        });
+        store.renameTab(store.activeTabId, state.name);
+        store.setFileName(state.name);
+        useEditorStore.setState((s) => ({
+          currentXml: xml,
+          tabs: s.tabs.map((t) =>
+            t.id === s.activeTabId ? { ...t, xml } : t
+          ),
+        }));
+      }
+    }
+
+    setReady(true);
+  }, [location.state, ready]);
+
+  if (!ready) return null;
+
   return (
     <div className="relative h-screen w-screen overflow-hidden">
       <MultiTabCanvas>
