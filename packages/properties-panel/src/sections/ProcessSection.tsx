@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Switch } from "@softmodeler/ui-kit";
 import { PropertyInput } from "../components/PropertyInput.js";
+import { DurationInput } from "../components/DurationInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface ProcessSectionProps {
@@ -38,12 +39,16 @@ export const ProcessSection: React.FC<ProcessSectionProps> = ({
         placeholder="Comma-separated group IDs"
         onCommit={(v) => onChange({ "flowable:candidateStarterGroups": v })}
       />
-      <PropertyInput
-        label="History Time To Live"
-        value={element.historyTimeToLive ?? ""}
-        placeholder="e.g. P180D (180 days)"
-        onCommit={(v) => onChange({ "flowable:historyTimeToLive": v })}
-      />
+      <div className="flex flex-col gap-1">
+        <label className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: "#3D5A6C" }}>
+          History Time To Live
+        </label>
+        <DurationInput
+          value={element.historyTimeToLive ?? ""}
+          onChange={(iso) => onChange({ "flowable:historyTimeToLive": iso })}
+          units={["days"]}
+        />
+      </div>
     </div>
   );
 };

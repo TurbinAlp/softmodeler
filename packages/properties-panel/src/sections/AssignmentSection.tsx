@@ -1,5 +1,6 @@
 import * as React from "react";
 import { PropertyInput } from "../components/PropertyInput.js";
+import { DurationInput } from "../components/DurationInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
 export interface AssignmentSectionProps {
@@ -50,13 +51,16 @@ export const AssignmentSection: React.FC<AssignmentSectionProps> = ({
           onCommit={(v) => onChange({ candidateGroups: v })}
         />
       </div>
-      <div className="sm-field-grid">
-        <PropertyInput
-          label="Due Date"
+      <div className="flex flex-col gap-1">
+        <label className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: "#3D5A6C" }}>
+          Due Date
+        </label>
+        <DurationInput
           value={element.dueDate ?? ""}
-          placeholder="e.g. ${dueDate} or ISO date"
-          onCommit={(v) => onChange({ dueDate: v })}
+          onChange={(iso) => onChange({ dueDate: iso })}
         />
+      </div>
+      <div className="sm-field-grid">
         <PropertyInput
           label="Priority"
           type="number"
