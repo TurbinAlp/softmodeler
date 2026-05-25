@@ -250,10 +250,6 @@ export function PalettePanel() {
 
       const attrs: Record<string, unknown> = { type: item.bpmnType };
 
-      if (item.flowableType) {
-        attrs["flowable:type"] = item.flowableType;
-      }
-
       if (item.isExpanded !== undefined) {
         attrs["isExpanded"] = item.isExpanded;
       }
@@ -263,6 +259,13 @@ export function PalettePanel() {
       }
 
       const shape = elementFactory.createShape(attrs);
+
+      // Set flowable extension properties on the business object
+      // (elementFactory doesn't pass these through automatically)
+      if (item.flowableType) {
+        shape.businessObject.set("flowable:type", item.flowableType);
+      }
+
       create.start(event.nativeEvent, shape);
     },
     [modeler],

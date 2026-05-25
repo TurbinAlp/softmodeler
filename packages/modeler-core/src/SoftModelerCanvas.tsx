@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Modeler from 'bpmn-js/lib/Modeler';
 import { flowableModdleDescriptor } from '@softmodeler/flowable-moddle';
+import { flowableRendererModule } from './renderer/FlowableRenderer.js';
 import { ModelerContext } from './context/ModelerContext.js';
 import type { BpmnModeler, SoftModelerCanvasProps } from './types.js';
 
@@ -47,6 +48,9 @@ export function SoftModelerCanvas({
       moddleExtensions: {
         flowable: flowableModdleDescriptor,
       },
+      additionalModules: [
+        flowableRendererModule,
+      ],
     });
 
     modelerRef.current = instance;
