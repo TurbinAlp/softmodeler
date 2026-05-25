@@ -9,7 +9,28 @@ export interface ToastMessage {
   description?: string;
 }
 
+export interface EditorTab {
+  id: string;
+  name: string;
+  xml: string;
+  isDirty: boolean;
+}
+
+let nextTabNum = 1;
+
+function createTab(name?: string, xml?: string): EditorTab {
+  const num = nextTabNum++;
+  return {
+    id: `tab-${Date.now()}-${num}`,
+    name: name ?? `untitled-${num}.bpmn`,
+    xml: xml ?? DEFAULT_XML,
+    isDirty: false,
+  };
+}
+
 export interface EditorState {
+  tabs: EditorTab[];
+  activeTabId: string;
   currentXml: string;
   fileName: string;
   isDirty: boolean;
@@ -19,7 +40,6 @@ export interface EditorState {
   showValidationPanel: boolean;
   showPropertiesPanel: boolean;
   toasts: ToastMessage[];
-  /** Bumped on every element property change to force re-render of properties panel */
   propertyRevision: number;
 
   setCurrentXml: (xml: string) => void;
@@ -34,11 +54,21 @@ export interface EditorState {
   resetToDefault: () => void;
   addToast: (toast: Omit<ToastMessage, "id">) => void;
   dismissToast: (id: number) => void;
+
+  // Tab actions
+  addTab: (name?: string, xml?: string) => void;
+  closeTab: (tabId: string) => void;
+  switchTab: (tabId: string) => void;
+  renameTab: (tabId: string, name: string) => void;
 }
 
 let toastId = 0;
 
-export const useEditorStore = create<EditorState>((set) => ({
+const initialTab = createTab("untitled.bpmn");
+
+export const useEditorStore = create<EditorState>((set, get) => ({
+  tabs: [initialTab],
+  activeTabId: initialTab.id,
   currentXml: DEFAULT_XML,
   fileName: "untitled.bpmn",
   isDirty: false,
@@ -51,10 +81,21 @@ export const useEditorStore = create<EditorState>((set) => ({
   propertyRevision: 0,
 
   setCurrentXml: (xml: string) =>
-    set({ currentXml: xml, isDirty: true }),
+    set((s) => ({
+      currentXml: xml,
+      isDirty: true,
+      tabs: s.tabs.map((t) =>
+        t.id === s.activeTabId ? { ...t, xml, isDirty: true } : t
+      ),
+    })),
 
   setFileName: (name: string) =>
-    set({ fileName: name }),
+    set((s) => ({
+      fileName: name,
+      tabs: s.tabs.map((t) =>
+        t.id === s.activeTabId ? { ...t, name } : t
+      ),
+    })),
 
   setSelectedElement: (el: any | null) =>
     set({ selectedElement: el }),
@@ -75,7 +116,12 @@ export const useEditorStore = create<EditorState>((set) => ({
     set((s) => ({ propertyRevision: s.propertyRevision + 1 })),
 
   markClean: () =>
-    set({ isDirty: false }),
+    set((s) => ({
+      isDirty: false,
+      tabs: s.tabs.map((t) =>
+        t.id === s.activeTabId ? { ...t, isDirty: false } : t
+      ),
+    })),
 
   resetToDefault: () =>
     set({
@@ -96,4 +142,72 @@ export const useEditorStore = create<EditorState>((set) => ({
 
   dismissToast: (id) =>
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+
+  addTab: (name?: string, xml?: string) => {
+    const tab = createTab(name, xml);
+    const s = get();
+    // Save current tab's XML before switching
+    const updatedTabs = s.tabs.map((t) =>
+      t.id === s.activeTabId ? { ...t, xml: s.currentXml } : t
+    );
+    set({
+      tabs: [...updatedTabs, tab],
+      activeTabId: tab.id,
+      currentXml: tab.xml,
+      fileName: tab.name,
+      isDirty: false,
+      selectedElement: null,
+      validationIssues: [],
+    });
+  },
+
+  closeTab: (tabId: string) => {
+    const s = get();
+    if (s.tabs.length <= 1) return; // Don't close last tab
+    const idx = s.tabs.findIndex((t) => t.id === tabId);
+    const newTabs = s.tabs.filter((t) => t.id !== tabId);
+    if (s.activeTabId === tabId) {
+      // Switch to adjacent tab
+      const newIdx = Math.min(idx, newTabs.length - 1);
+      const newActive = newTabs[newIdx]!;
+      set({
+        tabs: newTabs,
+        activeTabId: newActive.id,
+        currentXml: newActive.xml,
+        fileName: newActive.name,
+        isDirty: newActive.isDirty,
+        selectedElement: null,
+        validationIssues: [],
+      });
+    } else {
+      set({ tabs: newTabs });
+    }
+  },
+
+  switchTab: (tabId: string) => {
+    const s = get();
+    if (tabId === s.activeTabId) return;
+    const target = s.tabs.find((t) => t.id === tabId);
+    if (!target) return;
+    // Save current tab's XML before switching
+    const updatedTabs = s.tabs.map((t) =>
+      t.id === s.activeTabId ? { ...t, xml: s.currentXml } : t
+    );
+    set({
+      tabs: updatedTabs,
+      activeTabId: tabId,
+      currentXml: target.xml,
+      fileName: target.name,
+      isDirty: target.isDirty,
+      selectedElement: null,
+      validationIssues: [],
+    });
+  },
+
+  renameTab: (tabId: string, name: string) => {
+    set((s) => ({
+      tabs: s.tabs.map((t) => (t.id === tabId ? { ...t, name } : t)),
+      ...(s.activeTabId === tabId ? { fileName: name } : {}),
+    }));
+  },
 }));

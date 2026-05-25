@@ -1,18 +1,101 @@
-import { useCallback, useEffect, useRef } from "react";
-import {
-  SoftModelerCanvas,
-  useModeler,
-  useSelection,
-} from "@softmodeler/modeler-core";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ModelerContext, useModeler, useSelection, createModeler } from "@softmodeler/modeler-core";
 import { validate } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
-import { DEFAULT_XML } from "../lib/default-xml.js";
 import { Layout } from "../components/Layout.js";
 import { downloadFile } from "../lib/export-utils.js";
 
 /**
- * Inner component rendered as a child of SoftModelerCanvas.
- * Has access to all modeler hooks via ModelerContext.
+ * Manages multiple bpmn-js Modeler instances — one per tab.
+ * Only the active tab's container is visible; each has its own commandStack.
+ */
+function MultiTabCanvas({ children }: { children: React.ReactNode }) {
+  const containerHostRef = useRef<HTMLDivElement>(null);
+  const modelersRef = useRef<Map<string, any>>(new Map());
+  const containersRef = useRef<Map<string, HTMLDivElement>>(new Map());
+  const initedTabsRef = useRef<Set<string>>(new Set());
+  const [activeModeler, setActiveModeler] = useState<any>(null);
+
+  const tabs = useEditorStore((s) => s.tabs);
+  const activeTabId = useEditorStore((s) => s.activeTabId);
+
+  // Create or retrieve modeler for a tab
+  const ensureModeler = useCallback((tabId: string, xml: string) => {
+    if (modelersRef.current.has(tabId)) return modelersRef.current.get(tabId);
+
+    const host = containerHostRef.current;
+    if (!host) return null;
+
+    // Create container div
+    const container = document.createElement("div");
+    container.style.width = "100%";
+    container.style.height = "100%";
+    container.style.position = "absolute";
+    container.style.inset = "0";
+    container.style.display = "none";
+    host.appendChild(container);
+    containersRef.current.set(tabId, container);
+
+    // Create modeler
+    const instance = createModeler(container);
+
+    modelersRef.current.set(tabId, instance);
+
+    // Import XML
+    void (instance.importXML(xml) as Promise<unknown>).catch((err: unknown) => {
+      console.error(`[MultiTabCanvas] Failed to import XML for tab ${tabId}:`, err);
+    });
+
+    initedTabsRef.current.add(tabId);
+    return instance;
+  }, []);
+
+  // Switch active modeler when tab changes
+  useEffect(() => {
+    const host = containerHostRef.current;
+    if (!host) return;
+
+    const tab = tabs.find((t) => t.id === activeTabId);
+    if (!tab) return;
+
+    const modeler = ensureModeler(activeTabId, tab.xml);
+
+    // Hide all containers, show active
+    containersRef.current.forEach((el, id) => {
+      el.style.display = id === activeTabId ? "block" : "none";
+    });
+
+    setActiveModeler(modeler);
+  }, [activeTabId, tabs, ensureModeler]);
+
+  // Cleanup removed tabs
+  useEffect(() => {
+    const tabIds = new Set(tabs.map((t) => t.id));
+    for (const [id, modeler] of modelersRef.current) {
+      if (!tabIds.has(id)) {
+        try { modeler.destroy(); } catch { /* ignore */ }
+        modelersRef.current.delete(id);
+        const container = containersRef.current.get(id);
+        if (container) {
+          container.remove();
+          containersRef.current.delete(id);
+        }
+        initedTabsRef.current.delete(id);
+      }
+    }
+  }, [tabs]);
+
+  return (
+    <ModelerContext.Provider value={activeModeler}>
+      <div ref={containerHostRef} style={{ width: "100%", height: "100%", position: "relative" }} />
+      {children}
+    </ModelerContext.Provider>
+  );
+}
+
+/**
+ * Inner component rendered inside ModelerContext.
+ * Has access to all modeler hooks.
  */
 function EditorShell() {
   const modeler = useModeler();
@@ -27,14 +110,43 @@ function EditorShell() {
     bumpPropertyRevision,
   } = useEditorStore();
 
-  // Sync selection to store
+  // Select root Process element after XML import
   useEffect(() => {
+    if (!modeler) return;
+    const eventBus = modeler.get("eventBus") as any;
+    const handler = () => {
+      try {
+        const canvas = modeler.get("canvas") as any;
+        const root = canvas.getRootElement();
+        setSelectedElement(root);
+      } catch { /* ignore */ }
+    };
+    eventBus.on("import.done", handler);
+    // Also set root immediately if already imported
+    try {
+      const canvas = modeler.get("canvas") as any;
+      const root = canvas.getRootElement();
+      if (root) setSelectedElement(root);
+    } catch { /* not ready */ }
+    return () => eventBus.off("import.done", handler);
+  }, [modeler, setSelectedElement]);
+
+  // Sync selection to store — fall back to root Process when nothing is selected
+  useEffect(() => {
+    let el: any = null;
     if (Array.isArray(selectedElement)) {
-      setSelectedElement(selectedElement[0] ?? null);
+      el = selectedElement[0] ?? null;
     } else {
-      setSelectedElement(selectedElement);
+      el = selectedElement;
     }
-  }, [selectedElement, setSelectedElement]);
+    if (!el && modeler) {
+      try {
+        const canvas = modeler.get("canvas") as any;
+        el = canvas.getRootElement();
+      } catch { /* modeler not ready */ }
+    }
+    setSelectedElement(el);
+  }, [selectedElement, setSelectedElement, modeler]);
 
   // Debounced validation
   const validationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,12 +210,11 @@ function EditorShell() {
   // Run initial validation after modeler loads
   useEffect(() => {
     if (!modeler) return;
-    // Small delay to ensure XML is imported
     const timer = setTimeout(runValidation, 1000);
     return () => clearTimeout(timer);
   }, [modeler, runValidation]);
 
-  // Notify user when bpmn-js auto-replaces an element (e.g. Error Start Event in regular process)
+  // Notify user when bpmn-js auto-replaces an element
   useEffect(() => {
     if (!modeler) return;
     const eventBus = modeler.get("eventBus");
@@ -117,7 +228,6 @@ function EditorShell() {
     const handler = (e: any) => {
       const { oldShape, newShape } = e.context;
       if (!oldShape || !newShape) return;
-      // Detect when a typed start event was replaced with a plain one
       const oldBo = oldShape.businessObject;
       const newBo = newShape.businessObject;
       if (oldBo?.$type === "bpmn:StartEvent" && newBo?.$type === "bpmn:StartEvent") {
@@ -148,7 +258,6 @@ function EditorShell() {
         const moddle = modeler.get("moddle") as any;
         const bo = sel.businessObject ?? sel;
 
-        // Separate regular properties from special __ prefixed ones
         const regularProps: Record<string, any> = {};
         const specialKeys: Record<string, any> = {};
 
@@ -160,21 +269,17 @@ function EditorShell() {
           }
         }
 
-        // Apply regular properties via modeling API
         if (Object.keys(regularProps).length > 0) {
           modeling.updateProperties(sel, regularProps);
         }
 
-        // Handle special __ prefixed keys
         for (const [key, value] of Object.entries(specialKeys)) {
-          // --- Event definition fields ---
           if (key.startsWith("__eventDef.")) {
             const field = key.replace("__eventDef.", "");
             const eventDef = bo.eventDefinitions?.[0];
             if (!eventDef) continue;
 
             if (field === "timeDate" || field === "timeDuration" || field === "timeCycle") {
-              // Create or update a FormalExpression body
               let expr = eventDef[field];
               if (!expr) {
                 expr = moddle.create("bpmn:FormalExpression", { body: value });
@@ -182,7 +287,6 @@ function EditorShell() {
               } else {
                 expr.body = value;
               }
-              // Clear the other timer fields
               for (const other of ["timeDate", "timeDuration", "timeCycle"]) {
                 if (other !== field) eventDef[other] = undefined;
               }
@@ -223,26 +327,21 @@ function EditorShell() {
                 eventDef.escalationRef.name = value;
               }
             }
-            // Trigger a visual update
             modeling.updateProperties(sel, {});
           }
 
-          // --- Timer type change ---
           if (key === "__timerType") {
             const eventDef = bo.eventDefinitions?.[0];
             if (!eventDef) continue;
-            // Clear all timer sub-elements
             eventDef.timeDate = undefined;
             eventDef.timeDuration = undefined;
             eventDef.timeCycle = undefined;
-            // Create the selected one with empty body
             if (value !== "none") {
               eventDef[value] = moddle.create("bpmn:FormalExpression", { body: "" });
             }
             modeling.updateProperties(sel, {});
           }
 
-          // --- Documentation ---
           if (key === "__documentation") {
             const text = value as string;
             if (text) {
@@ -260,7 +359,6 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Condition expression ---
           if (key === "__conditionExpression") {
             const body = value as string;
             if (body) {
@@ -277,7 +375,6 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Loop characteristics sub-properties ---
           if (key.startsWith("__loopCharacteristics.")) {
             const field = key.replace("__loopCharacteristics.", "");
             const mi = bo.loopCharacteristics;
@@ -299,7 +396,6 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Implementation type change (clear old, set new) ---
           if (key === "__implTypeChange") {
             const { newType, currentValue } = value as { newType: string; currentValue: string };
             const implFields = ["class", "expression", "delegateExpression", "type"];
@@ -313,16 +409,13 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Flowable extension fields (HTTP, Mail, DMN, Camel tasks) ---
           if (key.startsWith("__flowableField.")) {
             const fieldName = key.replace("__flowableField.", "");
-            // Ensure extensionElements exists
             if (!bo.extensionElements) {
               bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
               bo.extensionElements.$parent = bo;
             }
             const extValues = bo.extensionElements.values ?? (bo.extensionElements.values = []);
-            // Find or create the flowable:field
             let fieldElem = extValues.find(
               (e: any) => e.$type === "flowable:Field" && e.name === fieldName,
             );
@@ -336,9 +429,7 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Message task name ---
           if (key === "__messageName") {
-            // For Send/Receive tasks, set messageRef
             if (!bo.messageRef) {
               bo.messageRef = moddle.create("bpmn:Message", { name: value });
             } else {
@@ -347,7 +438,6 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Multi-instance type ---
           if (key === "__multiInstanceType") {
             if (value === "none") {
               modeling.updateProperties(sel, { loopCharacteristics: undefined });
@@ -360,7 +450,6 @@ function EditorShell() {
             }
           }
 
-          // --- Form fields (flowable:FormProperty) ---
           if (key === "__addFormField") {
             const { enumValues, ...attrs } = value as any;
             if (!bo.extensionElements) {
@@ -411,7 +500,6 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Call Activity in/out parameters ---
           if (key === "__addCallActivityIn" || key === "__addCallActivityOut") {
             if (!bo.extensionElements) {
               bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
@@ -452,7 +540,6 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
-          // --- Listeners ---
           if (key === "__addListener") {
             const { listenerType, ...listenerProps } = value as any;
             const type = listenerType ?? "flowable:ExecutionListener";
@@ -523,20 +610,14 @@ function EditorShell() {
 
 /**
  * The main editor page.
- *
- * SoftModelerCanvas produces this DOM:
- *   <div class="..." style="width:100%;height:100%">  ← bpmn-js container
- *   <!-- children follow as siblings inside the Context.Provider -->
- *
- * We wrap it in a relative container so EditorShell (rendered inside Layout)
- * can overlay the canvas with an absolute-positioned UI shell.
+ * Uses MultiTabCanvas to manage one bpmn-js Modeler per tab.
  */
 export function EditorPage() {
   return (
     <div className="relative h-screen w-screen overflow-hidden">
-      <SoftModelerCanvas initialXml={DEFAULT_XML} className="absolute inset-0">
+      <MultiTabCanvas>
         <EditorShell />
-      </SoftModelerCanvas>
+      </MultiTabCanvas>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Toast, ToastContainer } from "@softmodeler/ui-kit";
 import type { ValidationIssue } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { TopBar } from "./TopBar.js";
+import { TabBar } from "./TabBar.js";
 import { Toolbar } from "./Toolbar.js";
 import { PalettePanel } from "./PalettePanel.js";
 import { ValidationPanel } from "./ValidationPanel.js";
@@ -42,8 +43,13 @@ export function Layout({ onPropertyChange }: LayoutProps) {
           <PalettePanel />
         </div>
 
-        {/* Center: canvas region + bottom panel */}
+        {/* Center: tabs + canvas region + bottom panel */}
         <div className="relative flex flex-1 flex-col min-w-0">
+          {/* Tab bar */}
+          <div className="pointer-events-auto shrink-0">
+            <TabBar />
+          </div>
+
           {/* Transparent pass-through so bpmn-js canvas receives mouse events */}
           <div className="flex-1" />
 

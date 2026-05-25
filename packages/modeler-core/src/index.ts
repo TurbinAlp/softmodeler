@@ -1,6 +1,12 @@
 // Component
 export { SoftModelerCanvas } from './SoftModelerCanvas.js';
 
+// Renderer
+export { flowableRendererModule } from './renderer/FlowableRenderer.js';
+
+// Factory
+export { createModeler } from './createModeler.js';
+
 // Context
 export { ModelerContext } from './context/ModelerContext.js';
 
