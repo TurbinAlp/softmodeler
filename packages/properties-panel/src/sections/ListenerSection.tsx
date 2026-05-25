@@ -33,7 +33,7 @@ function getListeners(element: any): any[] {
 }
 
 function listenerSummary(listener: any): string {
-  const impl = listener.class || listener.expression || listener.delegateExpression || "";
+  const impl = listener.class ?? listener.expression ?? listener.delegateExpression ?? "";
   const short = impl.length > 40 ? impl.slice(impl.lastIndexOf(".") + 1) : impl;
   return short || "not configured";
 }
@@ -164,32 +164,53 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
                     </SelectContent>
                   </Select>
                 </div>
-                <PropertyInput
-                  label="Class"
-                  value={listener.class ?? ""}
-                  placeholder="e.g. com.example.MyListener"
-                  onCommit={(v) =>
-                    handleListenerChange(index, "class", v)
-                  }
-                />
-                <div className="sm-field-grid">
-                  <PropertyInput
-                    label="Expression"
-                    value={listener.expression ?? ""}
-                    placeholder="e.g. ${myBean.notify()}"
-                    onCommit={(v) =>
-                      handleListenerChange(index, "expression", v)
-                    }
-                  />
-                  <PropertyInput
-                    label="Delegate Expression"
-                    value={listener.delegateExpression ?? ""}
-                    placeholder="e.g. ${myDelegate}"
-                    onCommit={(v) =>
-                      handleListenerChange(index, "delegateExpression", v)
-                    }
-                  />
-                </div>
+                {(() => {
+                  const implType =
+                    listener.expression !== undefined ? "expression"
+                    : listener.delegateExpression !== undefined ? "delegateExpression"
+                    : "class";
+                  const implValue = listener[implType] ?? "";
+                  const labels: Record<string, string> = {
+                    class: "Class",
+                    expression: "Expression",
+                    delegateExpression: "Delegate Expression",
+                  };
+                  const placeholders: Record<string, string> = {
+                    class: "e.g. com.example.MyListener",
+                    expression: "e.g. ${myBean.notify()}",
+                    delegateExpression: "e.g. ${myDelegate}",
+                  };
+                  return (
+                    <>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-body font-medium text-sm-gray-700">
+                          Implementation Type
+                        </label>
+                        <Select
+                          value={implType}
+                          onValueChange={(value) =>
+                            handleListenerChange(index, "__implType", value)
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="class">Class</SelectItem>
+                            <SelectItem value="expression">Expression</SelectItem>
+                            <SelectItem value="delegateExpression">Delegate Expression</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <PropertyInput
+                        label={labels[implType]!}
+                        value={implValue}
+                        placeholder={placeholders[implType]!}
+                        onCommit={(v) => handleListenerChange(index, implType, v)}
+                      />
+                    </>
+                  );
+                })()}
               </div>
             )}
           </div>

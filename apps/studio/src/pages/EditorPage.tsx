@@ -599,12 +599,21 @@ function EditorShell() {
           }
 
           if (key === "__updateListener") {
-            const { index, ...props } = value as any;
+            const { index, __implType, ...props } = value as any;
             const listeners = bo.extensionElements?.values?.filter(
               (e: any) => e.$type === "flowable:ExecutionListener" || e.$type === "flowable:TaskListener",
             ) ?? [];
-            if (listeners[index]) {
-              Object.assign(listeners[index], props);
+            const listener = listeners[index];
+            if (listener) {
+              if (__implType) {
+                // Switching implementation type: clear all, keep current value
+                const currentVal = listener.class || listener.expression || listener.delegateExpression || "";
+                listener.class = undefined;
+                listener.expression = undefined;
+                listener.delegateExpression = undefined;
+                listener[__implType] = currentVal;
+              }
+              Object.assign(listener, props);
             }
             modeling.updateProperties(sel, {});
           }
