@@ -181,7 +181,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
         onOpenChange={(open) => { if (!open) setEditSection(null); }}
       >
         <DialogContent
-          className="max-w-[720px] max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border-0 shadow-2xl"
+          className="max-w-[720px] max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border-0 shadow-2xl [&>button.absolute]:hidden"
           onPointerDownOutside={(e) => e.preventDefault()}
         >
           {/* Modal header */}
@@ -255,7 +255,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             <Button
               onClick={() => setEditSection(null)}
               className="px-5"
-              style={{ background: "#3D5A6C" }}
+              style={{ background: "#3D5A6C", color: "#fff" }}
             >
               Finish
             </Button>

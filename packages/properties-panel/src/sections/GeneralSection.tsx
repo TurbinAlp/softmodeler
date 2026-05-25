@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Input } from "@softmodeler/ui-kit";
 import { PropertyInput, PropertyTextarea } from "../components/PropertyInput.js";
 import type { ValidationIssue } from "@softmodeler/validators";
 
@@ -21,10 +20,11 @@ export const GeneralSection: React.FC<GeneralSectionProps> = ({
     <div className="flex flex-col gap-4">
       <div className="sm-field-grid">
         <div className="flex flex-col gap-1">
-          <Input
+          <PropertyInput
             label="Model ID"
             value={element.id ?? ""}
-            readOnly
+            placeholder="Enter element ID"
+            onCommit={(v) => onChange({ id: v })}
           />
           {idError && <p className="sm-field-error">{idError}</p>}
         </div>

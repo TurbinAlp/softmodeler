@@ -177,7 +177,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
             </button>
           </DialogTrigger>
           <DialogContent
-            className="max-w-[560px] max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border-0 shadow-2xl"
+            className="max-w-[560px] max-h-[85vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border-0 shadow-2xl [&>button.absolute]:hidden"
             onPointerDownOutside={(e) => e.preventDefault()}
           >
             {/* Dialog header */}
@@ -350,7 +350,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
                 onClick={handleSave}
                 disabled={!draft.id.trim()}
                 className="px-5"
-                style={{ background: "#3D5A6C" }}
+                style={{ background: "#3D5A6C", color: "#fff" }}
               >
                 {editIndex !== null ? "Save Changes" : "Add Field"}
               </Button>
