@@ -12,14 +12,17 @@ import { CamelTaskSection } from "../sections/CamelTaskSection.js";
  * checks if it applies to the current element.
  */
 
+function getFlowableType(el: any): string {
+  const bo = el?.businessObject ?? el;
+  return bo?.get?.("flowable:type") ?? bo?.$attrs?.["flowable:type"] ?? bo?.type ?? "";
+}
+
 function withTypeGuard(
   flowableType: string,
   Section: React.FC<any>,
 ): React.FC<any> {
   const Guarded: React.FC<any> = (props) => {
-    const bo = props.element?.businessObject ?? props.element;
-    const ft = bo?.get?.("flowable:type") ?? bo?.$attrs?.["flowable:type"] ?? bo?.type;
-    if (ft !== flowableType) return null;
+    if (getFlowableType(props.element) !== flowableType) return null;
     return Section(props);
   };
   Guarded.displayName = `${flowableType}Guard`;
@@ -31,9 +34,10 @@ const flowableTaskSections: PropertySection[] = [
     id: "httpTask",
     label: "HTTP Configuration",
     component: withTypeGuard("http", HttpTaskSection),
+    isVisible: (el: any) => getFlowableType(el) === "http",
     getSummary: (el: any) => {
       const bo = el.businessObject ?? el;
-      const ft = bo?.get?.("flowable:type") ?? bo?.$attrs?.["flowable:type"] ?? bo?.type ?? "";
+      const ft = getFlowableType(el);
       if (ft !== "http") return [];
       const ext = bo.extensionElements?.values ?? [];
       const cfg = ext.find((e: any) => e.$type === "flowable:HttpTaskConfig") ?? {};
@@ -50,9 +54,10 @@ const flowableTaskSections: PropertySection[] = [
     id: "mailTask",
     label: "Mail Configuration",
     component: withTypeGuard("mail", MailTaskSection),
+    isVisible: (el: any) => getFlowableType(el) === "mail",
     getSummary: (el: any) => {
       const bo = el.businessObject ?? el;
-      const ft = bo?.get?.("flowable:type") ?? bo?.$attrs?.["flowable:type"] ?? bo?.type ?? "";
+      const ft = getFlowableType(el);
       if (ft !== "mail") return [];
       const ext = bo.extensionElements?.values ?? [];
       const cfg = ext.find((e: any) => e.$type === "flowable:MailTaskConfig") ?? {};
@@ -69,9 +74,10 @@ const flowableTaskSections: PropertySection[] = [
     id: "dmnTask",
     label: "DMN Configuration",
     component: withTypeGuard("dmn", DmnTaskSection),
+    isVisible: (el: any) => getFlowableType(el) === "dmn",
     getSummary: (el: any) => {
       const bo = el.businessObject ?? el;
-      const ft = bo?.get?.("flowable:type") ?? bo?.$attrs?.["flowable:type"] ?? bo?.type ?? "";
+      const ft = getFlowableType(el);
       if (ft !== "dmn") return [];
       const ext = bo.extensionElements?.values ?? [];
       const cfg = ext.find((e: any) => e.$type === "flowable:DmnTaskConfig") ?? {};
@@ -87,9 +93,10 @@ const flowableTaskSections: PropertySection[] = [
     id: "camelTask",
     label: "Camel Configuration",
     component: withTypeGuard("camel", CamelTaskSection),
+    isVisible: (el: any) => getFlowableType(el) === "camel",
     getSummary: (el: any) => {
       const bo = el.businessObject ?? el;
-      const ft = bo?.get?.("flowable:type") ?? bo?.$attrs?.["flowable:type"] ?? bo?.type ?? "";
+      const ft = getFlowableType(el);
       if (ft !== "camel") return [];
       const ext = bo.extensionElements?.values ?? [];
       const cfg = ext.find((e: any) => e.$type === "flowable:CamelTaskConfig") ?? {};
