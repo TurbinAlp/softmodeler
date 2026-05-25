@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useModeler } from "@softmodeler/modeler-core";
 import {
-  ScrollArea,
   IconButton,
   Separator,
 } from "@softmodeler/ui-kit";
@@ -11,43 +10,63 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   GripVertical,
-  // Events
-  Circle,
-  CircleDot,
-  Clock,
-  MessageSquare,
-  AlertOctagon,
-  Zap,
-  XCircle,
-  // Tasks
-  User,
-  Cog,
-  FileCode,
-  Send,
-  ReceiveIcon,
-  ListTodo,
-  Globe,
-  Mail,
-  Table2,
-  Route,
-  // Gateways
-  Diamond,
-  GitBranch,
-  GitMerge,
-  // Artifacts
-  StickyNote,
-  MessageCircle,
-  // Containers
-  Square,
-  Layers,
-  // Data
-  Database,
-  HardDrive,
-  // Connectors
-  ArrowRight,
-  ArrowRightLeft,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import {
+  // Start Events
+  StartEventIcon,
+  StartTimerEventIcon,
+  StartMessageEventIcon,
+  StartSignalEventIcon,
+  StartErrorEventIcon,
+  // Intermediate Events
+  IntermediateThrowEventIcon,
+  IntermediateCatchTimerIcon,
+  IntermediateCatchMessageIcon,
+  IntermediateCatchSignalIcon,
+  IntermediateThrowMessageIcon,
+  IntermediateThrowSignalIcon,
+  // Boundary Events
+  BoundaryTimerIcon,
+  BoundaryMessageIcon,
+  BoundaryErrorIcon,
+  BoundarySignalIcon,
+  BoundaryEscalationIcon,
+  // End Events
+  EndEventIcon,
+  EndErrorEventIcon,
+  EndTerminateEventIcon,
+  EndMessageEventIcon,
+  EndSignalEventIcon,
+  // Tasks
+  UserTaskIcon,
+  ServiceTaskIcon,
+  ScriptTaskIcon,
+  SendTaskIcon,
+  ReceiveTaskIcon,
+  BusinessRuleTaskIcon,
+  ManualTaskIcon,
+  // Flowable Tasks
+  HttpTaskIcon,
+  MailTaskIcon,
+  DmnTaskIcon,
+  CamelTaskIcon,
+  // Gateways
+  ExclusiveGatewayIcon,
+  ParallelGatewayIcon,
+  InclusiveGatewayIcon,
+  EventBasedGatewayIcon,
+  // Sub-Processes
+  SubProcessExpandedIcon,
+  SubProcessCollapsedIcon,
+  CallActivityIcon,
+  // Data
+  DataObjectIcon,
+  DataStoreIcon,
+  // Artifacts
+  TextAnnotationIcon,
+  GroupIcon,
+} from "./bpmn-icons.js";
 
 interface PaletteItem {
   id: string;
@@ -65,111 +84,110 @@ interface PaletteGroup {
   items: PaletteItem[];
 }
 
-const ICON_SIZE = 18;
-const ICON_STROKE = 1.5;
+const I = 20; // icon size
 
 const PALETTE_GROUPS: PaletteGroup[] = [
   {
     id: "events-start",
     label: "Start Events",
     items: [
-      { id: "start-event", label: "Start Event", icon: <Circle size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:StartEvent" },
-      { id: "start-timer", label: "Timer Start", icon: <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:TimerEventDefinition" },
-      { id: "start-message", label: "Message Start", icon: <MessageSquare size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
-      { id: "start-signal", label: "Signal Start", icon: <Zap size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
-      { id: "start-error", label: "Error Start", icon: <AlertOctagon size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:ErrorEventDefinition" },
+      { id: "start-event", label: "Start Event", icon: <StartEventIcon size={I} />, bpmnType: "bpmn:StartEvent" },
+      { id: "start-timer", label: "Timer Start", icon: <StartTimerEventIcon size={I} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:TimerEventDefinition" },
+      { id: "start-message", label: "Message Start", icon: <StartMessageEventIcon size={I} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
+      { id: "start-signal", label: "Signal Start", icon: <StartSignalEventIcon size={I} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
+      { id: "start-error", label: "Error Start", icon: <StartErrorEventIcon size={I} />, bpmnType: "bpmn:StartEvent", eventDefinitionType: "bpmn:ErrorEventDefinition" },
     ],
   },
   {
     id: "events-intermediate",
     label: "Intermediate Events",
     items: [
-      { id: "intermediate-throw", label: "Intermediate Throw", icon: <CircleDot size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:IntermediateThrowEvent" },
-      { id: "intermediate-catch-timer", label: "Timer Catch", icon: <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:IntermediateCatchEvent", eventDefinitionType: "bpmn:TimerEventDefinition" },
-      { id: "intermediate-catch-message", label: "Message Catch", icon: <MessageSquare size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:IntermediateCatchEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
-      { id: "intermediate-catch-signal", label: "Signal Catch", icon: <Zap size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:IntermediateCatchEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
-      { id: "intermediate-throw-message", label: "Message Throw", icon: <Send size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:IntermediateThrowEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
-      { id: "intermediate-throw-signal", label: "Signal Throw", icon: <Zap size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:IntermediateThrowEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
+      { id: "intermediate-throw", label: "Intermediate Throw", icon: <IntermediateThrowEventIcon size={I} />, bpmnType: "bpmn:IntermediateThrowEvent" },
+      { id: "intermediate-catch-timer", label: "Timer Catch", icon: <IntermediateCatchTimerIcon size={I} />, bpmnType: "bpmn:IntermediateCatchEvent", eventDefinitionType: "bpmn:TimerEventDefinition" },
+      { id: "intermediate-catch-message", label: "Message Catch", icon: <IntermediateCatchMessageIcon size={I} />, bpmnType: "bpmn:IntermediateCatchEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
+      { id: "intermediate-catch-signal", label: "Signal Catch", icon: <IntermediateCatchSignalIcon size={I} />, bpmnType: "bpmn:IntermediateCatchEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
+      { id: "intermediate-throw-message", label: "Message Throw", icon: <IntermediateThrowMessageIcon size={I} />, bpmnType: "bpmn:IntermediateThrowEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
+      { id: "intermediate-throw-signal", label: "Signal Throw", icon: <IntermediateThrowSignalIcon size={I} />, bpmnType: "bpmn:IntermediateThrowEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
     ],
   },
   {
     id: "events-boundary",
     label: "Boundary Events",
     items: [
-      { id: "boundary-timer", label: "Timer Boundary", icon: <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:TimerEventDefinition" },
-      { id: "boundary-message", label: "Message Boundary", icon: <MessageSquare size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
-      { id: "boundary-error", label: "Error Boundary", icon: <AlertOctagon size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:ErrorEventDefinition" },
-      { id: "boundary-signal", label: "Signal Boundary", icon: <Zap size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
-      { id: "boundary-escalation", label: "Escalation Boundary", icon: <AlertOctagon size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:EscalationEventDefinition" },
+      { id: "boundary-timer", label: "Timer Boundary", icon: <BoundaryTimerIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:TimerEventDefinition" },
+      { id: "boundary-message", label: "Message Boundary", icon: <BoundaryMessageIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
+      { id: "boundary-error", label: "Error Boundary", icon: <BoundaryErrorIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:ErrorEventDefinition" },
+      { id: "boundary-signal", label: "Signal Boundary", icon: <BoundarySignalIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
+      { id: "boundary-escalation", label: "Escalation Boundary", icon: <BoundaryEscalationIcon size={I} />, bpmnType: "bpmn:BoundaryEvent", eventDefinitionType: "bpmn:EscalationEventDefinition" },
     ],
   },
   {
     id: "events-end",
     label: "End Events",
     items: [
-      { id: "end-event", label: "End Event", icon: <XCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:EndEvent" },
-      { id: "end-error", label: "Error End", icon: <AlertOctagon size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:ErrorEventDefinition" },
-      { id: "end-terminate", label: "Terminate End", icon: <XCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:TerminateEventDefinition" },
-      { id: "end-message", label: "Message End", icon: <Send size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
-      { id: "end-signal", label: "Signal End", icon: <Zap size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
+      { id: "end-event", label: "End Event", icon: <EndEventIcon size={I} />, bpmnType: "bpmn:EndEvent" },
+      { id: "end-error", label: "Error End", icon: <EndErrorEventIcon size={I} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:ErrorEventDefinition" },
+      { id: "end-terminate", label: "Terminate End", icon: <EndTerminateEventIcon size={I} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:TerminateEventDefinition" },
+      { id: "end-message", label: "Message End", icon: <EndMessageEventIcon size={I} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:MessageEventDefinition" },
+      { id: "end-signal", label: "Signal End", icon: <EndSignalEventIcon size={I} />, bpmnType: "bpmn:EndEvent", eventDefinitionType: "bpmn:SignalEventDefinition" },
     ],
   },
   {
     id: "tasks",
     label: "Tasks",
     items: [
-      { id: "user-task", label: "User Task", icon: <User size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:UserTask" },
-      { id: "service-task", label: "Service Task", icon: <Cog size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ServiceTask" },
-      { id: "script-task", label: "Script Task", icon: <FileCode size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ScriptTask" },
-      { id: "send-task", label: "Send Task", icon: <Send size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:SendTask" },
-      { id: "receive-task", label: "Receive Task", icon: <ArrowRightLeft size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ReceiveTask" },
-      { id: "business-rule-task", label: "Business Rule Task", icon: <ListTodo size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:BusinessRuleTask" },
-      { id: "manual-task", label: "Manual Task", icon: <User size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ManualTask" },
+      { id: "user-task", label: "User Task", icon: <UserTaskIcon size={I} />, bpmnType: "bpmn:UserTask" },
+      { id: "service-task", label: "Service Task", icon: <ServiceTaskIcon size={I} />, bpmnType: "bpmn:ServiceTask" },
+      { id: "script-task", label: "Script Task", icon: <ScriptTaskIcon size={I} />, bpmnType: "bpmn:ScriptTask" },
+      { id: "send-task", label: "Send Task", icon: <SendTaskIcon size={I} />, bpmnType: "bpmn:SendTask" },
+      { id: "receive-task", label: "Receive Task", icon: <ReceiveTaskIcon size={I} />, bpmnType: "bpmn:ReceiveTask" },
+      { id: "business-rule-task", label: "Business Rule Task", icon: <BusinessRuleTaskIcon size={I} />, bpmnType: "bpmn:BusinessRuleTask" },
+      { id: "manual-task", label: "Manual Task", icon: <ManualTaskIcon size={I} />, bpmnType: "bpmn:ManualTask" },
     ],
   },
   {
     id: "flowable-tasks",
     label: "Flowable Tasks",
     items: [
-      { id: "http-task", label: "HTTP Task", icon: <Globe size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ServiceTask", flowableType: "http" },
-      { id: "mail-task", label: "Mail Task", icon: <Mail size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ServiceTask", flowableType: "mail" },
-      { id: "dmn-task", label: "DMN Task", icon: <Table2 size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ServiceTask", flowableType: "dmn" },
-      { id: "camel-task", label: "Camel Task", icon: <Route size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ServiceTask", flowableType: "camel" },
+      { id: "http-task", label: "HTTP Task", icon: <HttpTaskIcon size={I} />, bpmnType: "bpmn:ServiceTask", flowableType: "http" },
+      { id: "mail-task", label: "Mail Task", icon: <MailTaskIcon size={I} />, bpmnType: "bpmn:ServiceTask", flowableType: "mail" },
+      { id: "dmn-task", label: "DMN Task", icon: <DmnTaskIcon size={I} />, bpmnType: "bpmn:ServiceTask", flowableType: "dmn" },
+      { id: "camel-task", label: "Camel Task", icon: <CamelTaskIcon size={I} />, bpmnType: "bpmn:ServiceTask", flowableType: "camel" },
     ],
   },
   {
     id: "gateways",
     label: "Gateways",
     items: [
-      { id: "exclusive-gw", label: "Exclusive Gateway", icon: <Diamond size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ExclusiveGateway" },
-      { id: "parallel-gw", label: "Parallel Gateway", icon: <GitMerge size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:ParallelGateway" },
-      { id: "inclusive-gw", label: "Inclusive Gateway", icon: <GitBranch size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:InclusiveGateway" },
-      { id: "event-based-gw", label: "Event-based Gateway", icon: <Diamond size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:EventBasedGateway" },
+      { id: "exclusive-gw", label: "Exclusive Gateway", icon: <ExclusiveGatewayIcon size={I} />, bpmnType: "bpmn:ExclusiveGateway" },
+      { id: "parallel-gw", label: "Parallel Gateway", icon: <ParallelGatewayIcon size={I} />, bpmnType: "bpmn:ParallelGateway" },
+      { id: "inclusive-gw", label: "Inclusive Gateway", icon: <InclusiveGatewayIcon size={I} />, bpmnType: "bpmn:InclusiveGateway" },
+      { id: "event-based-gw", label: "Event-based Gateway", icon: <EventBasedGatewayIcon size={I} />, bpmnType: "bpmn:EventBasedGateway" },
     ],
   },
   {
     id: "subprocesses",
     label: "Sub-Processes",
     items: [
-      { id: "subprocess-expanded", label: "Sub-Process (expanded)", icon: <Square size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:SubProcess", isExpanded: true },
-      { id: "subprocess-collapsed", label: "Sub-Process (collapsed)", icon: <Square size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:SubProcess", isExpanded: false },
-      { id: "call-activity", label: "Call Activity", icon: <Layers size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:CallActivity" },
+      { id: "subprocess-expanded", label: "Sub-Process (expanded)", icon: <SubProcessExpandedIcon size={I} />, bpmnType: "bpmn:SubProcess", isExpanded: true },
+      { id: "subprocess-collapsed", label: "Sub-Process (collapsed)", icon: <SubProcessCollapsedIcon size={I} />, bpmnType: "bpmn:SubProcess", isExpanded: false },
+      { id: "call-activity", label: "Call Activity", icon: <CallActivityIcon size={I} />, bpmnType: "bpmn:CallActivity" },
     ],
   },
   {
     id: "data",
     label: "Data",
     items: [
-      { id: "data-object", label: "Data Object", icon: <HardDrive size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:DataObjectReference" },
-      { id: "data-store", label: "Data Store", icon: <Database size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:DataStoreReference" },
+      { id: "data-object", label: "Data Object", icon: <DataObjectIcon size={I} />, bpmnType: "bpmn:DataObjectReference" },
+      { id: "data-store", label: "Data Store", icon: <DataStoreIcon size={I} />, bpmnType: "bpmn:DataStoreReference" },
     ],
   },
   {
     id: "artifacts",
     label: "Artifacts",
     items: [
-      { id: "text-annotation", label: "Text Annotation", icon: <StickyNote size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:TextAnnotation" },
-      { id: "group", label: "Group", icon: <MessageCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />, bpmnType: "bpmn:Group" },
+      { id: "text-annotation", label: "Text Annotation", icon: <TextAnnotationIcon size={I} />, bpmnType: "bpmn:TextAnnotation" },
+      { id: "group", label: "Group", icon: <GroupIcon size={I} />, bpmnType: "bpmn:Group" },
     ],
   },
 ];
@@ -177,11 +195,11 @@ const PALETTE_GROUPS: PaletteGroup[] = [
 function PaletteItemRow({ item, onDragCreate }: { item: PaletteItem; onDragCreate: (item: PaletteItem, event: React.MouseEvent) => void }) {
   return (
     <button
-      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-slate-blue-faint hover:text-slate-blue transition-colors cursor-grab active:cursor-grabbing"
+      className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-gray-700 hover:bg-slate-blue-faint hover:text-slate-blue transition-colors cursor-grab active:cursor-grabbing"
       onMouseDown={(e) => onDragCreate(item, e)}
       title={item.label}
     >
-      <span className="shrink-0 text-slate-blue-soft">{item.icon}</span>
+      <span className="shrink-0 text-gray-600">{item.icon}</span>
       <span className="truncate">{item.label}</span>
     </button>
   );
@@ -223,7 +241,7 @@ export function PalettePanel() {
   const modeler = useModeler();
   const [collapsed, setCollapsed] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
-    () => new Set(PALETTE_GROUPS.map((g) => g.id)),
+    () => new Set(),
   );
   const [width, setWidth] = useState(220);
   const [searchQuery, setSearchQuery] = useState("");
@@ -316,10 +334,10 @@ export function PalettePanel() {
   }
 
   return (
-    <div className="relative flex shrink-0" style={{ width }}>
-      <div className="flex h-full w-full flex-col border-r border-gray-200 bg-white">
+    <div className="relative flex h-full shrink-0" style={{ width }}>
+      <div className="flex h-full w-full flex-col border-r border-gray-200 bg-white overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-2 py-1.5">
+        <div className="flex items-center justify-between border-b border-gray-200 px-2 py-1.5 shrink-0">
           <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
             Palette
           </span>
@@ -334,7 +352,7 @@ export function PalettePanel() {
         </div>
 
         {/* Search */}
-        <div className="border-b border-gray-200 px-2 py-1.5">
+        <div className="border-b border-gray-200 px-2 py-1.5 shrink-0">
           <input
             type="text"
             placeholder="Search elements..."
@@ -344,8 +362,8 @@ export function PalettePanel() {
           />
         </div>
 
-        {/* Groups */}
-        <ScrollArea className="flex-1">
+        {/* Groups - scrollable */}
+        <div className="flex-1 min-h-0 overflow-y-auto">
           <div className="py-1">
             {filteredGroups.map((group, idx) => (
               <div key={group.id}>
@@ -364,7 +382,7 @@ export function PalettePanel() {
               </div>
             )}
           </div>
-        </ScrollArea>
+        </div>
       </div>
 
       {/* Resize handle */}
