@@ -57,7 +57,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
           <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EEF2]">
             <Info size={18} className="text-[#5B7A8C]" />
           </div>
-          <p className="text-[13px] text-[#5B7A8C]">Select an element to view properties</p>
+          <p className="text-[13px] font-medium text-[#3D5A6C]">Select an element to view properties</p>
         </div>
       </div>
     );
@@ -130,14 +130,14 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                           key={i}
                           className="flex items-baseline justify-between gap-3 py-[3px]"
                         >
-                          <span className="shrink-0 text-[11px] text-[#5B7A8C]">
+                          <span className="shrink-0 text-[11px] font-medium text-[#3D5A6C]">
                             {item.label}:
                           </span>
                           <span
-                            className={`text-[12px] text-right truncate ${
+                            className={`text-[12px] font-medium text-right truncate ${
                               item.value
                                 ? "text-[#1A1A1A]"
-                                : "text-[#5B7A8C]/50 italic"
+                                : "text-[#3D5A6C]/40 italic"
                             }`}
                           >
                             {truncate(item.value)}
@@ -146,7 +146,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[11px] italic text-[#5B7A8C]/50 py-[3px]">
+                    <p className="text-[11px] italic text-[#3D5A6C]/40 py-[3px]">
                       Not configured
                     </p>
                   )}

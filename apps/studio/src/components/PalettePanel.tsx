@@ -188,11 +188,11 @@ const PALETTE_GROUPS: PaletteGroup[] = [
 function PaletteItemRow({ item, onDragCreate }: { item: PaletteItem; onDragCreate: (item: PaletteItem, event: React.MouseEvent) => void }) {
   return (
     <button
-      className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] text-gray-700 hover:bg-slate-blue-faint hover:text-slate-blue transition-colors cursor-grab active:cursor-grabbing"
+      className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] font-medium text-gray-900 hover:bg-slate-blue-faint hover:text-slate-blue transition-colors cursor-grab active:cursor-grabbing"
       onMouseDown={(e) => onDragCreate(item, e)}
       title={item.label}
     >
-      <span className="shrink-0 text-gray-600">{item.icon}</span>
+      <span className="shrink-0 text-gray-800">{item.icon}</span>
       <span className="truncate">{item.label}</span>
     </button>
   );
@@ -213,11 +213,11 @@ function PaletteGroupSection({
     <div>
       <button
         onClick={onToggle}
-        className="flex w-full items-center gap-1.5 px-2 py-1.5 text-xs font-medium uppercase tracking-wider text-gray-500 hover:text-slate-blue hover:bg-gray-50 transition-colors"
+        className="flex w-full items-center gap-1.5 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-700 hover:text-slate-blue hover:bg-gray-50 transition-colors"
       >
         {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         <span>{group.label}</span>
-        <span className="ml-auto text-[10px] text-gray-400">{group.items.length}</span>
+        <span className="ml-auto text-[10px] font-medium text-gray-500">{group.items.length}</span>
       </button>
       {expanded && (
         <div className="pb-1">
@@ -341,7 +341,7 @@ export function PalettePanel() {
       <div className="flex h-full w-full flex-col border-r border-gray-200 bg-white overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-2 py-1.5 shrink-0">
-          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
             Palette
           </span>
           <IconButton
@@ -361,7 +361,7 @@ export function PalettePanel() {
             placeholder="Search elements..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs text-gray-700 placeholder:text-gray-400 focus:border-slate-blue focus:outline-none focus:ring-1 focus:ring-slate-blue"
+            className="w-full rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-900 placeholder:text-gray-500 focus:border-slate-blue focus:outline-none focus:ring-1 focus:ring-slate-blue"
           />
         </div>
 
@@ -380,7 +380,7 @@ export function PalettePanel() {
               </div>
             ))}
             {filteredGroups.length === 0 && (
-              <div className="px-3 py-4 text-center text-xs text-gray-400">
+              <div className="px-3 py-4 text-center text-xs text-gray-500">
                 No elements found
               </div>
             )}
