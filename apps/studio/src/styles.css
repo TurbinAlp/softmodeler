@@ -311,3 +311,9 @@ textarea.sm-welcome-input {
   from { width: 100%; }
   to   { width: 0%; }
 }
+
+/* Monaco XML highlight for selected element */
+.xml-highlight-line {
+  background: rgba(61, 90, 108, 0.1);
+  border-left: 3px solid #3D5A6C;
+}
