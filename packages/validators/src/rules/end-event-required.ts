@@ -13,7 +13,7 @@ export const endEventRequired: Validator = (root: any): ValidationIssue[] => {
     if (!hasEndEvent) {
       issues.push({
         elementId: process.id ?? '',
-        severity: 'warning',
+        severity: 'error',
         rule: 'end-event-required',
         message: 'Process must have at least one EndEvent',
       });

@@ -55,7 +55,7 @@ export const disconnectedElement: Validator = (root: any): ValidationIssue[] => 
         if (!hasOutgoing) {
           issues.push({
             elementId: elId,
-            severity: 'warning',
+            severity: 'error',
             rule: 'disconnected-element',
             message: 'StartEvent has no outgoing connections',
           });
@@ -67,7 +67,7 @@ export const disconnectedElement: Validator = (root: any): ValidationIssue[] => 
         if (!hasIncoming) {
           issues.push({
             elementId: elId,
-            severity: 'warning',
+            severity: 'error',
             rule: 'disconnected-element',
             message: 'EndEvent has no incoming connections',
           });
@@ -79,7 +79,7 @@ export const disconnectedElement: Validator = (root: any): ValidationIssue[] => 
         if (!hasOutgoing) {
           issues.push({
             elementId: elId,
-            severity: 'warning',
+            severity: 'error',
             rule: 'disconnected-element',
             message: 'BoundaryEvent has no outgoing connections',
           });
@@ -91,7 +91,7 @@ export const disconnectedElement: Validator = (root: any): ValidationIssue[] => 
       if (!hasIncoming && !hasOutgoing) {
         issues.push({
           elementId: elId,
-          severity: 'warning',
+          severity: 'error',
           rule: 'disconnected-element',
           message: 'Element has no incoming or outgoing connections',
         });
