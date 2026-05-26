@@ -1,10 +1,7 @@
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
-  DialogDescription,
-  DialogFooter,
   Button,
 } from "@softmodeler/ui-kit";
 import { AlertCircle } from "lucide-react";
@@ -19,45 +16,46 @@ export function ValidationBlockModal() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-600">
-            <AlertCircle size={20} />
+      <DialogContent className="max-w-sm p-0 rounded-xl border-0 shadow-2xl overflow-hidden [&>button.absolute]:hidden">
+        {/* Header */}
+        <div className="flex items-center gap-2 border-b border-[#E8EEF2] px-6 py-3 bg-[#FEF2F2]">
+          <AlertCircle size={18} className="text-red-600" />
+          <DialogTitle className="text-[14px] font-semibold text-red-600">
             Cannot Save or Export
           </DialogTitle>
-          <DialogDescription>
-            Your process has {errors.length} validation{" "}
-            {errors.length === 1 ? "error" : "errors"} that must be fixed
-            before saving or exporting.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="max-h-[240px] overflow-y-auto rounded-md border border-red-200 bg-red-50 p-3">
-          <ul className="flex flex-col gap-2">
-            {errors.map((err, idx) => (
-              <li key={idx} className="flex items-start gap-2 text-sm">
-                <AlertCircle
-                  size={14}
-                  className="mt-0.5 shrink-0 text-red-500"
-                />
-                <div className="min-w-0">
-                  <span className="text-sm-black">{err.message}</span>
-                  {err.elementId && (
-                    <span className="ml-1 text-xs text-slate-blue-soft">
-                      [{err.elementId}]
-                    </span>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <DialogFooter>
-          <Button variant="default" size="sm" onClick={() => setOpen(false)}>
-            OK, I'll fix these
+        {/* Body */}
+        <div className="px-6 py-5">
+          <p className="text-[13px] leading-relaxed text-[#1A1A1A]/80">
+            Your process has{" "}
+            <span className="font-semibold text-red-600">{errors.length}</span>{" "}
+            validation {errors.length === 1 ? "error" : "errors"} that must be
+            resolved before you can save or export.
+          </p>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-end gap-2 border-t border-[#E8EEF2] px-6 py-3 bg-[#F8F9FA]">
+          <Button
+            variant="secondary"
+            onClick={() => setOpen(false)}
+            className="px-5"
+          >
+            Close
           </Button>
-        </DialogFooter>
+          <Button
+            onClick={() => {
+              setOpen(false);
+              const { showValidationPanel, toggleValidationPanel } = useEditorStore.getState();
+              if (!showValidationPanel) toggleValidationPanel();
+            }}
+            className="px-5"
+            style={{ background: "#3D5A6C", color: "#fff" }}
+          >
+            Show Errors
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

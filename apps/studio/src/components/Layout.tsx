@@ -9,6 +9,7 @@ import { PalettePanel } from "./PalettePanel.js";
 import { ValidationPanel } from "./ValidationPanel.js";
 import { XmlViewer } from "./XmlViewer.js";
 import { ValidationBlockModal } from "./ValidationBlockModal.js";
+import { UnsavedChangesModal } from "./UnsavedChangesModal.js";
 
 interface LayoutProps {
   onPropertyChange: (changes: Record<string, any>) => void;
@@ -84,8 +85,9 @@ export function Layout({ onPropertyChange }: LayoutProps) {
           </div>
         )}
       </div>
-      {/* Validation block modal */}
+      {/* Modals */}
       <ValidationBlockModal />
+      <UnsavedChangesModal />
       {/* Toast notifications */}
       {toasts.length > 0 && (
         <ToastContainer position="bottom-center">

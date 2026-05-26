@@ -658,7 +658,26 @@ function EditorShell() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [markClean, toggleXmlViewer]);
 
-  // Warn before page refresh/close if there are unsaved changes
+  // Intercept refresh shortcuts (F5, Ctrl+R, Ctrl+Shift+R) to show custom unsaved modal
+  // Use capture phase so we run before bpmn-js or any other handler can stop propagation
+  useEffect(() => {
+    const handleRefreshKey = (e: KeyboardEvent) => {
+      const isCtrl = e.ctrlKey || e.metaKey;
+      const isRefresh =
+        e.key === "F5" ||
+        (isCtrl && (e.key === "r" || e.key === "R"));
+      if (!isRefresh) return;
+      const { isDirty } = useEditorStore.getState();
+      if (!isDirty) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      useEditorStore.getState().setUnsavedModalOpen(true);
+    };
+    window.addEventListener("keydown", handleRefreshKey, true);
+    return () => window.removeEventListener("keydown", handleRefreshKey, true);
+  }, []);
+
+  // Fallback: native beforeunload for closing the browser tab (cannot be custom)
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       const { isDirty } = useEditorStore.getState();

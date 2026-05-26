@@ -42,6 +42,7 @@ export interface EditorState {
   toasts: ToastMessage[];
   propertyRevision: number;
   validationBlockOpen: boolean;
+  unsavedModalOpen: boolean;
 
   setCurrentXml: (xml: string) => void;
   setFileName: (name: string) => void;
@@ -56,6 +57,7 @@ export interface EditorState {
   addToast: (toast: Omit<ToastMessage, "id">) => void;
   dismissToast: (id: number) => void;
   setValidationBlockOpen: (open: boolean) => void;
+  setUnsavedModalOpen: (open: boolean) => void;
 
   // Tab actions
   addTab: (name?: string, xml?: string) => void;
@@ -82,6 +84,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   toasts: [],
   propertyRevision: 0,
   validationBlockOpen: false,
+  unsavedModalOpen: false,
 
   setCurrentXml: (xml: string) =>
     set((s) => ({
@@ -147,6 +150,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
   setValidationBlockOpen: (open) => set({ validationBlockOpen: open }),
+  setUnsavedModalOpen: (open) => set({ unsavedModalOpen: open }),
 
   addTab: (name?: string, xml?: string) => {
     const tab = createTab(name, xml);
