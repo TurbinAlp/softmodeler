@@ -130,4 +130,4 @@ Fonts: **Inter** (UI), **JetBrains Mono** (code/XML).
 
 ## License
 
-Proprietary.
+[MIT](LICENSE)
