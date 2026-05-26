@@ -41,6 +41,7 @@ export interface EditorState {
   showPropertiesPanel: boolean;
   toasts: ToastMessage[];
   propertyRevision: number;
+  validationBlockOpen: boolean;
 
   setCurrentXml: (xml: string) => void;
   setFileName: (name: string) => void;
@@ -54,6 +55,7 @@ export interface EditorState {
   resetToDefault: () => void;
   addToast: (toast: Omit<ToastMessage, "id">) => void;
   dismissToast: (id: number) => void;
+  setValidationBlockOpen: (open: boolean) => void;
 
   // Tab actions
   addTab: (name?: string, xml?: string) => void;
@@ -79,6 +81,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   showPropertiesPanel: true,
   toasts: [],
   propertyRevision: 0,
+  validationBlockOpen: false,
 
   setCurrentXml: (xml: string) =>
     set((s) => ({
@@ -142,6 +145,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   dismissToast: (id) =>
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+
+  setValidationBlockOpen: (open) => set({ validationBlockOpen: open }),
 
   addTab: (name?: string, xml?: string) => {
     const tab = createTab(name, xml);

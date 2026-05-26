@@ -14,6 +14,12 @@ function toBpmnFileName(baseName: string): string {
   return `${stripBpmnExtension(baseName)}.bpmn20.xml`;
 }
 
+/** Returns true if there are validation errors that should block save/export */
+function hasBlockingErrors(): boolean {
+  const { validationIssues } = useEditorStore.getState();
+  return validationIssues.some((i) => i.severity === "error");
+}
+
 export function useFileManagement() {
   const modeler = useModeler();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -52,16 +58,28 @@ export function useFileManagement() {
   }, [modeler, setCurrentXml, setFileName, markClean]);
 
   const handleSave = useCallback(() => {
+    if (hasBlockingErrors()) {
+      useEditorStore.getState().setValidationBlockOpen(true);
+      return;
+    }
     downloadFile(currentXml, toBpmnFileName(fileName), "application/xml");
     markClean();
   }, [currentXml, fileName, markClean]);
 
   const handleExportBpmn = useCallback(() => {
+    if (hasBlockingErrors()) {
+      useEditorStore.getState().setValidationBlockOpen(true);
+      return;
+    }
     downloadFile(currentXml, toBpmnFileName(fileName), "application/xml");
   }, [currentXml, fileName]);
 
   const handleExportSvg = useCallback(async () => {
     if (!modeler) return;
+    if (hasBlockingErrors()) {
+      useEditorStore.getState().setValidationBlockOpen(true);
+      return;
+    }
     try {
       const { svg } = (await modeler.saveSVG()) as { svg: string };
       const svgFileName = `${stripBpmnExtension(fileName)}.svg`;
@@ -73,6 +91,10 @@ export function useFileManagement() {
 
   const handleExportPng = useCallback(async () => {
     if (!modeler) return;
+    if (hasBlockingErrors()) {
+      useEditorStore.getState().setValidationBlockOpen(true);
+      return;
+    }
     try {
       const { svg } = (await modeler.saveSVG()) as { svg: string };
       const pngBlob = await svgToPng(svg);

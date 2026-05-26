@@ -638,6 +638,11 @@ function EditorShell() {
       if (isCtrl && e.key === "s") {
         e.preventDefault();
         const state = useEditorStore.getState();
+        const hasErrors = state.validationIssues.some((i) => i.severity === "error");
+        if (hasErrors) {
+          state.setValidationBlockOpen(true);
+          return;
+        }
         const exportName = `${state.fileName.replace(/\.(bpmn20\.xml|bpmn|xml)$/i, "")}.bpmn20.xml`;
         downloadFile(state.currentXml, exportName, "application/xml");
         markClean();
@@ -652,6 +657,17 @@ function EditorShell() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [markClean, toggleXmlViewer]);
+
+  // Warn before page refresh/close if there are unsaved changes
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      const { isDirty } = useEditorStore.getState();
+      if (!isDirty) return;
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, []);
 
   return <Layout onPropertyChange={handlePropertyChange} />;
 }
