@@ -9,5 +9,6 @@ coverage/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+**/.vitepress/cache/
 .claude
 
