@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             xmlns:flowable="http://flowable.org/bpmn"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://flowable.org/bpmn"
+             id="Definitions_1">
+
+  <process id="leave_request" name="Leave Request Approval" isExecutable="true">
+    <documentation>Employee leave request workflow with manager approval, HR review, and calendar integration.</documentation>
+
+    <!-- Start -->
+    <startEvent id="start" name="Leave Requested">
+      <outgoing>flow_to_submit</outgoing>
+    </startEvent>
+
+    <!-- Employee submits leave form -->
+    <userTask id="submit_request" name="Submit Leave Request"
+              flowable:assignee="${initiator}"
+              flowable:formKey="leave-request-form">
+      <documentation>Employee fills in leave type, start date, end date, and reason.</documentation>
+      <incoming>flow_to_submit</incoming>
+      <incoming>flow_resubmit</incoming>
+      <outgoing>flow_to_manager</outgoing>
+    </userTask>
+
+    <!-- Manager approves or rejects -->
+    <userTask id="manager_approval" name="Manager Approval"
+              flowable:assignee="${manager}"
+              flowable:candidateGroups="managers"
+              flowable:priority="50">
+      <documentation>Direct manager reviews the leave request and approves or rejects.</documentation>
+      <incoming>flow_to_manager</incoming>
+      <outgoing>flow_to_decision</outgoing>
+    </userTask>
+
+    <!-- Approval gateway -->
+    <exclusiveGateway id="gw_approved" name="Approved?" default="flow_rejected">
+      <incoming>flow_to_decision</incoming>
+      <outgoing>flow_approved</outgoing>
+      <outgoing>flow_rejected</outgoing>
+      <outgoing>flow_needs_info</outgoing>
+    </exclusiveGateway>
+
+    <!-- More info needed — back to employee -->
+    <sequenceFlow id="flow_needs_info" name="More Info Needed" sourceRef="gw_approved" targetRef="submit_request">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'info'}</conditionExpression>
+    </sequenceFlow>
+
+    <!-- Rejected path -->
+    <userTask id="notify_rejected" name="Notify Employee — Rejected"
+              flowable:assignee="${initiator}">
+      <documentation>Inform the employee that their leave request was rejected with the manager's reason.</documentation>
+      <incoming>flow_rejected</incoming>
+      <outgoing>flow_to_end_rejected</outgoing>
+    </userTask>
+
+    <!-- Approved path — parallel tasks -->
+    <parallelGateway id="gw_parallel_split" name="Process Approval">
+      <incoming>flow_approved</incoming>
+      <outgoing>flow_to_hr</outgoing>
+      <outgoing>flow_to_calendar</outgoing>
+    </parallelGateway>
+
+    <!-- HR records the leave -->
+    <userTask id="hr_record" name="HR — Record Leave"
+              flowable:candidateGroups="hr-team"
+              flowable:dueDate="P2D">
+      <documentation>HR team updates the leave balance and records the approved leave in the system.</documentation>
+      <incoming>flow_to_hr</incoming>
+      <outgoing>flow_hr_done</outgoing>
+    </userTask>
+
+    <!-- Calendar integration -->
+    <serviceTask id="update_calendar" name="Update Team Calendar"
+                 flowable:class="com.company.hr.UpdateCalendarDelegate">
+      <documentation>Automatically blocks the employee's dates on the shared team calendar.</documentation>
+      <incoming>flow_to_calendar</incoming>
+      <outgoing>flow_calendar_done</outgoing>
+    </serviceTask>
+
+    <!-- Parallel join -->
+    <parallelGateway id="gw_parallel_join" name="All Done">
+      <incoming>flow_hr_done</incoming>
+      <incoming>flow_calendar_done</incoming>
+      <outgoing>flow_to_confirm</outgoing>
+    </parallelGateway>
+
+    <!-- Send confirmation to employee -->
+    <serviceTask id="send_confirmation" name="Send Confirmation Email"
+                 flowable:type="mail">
+      <documentation>Send an email to the employee confirming their approved leave dates.</documentation>
+      <incoming>flow_to_confirm</incoming>
+      <outgoing>flow_to_end_approved</outgoing>
+    </serviceTask>
+
+    <!-- End events -->
+    <endEvent id="end_approved" name="Leave Approved">
+      <incoming>flow_to_end_approved</incoming>
+    </endEvent>
+
+    <endEvent id="end_rejected" name="Leave Rejected">
+      <incoming>flow_to_end_rejected</incoming>
+    </endEvent>
+
+    <!-- Sequence flows -->
+    <sequenceFlow id="flow_to_submit" sourceRef="start" targetRef="submit_request" />
+    <sequenceFlow id="flow_to_manager" sourceRef="submit_request" targetRef="manager_approval" />
+    <sequenceFlow id="flow_to_decision" sourceRef="manager_approval" targetRef="gw_approved" />
+    <sequenceFlow id="flow_approved" name="Approved" sourceRef="gw_approved" targetRef="gw_parallel_split">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'approved'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow_rejected" name="Rejected" sourceRef="gw_approved" targetRef="notify_rejected" />
+    <sequenceFlow id="flow_resubmit" name="" sourceRef="gw_approved" targetRef="submit_request" />
+    <sequenceFlow id="flow_to_hr" sourceRef="gw_parallel_split" targetRef="hr_record" />
+    <sequenceFlow id="flow_to_calendar" sourceRef="gw_parallel_split" targetRef="update_calendar" />
+    <sequenceFlow id="flow_hr_done" sourceRef="hr_record" targetRef="gw_parallel_join" />
+    <sequenceFlow id="flow_calendar_done" sourceRef="update_calendar" targetRef="gw_parallel_join" />
+    <sequenceFlow id="flow_to_confirm" sourceRef="gw_parallel_join" targetRef="send_confirmation" />
+    <sequenceFlow id="flow_to_end_approved" sourceRef="send_confirmation" targetRef="end_approved" />
+    <sequenceFlow id="flow_to_end_rejected" sourceRef="notify_rejected" targetRef="end_rejected" />
+  </process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="leave_request">
+
+      <!-- Start -->
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <omgdc:Bounds x="100" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="76" y="305" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Submit Request -->
+      <bpmndi:BPMNShape id="submit_request_di" bpmnElement="submit_request">
+        <omgdc:Bounds x="200" y="240" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- Manager Approval -->
+      <bpmndi:BPMNShape id="manager_approval_di" bpmnElement="manager_approval">
+        <omgdc:Bounds x="370" y="240" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- Gateway: Approved? -->
+      <bpmndi:BPMNShape id="gw_approved_di" bpmnElement="gw_approved" isMarkerVisible="true">
+        <omgdc:Bounds x="535" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="533" y="312" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Notify Rejected -->
+      <bpmndi:BPMNShape id="notify_rejected_di" bpmnElement="notify_rejected">
+        <omgdc:Bounds x="640" y="390" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- Parallel Split -->
+      <bpmndi:BPMNShape id="gw_parallel_split_di" bpmnElement="gw_parallel_split">
+        <omgdc:Bounds x="655" y="115" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="636" y="91" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- HR Record -->
+      <bpmndi:BPMNShape id="hr_record_di" bpmnElement="hr_record">
+        <omgdc:Bounds x="770" y="60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- Update Calendar -->
+      <bpmndi:BPMNShape id="update_calendar_di" bpmnElement="update_calendar">
+        <omgdc:Bounds x="770" y="180" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- Parallel Join -->
+      <bpmndi:BPMNShape id="gw_parallel_join_di" bpmnElement="gw_parallel_join">
+        <omgdc:Bounds x="935" y="115" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="935" y="91" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Send Confirmation -->
+      <bpmndi:BPMNShape id="send_confirmation_di" bpmnElement="send_confirmation">
+        <omgdc:Bounds x="1050" y="100" width="100" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- End Approved -->
+      <bpmndi:BPMNShape id="end_approved_di" bpmnElement="end_approved">
+        <omgdc:Bounds x="1212" y="122" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1191" y="165" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- End Rejected -->
+      <bpmndi:BPMNShape id="end_rejected_di" bpmnElement="end_rejected">
+        <omgdc:Bounds x="812" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="792" y="455" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Flows -->
+      <bpmndi:BPMNEdge id="flow_to_submit_di" bpmnElement="flow_to_submit">
+        <omgdi:waypoint x="136" y="280" />
+        <omgdi:waypoint x="200" y="280" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_to_manager_di" bpmnElement="flow_to_manager">
+        <omgdi:waypoint x="300" y="280" />
+        <omgdi:waypoint x="370" y="280" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_to_decision_di" bpmnElement="flow_to_decision">
+        <omgdi:waypoint x="470" y="280" />
+        <omgdi:waypoint x="535" y="280" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_approved_di" bpmnElement="flow_approved">
+        <omgdi:waypoint x="560" y="255" />
+        <omgdi:waypoint x="560" y="140" />
+        <omgdi:waypoint x="655" y="140" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="567" y="193" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_rejected_di" bpmnElement="flow_rejected">
+        <omgdi:waypoint x="560" y="305" />
+        <omgdi:waypoint x="560" y="430" />
+        <omgdi:waypoint x="640" y="430" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="567" y="363" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_needs_info_di" bpmnElement="flow_needs_info">
+        <omgdi:waypoint x="560" y="255" />
+        <omgdi:waypoint x="560" y="200" />
+        <omgdi:waypoint x="250" y="200" />
+        <omgdi:waypoint x="250" y="240" />
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="365" y="182" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_to_hr_di" bpmnElement="flow_to_hr">
+        <omgdi:waypoint x="680" y="115" />
+        <omgdi:waypoint x="680" y="100" />
+        <omgdi:waypoint x="770" y="100" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_to_calendar_di" bpmnElement="flow_to_calendar">
+        <omgdi:waypoint x="680" y="165" />
+        <omgdi:waypoint x="680" y="220" />
+        <omgdi:waypoint x="770" y="220" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_hr_done_di" bpmnElement="flow_hr_done">
+        <omgdi:waypoint x="870" y="100" />
+        <omgdi:waypoint x="960" y="100" />
+        <omgdi:waypoint x="960" y="115" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_calendar_done_di" bpmnElement="flow_calendar_done">
+        <omgdi:waypoint x="870" y="220" />
+        <omgdi:waypoint x="960" y="220" />
+        <omgdi:waypoint x="960" y="165" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_to_confirm_di" bpmnElement="flow_to_confirm">
+        <omgdi:waypoint x="985" y="140" />
+        <omgdi:waypoint x="1050" y="140" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_to_end_approved_di" bpmnElement="flow_to_end_approved">
+        <omgdi:waypoint x="1150" y="140" />
+        <omgdi:waypoint x="1212" y="140" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="flow_to_end_rejected_di" bpmnElement="flow_to_end_rejected">
+        <omgdi:waypoint x="740" y="430" />
+        <omgdi:waypoint x="812" y="430" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
