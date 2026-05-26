@@ -1,133 +1,211 @@
+<div align="center">
+
 # SoftModeler
 
-A web-based **Flowable-first BPMN 2.0 Process Designer** built with React, bpmn-js, and a modern component architecture.
+**A modern, open-source BPMN 2.0 Process Designer for Flowable**
 
-## Overview
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6.svg)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
+[![Flowable](https://img.shields.io/badge/Flowable-Compatible-e4372e.svg)](https://www.flowable.com/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/softmodeler/softmodeler/pulls)
 
-SoftModeler is a visual process modeling tool designed for building Flowable-compatible BPMN 2.0 process definitions. It provides a full-featured editor with drag-and-drop palette, properties panel, real-time validation, multi-tab editing, and XML source view.
+Build, validate, and export Flowable-compatible BPMN 2.0 process definitions — entirely in your browser.
 
-## Tech Stack
+[Getting Started](#-getting-started) · [Features](#-features) · [Architecture](#-architecture) · [Contributing](#-contributing)
 
-- **Framework:** React 19 + React Router 7 (SPA)
-- **Build:** Vite 8 + Turbo monorepo
-- **BPMN Engine:** bpmn-js 18 + bpmn-moddle
-- **State:** Zustand
-- **UI:** Radix UI primitives + Tailwind CSS 4
-- **Code Editor:** Monaco Editor
-- **Language:** TypeScript 6 (strict)
-- **Package Manager:** pnpm 11
+</div>
 
-## Project Structure
+---
 
-```
-softmodeler/
-  apps/
-    studio/              Main web application
-    docs/                VitePress documentation
-  packages/
-    modeler-core/        bpmn-js wrapper with React hooks
-    properties-panel/    BPMN element properties editor
-    ui-kit/              Shared UI components (Radix-based)
-    flowable-moddle/     Flowable BPMN extension descriptors
-    palette-extensions/  Custom palette items and rendering
-    validators/          BPMN validation rules
-    tokens/              Design tokens and Tailwind preset
-```
+<!-- Replace with actual screenshot -->
+<!-- ![SoftModeler Editor](docs/screenshots/editor-hero.png) -->
 
-## Getting Started
+## Why SoftModeler?
+
+Existing open-source BPMN tools either lack **Flowable-specific properties** or feel outdated. SoftModeler is built from the ground up with Flowable compatibility in mind — assignees, listeners, form fields, call activity parameters, async configuration, and more — all with a clean, modern UI.
+
+> **No backend required.** Everything runs in the browser. Import a file, design your process, export and deploy to Flowable.
+
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%">
+
+**Visual Editor**
+- Drag-and-drop palette with all BPMN 2.0 elements
+- Events, tasks, gateways, subprocesses, pools/lanes, artifacts
+- Call activities with in/out parameter mapping
+- Collapsed subprocess with drill-down editing
+
+</td>
+<td width="50%">
+
+**Flowable Extensions**
+- User task assignment (assignee, candidates, groups)
+- Execution & task listeners with class/expression/delegate
+- Form properties with enum values
+- Service task implementation (Java class, expression, delegate)
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+**Validation & Safety**
+- Real-time validation with error/warning indicators
+- Blocks save/export when errors exist
+- Unsaved changes protection on page refresh
+- Disconnected element detection
+
+</td>
+<td width="50%">
+
+**Developer Experience**
+- XML source viewer with element highlighting (Monaco)
+- Multi-tab editing for multiple processes
+- Import/export BPMN XML, SVG, PNG
+- Keyboard shortcuts (Ctrl+S, Ctrl+Z, Ctrl+E)
+
+</td>
+</tr>
+</table>
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js 22+
-- pnpm 11+
+- **Node.js** 22+
+- **pnpm** 11+
 
-### Install & Run
+### Quick Start
 
 ```bash
+# Clone the repository
+git clone https://github.com/softmodeler/softmodeler.git
+cd softmodeler
+
 # Install dependencies
 pnpm install
 
 # Start development server
 pnpm dev
-
-# Build all packages
-pnpm build
 ```
 
-The studio runs at `http://localhost:5173`.
+Open **http://localhost:5173** — you're ready to model.
 
-### Other Commands
+### Commands
 
-```bash
-pnpm test        # Run tests
-pnpm lint        # ESLint
-pnpm typecheck   # TypeScript check
-pnpm format      # Prettier
-pnpm clean       # Remove dist/ and build artifacts
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start dev server |
+| `pnpm build` | Build all packages |
+| `pnpm test` | Run tests |
+| `pnpm lint` | Lint with ESLint |
+| `pnpm typecheck` | TypeScript type check |
+| `pnpm format` | Format with Prettier |
+| `pnpm clean` | Remove build artifacts |
+
+## 🏗 Architecture
+
+SoftModeler is a **pnpm monorepo** powered by Turbo:
+
+```
+softmodeler/
+├── apps/
+│   ├── studio/                 Main web application (Vite + React)
+│   └── docs/                   Documentation (VitePress)
+│
+├── packages/
+│   ├── modeler-core/           bpmn-js wrapper with React hooks
+│   ├── properties-panel/       BPMN element property editors
+│   ├── ui-kit/                 Shared UI components (Radix UI)
+│   ├── flowable-moddle/        Flowable BPMN extension descriptors
+│   ├── palette-extensions/     Custom palette & rendering
+│   ├── validators/             BPMN validation rules engine
+│   └── tokens/                 Design tokens & Tailwind preset
+│
+└── examples/                   Example BPMN process files
 ```
 
-## Packages
+### Tech Stack
 
-### @softmodeler/modeler-core
+| Layer | Technology |
+|-------|-----------|
+| Framework | React 19 + React Router 7 |
+| Build | Vite 8 + Turbo |
+| BPMN | bpmn-js 18 + bpmn-moddle |
+| State | Zustand |
+| UI Components | Radix UI + Tailwind CSS 4 |
+| Code Editor | Monaco Editor |
+| Language | TypeScript 6 (strict) |
+| Package Manager | pnpm 11 |
 
-bpmn-js integration layer for React. Provides `createModeler`, context provider, and hooks:
+### Packages
 
-- `useModeler` — access the bpmn-js modeler instance
-- `useSelection` — track selected elements
-- `useCommandStack` — undo/redo
-- `useEventBus` — subscribe to modeler events
+#### `@softmodeler/modeler-core`
+bpmn-js integration for React — context provider and hooks:
 
-### @softmodeler/properties-panel
+```tsx
+const modeler = useModeler();       // bpmn-js instance
+const selection = useSelection();   // selected elements
+const { undo, redo } = useCommandStack();
+```
 
-Provider/section registry that maps BPMN element types to property editors. Uses a summary sidebar + edit modal pattern. Sections include General, Assignment, Implementation, Script, Call Activity, Multi-Instance, Listeners, Form Fields, Conditions, Event Definitions, and more.
+#### `@softmodeler/properties-panel`
+Provider/section registry mapping BPMN types → property editors. Supports General, Assignment, Implementation, Script, Call Activity, Multi-Instance, Listeners, Form Fields, Conditions, Event Definitions, and more.
 
-### @softmodeler/ui-kit
+#### `@softmodeler/validators`
+Validation engine with rules for missing names, disconnected elements, missing start/end events, gateway conditions, service task implementation, user task assignment, and more.
 
-Shared component library built on Radix UI: Button, Dialog, Select, Switch, Tabs, Accordion, Input, Textarea, IconButton, Toast, and others. Exports a Tailwind preset for consistent styling.
+#### `@softmodeler/flowable-moddle`
+bpmn-moddle descriptor for Flowable extensions — assignee, candidateUsers, listeners, async config, call activity parameters, form properties, etc.
 
-### @softmodeler/flowable-moddle
+#### `@softmodeler/ui-kit`
+Shared component library: Button, Dialog, Select, Switch, Tabs, Accordion, Input, Toast, and more. Built on Radix UI with a Tailwind preset.
 
-bpmn-moddle descriptor for Flowable BPMN extensions — assignee, candidateUsers, executionListeners, taskListeners, async configuration, call activity parameters, form properties, and more.
+## 🎨 Design System
 
-### @softmodeler/palette-extensions
+| Token | Color | Usage |
+|-------|-------|-------|
+| Slate Blue | ![#3D5A6C](https://img.shields.io/badge/-%233D5A6C-3D5A6C) `#3D5A6C` | Primary / structure |
+| Slate Blue Soft | ![#5B7A8C](https://img.shields.io/badge/-%235B7A8C-5B7A8C) `#5B7A8C` | Secondary text |
+| Slate Blue Faint | ![#E8EEF2](https://img.shields.io/badge/-%23E8EEF2-E8EEF2) `#E8EEF2` | Borders / backgrounds |
+| Sage Green | ![#6B8270](https://img.shields.io/badge/-%236B8270-6B8270) `#6B8270` | Interactive accents |
+| Off White | ![#F8F9FA](https://img.shields.io/badge/-%23F8F9FA-F8F9FA) `#F8F9FA` | Background |
+| SM Black | ![#1A1A1A](https://img.shields.io/badge/-%231A1A1A-1A1A1A) `#1A1A1A` | Text |
 
-Custom bpmn-js palette provider and renderer for Flowable-specific elements.
+**Fonts:** Inter (UI) · JetBrains Mono (code/XML)
 
-### @softmodeler/validators
+## 🤝 Contributing
 
-Validation engine with rules for: missing names, disconnected elements, missing start/end events, gateway conditions, service task implementation, user task assignment, script task format, and more. Returns issues with `error` or `warning` severity.
+Contributions are welcome! Whether it's bug reports, feature requests, or pull requests — all help is appreciated.
 
-### @softmodeler/tokens
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feat/my-feature`
+3. Make your changes and commit: `git commit -m "feat: add my feature"`
+4. Push and open a Pull Request
 
-Design tokens (colors, typography, spacing, radii) exported as CSS custom properties and a Tailwind preset.
+### Areas where help is needed:
 
-## Features
+- Additional BPMN validation rules
+- Flowable-specific element support
+- Testing with real-world Flowable process definitions
+- Documentation and examples
+- Accessibility improvements
+- Internationalization (i18n)
 
-- Drag-and-drop BPMN palette with all standard and Flowable elements
-- Multi-tab editing with per-tab modeler instances
-- Properties panel with grouped sections and inline validation
-- Real-time BPMN validation with error/warning indicators
-- XML source viewer with element highlighting (Monaco Editor)
-- Save/export blocking when validation errors exist
-- Unsaved changes warning on page refresh
-- Collapsed subprocess support with Flowable-compatible export
-- Call Activity with in/out parameter mapping and pass-all-variables
-- Undo/redo, keyboard shortcuts (Ctrl+S, Ctrl+E, Ctrl+Z)
-- Import/export BPMN XML, SVG, and PNG
+## 📄 License
 
-## Design Tokens
+[MIT](LICENSE) — free to use, modify, and distribute.
 
-| Token             | Value     |
-| ----------------- | --------- |
-| Slate Blue        | `#3D5A6C` |
-| Slate Blue Soft   | `#5B7A8C` |
-| Slate Blue Faint  | `#E8EEF2` |
-| Sage Green        | `#6B8270` |
-| Off White         | `#F8F9FA` |
-| SM Black          | `#1A1A1A` |
+---
 
-Fonts: **Inter** (UI), **JetBrains Mono** (code/XML).
+<div align="center">
 
-## License
+**Built with care for the Flowable community.**
 
-[MIT](LICENSE)
+If you find SoftModeler useful, consider giving it a ⭐ on GitHub.
+
+</div>
