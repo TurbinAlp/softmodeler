@@ -344,6 +344,11 @@ function EditorShell() {
             modeling.updateProperties(sel, {});
           }
 
+          if (key === "__processCategory") {
+            bo.category = value || undefined;
+            modeling.updateProperties(sel, {});
+          }
+
           if (key === "__documentation") {
             const text = value as string;
             if (text) {

@@ -13,7 +13,9 @@ export const processProvider: PropertyProvider = {
         const isExecutable = bo.isExecutable != null ? String(bo.isExecutable) : "";
         const candidateStarterUsers = bo["flowable:candidateStarterUsers"] ?? "";
         const candidateStarterGroups = bo["flowable:candidateStarterGroups"] ?? "";
+        const category = bo.category ?? "";
         return [
+          { label: "Category", value: category },
           { label: "Executable", value: isExecutable },
           { label: "Candidate Starter Users", value: candidateStarterUsers },
           { label: "Candidate Starter Groups", value: candidateStarterGroups },

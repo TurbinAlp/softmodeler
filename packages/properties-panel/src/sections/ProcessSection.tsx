@@ -28,6 +28,12 @@ export const ProcessSection: React.FC<ProcessSectionProps> = ({
         />
       </div>
       <PropertyInput
+        label="Category"
+        value={element.category ?? ""}
+        placeholder="e.g. finance, hr, operations"
+        onCommit={(v) => onChange({ "__processCategory": v })}
+      />
+      <PropertyInput
         label="Candidate Starter Users"
         value={element.candidateStarterUsers ?? ""}
         placeholder="Comma-separated user IDs"
