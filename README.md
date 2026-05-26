@@ -178,6 +178,15 @@ Shared component library: Button, Dialog, Select, Switch, Tabs, Accordion, Input
 
 **Fonts:** Inter (UI) · JetBrains Mono (code/XML)
 
+## ⚠️ Current Limitations
+
+- **BPMN only** — DMN (Decision Model) and CMMN (Case Management) editors are not yet available
+- **No backend integration** — runs entirely client-side; no direct deployment to Flowable engine
+- **No collaboration** — single-user editing only, no real-time multi-user support
+- **No process simulation** — validation catches structural issues, but there is no execution/simulation mode
+
+These are on the roadmap. Contributions in any of these areas are especially welcome.
+
 ## 🤝 Contributing
 
 Contributions are welcome! Whether it's bug reports, feature requests, or pull requests — all help is appreciated.
