@@ -1,3 +1,52 @@
+const BPMNDI_NS = "http://www.omg.org/spec/BPMN/20100524/DI";
+const BPMN_NS = "http://www.omg.org/spec/BPMN/20100524/MODEL";
+
+/**
+ * Post-process BPMN XML to add isExpanded="false" on collapsed subprocess
+ * shapes. bpmn-js uses a separate BPMNDiagram for collapsed subprocess
+ * contents but doesn't always emit isExpanded, which causes Flowable Modeler
+ * to treat them as plain tasks.
+ */
+export function patchCollapsedSubProcesses(xml: string): string {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, "application/xml");
+
+  if (doc.querySelector("parsererror")) return xml;
+
+  // Collect all subProcess element IDs
+  const subProcessIds = new Set<string>();
+  for (const sp of doc.getElementsByTagNameNS(BPMN_NS, "subProcess")) {
+    const id = sp.getAttribute("id");
+    if (id) subProcessIds.add(id);
+  }
+  if (subProcessIds.size === 0) return xml;
+
+  // Collect subprocess IDs that have their own BPMNDiagram (= collapsed)
+  const collapsedIds = new Set<string>();
+  for (const diagram of doc.getElementsByTagNameNS(BPMNDI_NS, "BPMNDiagram")) {
+    const plane = diagram.getElementsByTagNameNS(BPMNDI_NS, "BPMNPlane")[0];
+    if (!plane) continue;
+    const bpmnElement = plane.getAttribute("bpmnElement");
+    if (bpmnElement && subProcessIds.has(bpmnElement)) {
+      collapsedIds.add(bpmnElement);
+    }
+  }
+  if (collapsedIds.size === 0) return xml;
+
+  // Add isExpanded="false" to matching BPMNShape elements
+  let changed = false;
+  for (const shape of doc.getElementsByTagNameNS(BPMNDI_NS, "BPMNShape")) {
+    const bpmnElement = shape.getAttribute("bpmnElement");
+    if (!bpmnElement || !collapsedIds.has(bpmnElement)) continue;
+    if (shape.hasAttribute("isExpanded")) continue;
+    shape.setAttribute("isExpanded", "false");
+    changed = true;
+  }
+
+  if (!changed) return xml;
+  return new XMLSerializer().serializeToString(doc);
+}
+
 /**
  * Download a string as a file in the browser.
  */

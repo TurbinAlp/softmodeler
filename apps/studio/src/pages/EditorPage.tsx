@@ -4,7 +4,7 @@ import { ModelerContext, useModeler, useSelection, createModeler } from "@softmo
 import { validate } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { Layout } from "../components/Layout.js";
-import { downloadFile } from "../lib/export-utils.js";
+import { downloadFile, patchCollapsedSubProcesses } from "../lib/export-utils.js";
 import { buildProcessXml } from "../lib/default-xml.js";
 
 /**
@@ -555,7 +555,7 @@ function EditorShell() {
             const paramType = key === "__removeCallActivityIn"
               ? "flowable:In" : "flowable:Out";
             const params = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === paramType,
+              (e: any) => e.$type === paramType && e.variables !== "all",
             ) ?? [];
             const toRemove = params[value as number];
             if (toRemove && bo.extensionElements?.values) {
@@ -570,10 +570,33 @@ function EditorShell() {
             const paramType = key === "__updateCallActivityIn"
               ? "flowable:In" : "flowable:Out";
             const params = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === paramType,
+              (e: any) => e.$type === paramType && e.variables !== "all",
             ) ?? [];
             if (params[index]) {
               params[index][field] = val;
+            }
+            modeling.updateProperties(sel, {});
+          }
+
+          if (key === "__callActivityAllVarsIn" || key === "__callActivityAllVarsOut") {
+            const paramType = key === "__callActivityAllVarsIn"
+              ? "flowable:In" : "flowable:Out";
+            if (!bo.extensionElements) {
+              bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
+              bo.extensionElements.$parent = bo;
+            }
+            const extValues = bo.extensionElements.values ?? (bo.extensionElements.values = []);
+            const existing = extValues.findIndex(
+              (e: any) => e.$type === paramType && e.variables === "all",
+            );
+            if (value) {
+              if (existing < 0) {
+                const param = moddle.create(paramType, { variables: "all" });
+                param.$parent = bo.extensionElements;
+                extValues.push(param);
+              }
+            } else {
+              if (existing >= 0) extValues.splice(existing, 1);
             }
             modeling.updateProperties(sel, {});
           }
@@ -644,7 +667,7 @@ function EditorShell() {
           return;
         }
         const exportName = `${state.fileName.replace(/\.(bpmn20\.xml|bpmn|xml)$/i, "")}.bpmn20.xml`;
-        downloadFile(state.currentXml, exportName, "application/xml");
+        downloadFile(patchCollapsedSubProcesses(state.currentXml), exportName, "application/xml");
         markClean();
       }
 

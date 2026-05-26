@@ -2,7 +2,7 @@ import { useCallback, useRef } from "react";
 import { useModeler } from "@softmodeler/modeler-core";
 import { useEditorStore } from "../store/editor-store.js";
 import { DEFAULT_XML } from "../lib/default-xml.js";
-import { downloadFile, downloadBlob, svgToPng } from "../lib/export-utils.js";
+import { downloadFile, downloadBlob, svgToPng, patchCollapsedSubProcesses } from "../lib/export-utils.js";
 
 /** Strip known BPMN/XML extensions from a filename for display */
 function stripBpmnExtension(name: string): string {
@@ -62,7 +62,7 @@ export function useFileManagement() {
       useEditorStore.getState().setValidationBlockOpen(true);
       return;
     }
-    downloadFile(currentXml, toBpmnFileName(fileName), "application/xml");
+    downloadFile(patchCollapsedSubProcesses(currentXml), toBpmnFileName(fileName), "application/xml");
     markClean();
   }, [currentXml, fileName, markClean]);
 
@@ -71,7 +71,7 @@ export function useFileManagement() {
       useEditorStore.getState().setValidationBlockOpen(true);
       return;
     }
-    downloadFile(currentXml, toBpmnFileName(fileName), "application/xml");
+    downloadFile(patchCollapsedSubProcesses(currentXml), toBpmnFileName(fileName), "application/xml");
   }, [currentXml, fileName]);
 
   const handleExportSvg = useCallback(async () => {

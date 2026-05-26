@@ -173,6 +173,19 @@
       ]
     },
     {
+      "name": "CallableElement",
+      "extends": ["bpmn:CallActivity"],
+      "properties": [
+        { "name": "calledElementType", "isAttr": true, "type": "String" },
+        { "name": "processInstanceName", "isAttr": true, "type": "String" },
+        { "name": "businessKey", "isAttr": true, "type": "String" },
+        { "name": "inheritBusinessKey", "isAttr": true, "type": "Boolean" },
+        { "name": "inheritVariables", "isAttr": true, "type": "Boolean" },
+        { "name": "sameDeployment", "isAttr": true, "type": "Boolean" },
+        { "name": "fallbackToDefaultTenant", "isAttr": true, "type": "Boolean" }
+      ]
+    },
+    {
       "name": "AsyncCapable",
       "extends": ["bpmn:Activity", "bpmn:Gateway"],
       "properties": [
