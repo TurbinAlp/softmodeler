@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useModeler } from './useModeler.js';
 import { useEventBus } from './useEventBus.js';
+import { getService } from '../types.js';
 import type { CommandStackState } from '../types.js';
 
 /**
@@ -13,11 +14,8 @@ export function useCommandStack(): CommandStackState {
 
   const refresh = useCallback(() => {
     if (!modeler) return;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    const cs = modeler.get('commandStack');
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    const cs = getService(modeler, 'commandStack');
     setCanUndo(cs.canUndo());
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     setCanRedo(cs.canRedo());
   }, [modeler]);
 
@@ -35,14 +33,12 @@ export function useCommandStack(): CommandStackState {
 
   const undo = useCallback(() => {
     if (!modeler) return;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    modeler.get('commandStack').undo();
+    getService(modeler, 'commandStack').undo();
   }, [modeler]);
 
   const redo = useCallback(() => {
     if (!modeler) return;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    modeler.get('commandStack').redo();
+    getService(modeler, 'commandStack').redo();
   }, [modeler]);
 
   return { canUndo, canRedo, undo, redo };

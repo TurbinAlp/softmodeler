@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { ModelerContext, useModeler, useSelection, createModeler } from "@softmodeler/modeler-core";
+import {
+  ModelerContext,
+  useModeler,
+  useSelection,
+  createModeler,
+  getService,
+} from "@softmodeler/modeler-core";
+import type { BpmnModeler } from "@softmodeler/modeler-core";
 import { validate } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { Layout } from "../components/Layout.js";
+import { applyPropertyChanges } from "../lib/property-changes.js";
 import { downloadFile, patchCollapsedSubProcesses } from "../lib/export-utils.js";
 import { buildProcessXml } from "../lib/default-xml.js";
 
@@ -13,17 +21,18 @@ import { buildProcessXml } from "../lib/default-xml.js";
  */
 function MultiTabCanvas({ children }: { children: React.ReactNode }) {
   const containerHostRef = useRef<HTMLDivElement>(null);
-  const modelersRef = useRef<Map<string, any>>(new Map());
+  const modelersRef = useRef<Map<string, BpmnModeler>>(new Map());
   const containersRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const initedTabsRef = useRef<Set<string>>(new Set());
-  const [activeModeler, setActiveModeler] = useState<any>(null);
+  const [activeModeler, setActiveModeler] = useState<BpmnModeler | null>(null);
 
   const tabs = useEditorStore((s) => s.tabs);
   const activeTabId = useEditorStore((s) => s.activeTabId);
 
   // Create or retrieve modeler for a tab
-  const ensureModeler = useCallback((tabId: string, xml: string) => {
-    if (modelersRef.current.has(tabId)) return modelersRef.current.get(tabId);
+  const ensureModeler = useCallback((tabId: string, xml: string): BpmnModeler | null => {
+    const existing = modelersRef.current.get(tabId);
+    if (existing) return existing;
 
     const host = containerHostRef.current;
     if (!host) return null;
@@ -44,7 +53,7 @@ function MultiTabCanvas({ children }: { children: React.ReactNode }) {
     modelersRef.current.set(tabId, instance);
 
     // Import XML
-    void (instance.importXML(xml) as Promise<unknown>).catch((err: unknown) => {
+    void instance.importXML(xml).catch((err: unknown) => {
       console.error(`[MultiTabCanvas] Failed to import XML for tab ${tabId}:`, err);
     });
 
@@ -115,10 +124,10 @@ function EditorShell() {
   // Select root Process element after XML import
   useEffect(() => {
     if (!modeler) return;
-    const eventBus = modeler.get("eventBus") as any;
+    const eventBus = getService(modeler, "eventBus");
     const handler = () => {
       try {
-        const canvas = modeler.get("canvas") as any;
+        const canvas = getService(modeler, "canvas");
         const root = canvas.getRootElement();
         setSelectedElement(root);
       } catch { /* ignore */ }
@@ -126,7 +135,7 @@ function EditorShell() {
     eventBus.on("import.done", handler);
     // Also set root immediately if already imported
     try {
-      const canvas = modeler.get("canvas") as any;
+      const canvas = getService(modeler, "canvas");
       const root = canvas.getRootElement();
       if (root) setSelectedElement(root);
     } catch { /* not ready */ }
@@ -143,7 +152,7 @@ function EditorShell() {
     }
     if (!el && modeler) {
       try {
-        const canvas = modeler.get("canvas") as any;
+        const canvas = getService(modeler, "canvas");
         el = canvas.getRootElement();
       } catch { /* modeler not ready */ }
     }
@@ -169,11 +178,11 @@ function EditorShell() {
   // Subscribe to commandStack.changed to capture XML changes
   useEffect(() => {
     if (!modeler) return;
-    const eventBus = modeler.get("eventBus");
+    const eventBus = getService(modeler, "eventBus");
 
     const handler = () => {
-      void (modeler.saveXML({ format: true }) as Promise<{ xml: string }>).then(
-        ({ xml }: { xml: string }) => {
+      void modeler.saveXML({ format: true }).then(
+        ({ xml }) => {
           setCurrentXml(xml);
 
           // Debounce validation
@@ -198,7 +207,7 @@ function EditorShell() {
   // Force properties panel re-render when element properties change
   useEffect(() => {
     if (!modeler) return;
-    const eventBus = modeler.get("eventBus") as any;
+    const eventBus = getService(modeler, "eventBus");
     const handler = (e: any) => {
       const sel = useEditorStore.getState().selectedElement;
       if (sel && e.elements?.some((el: any) => el.id === sel.id)) {
@@ -219,7 +228,7 @@ function EditorShell() {
   // Notify user when bpmn-js auto-replaces an element
   useEffect(() => {
     if (!modeler) return;
-    const eventBus = modeler.get("eventBus");
+    const eventBus = getService(modeler, "eventBus");
 
     const REPLACE_REASONS: Record<string, string> = {
       "bpmn:ErrorEventDefinition": "Error Start Events can only be used inside Event Sub-Processes",
@@ -250,402 +259,13 @@ function EditorShell() {
 
   // Handle property changes from the properties panel
   const handlePropertyChange = useCallback(
-    (changes: Record<string, any>) => {
+    (changes: Record<string, unknown>) => {
       if (!modeler) return;
       const sel = useEditorStore.getState().selectedElement;
       if (!sel) return;
 
       try {
-        const modeling = modeler.get("modeling") as any;
-        const moddle = modeler.get("moddle") as any;
-        const bo = sel.businessObject ?? sel;
-
-        const regularProps: Record<string, any> = {};
-        const specialKeys: Record<string, any> = {};
-
-        for (const [key, value] of Object.entries(changes)) {
-          if (key.startsWith("__")) {
-            specialKeys[key] = value;
-          } else {
-            regularProps[key] = value;
-          }
-        }
-
-        if (Object.keys(regularProps).length > 0) {
-          modeling.updateProperties(sel, regularProps);
-        }
-
-        for (const [key, value] of Object.entries(specialKeys)) {
-          if (key.startsWith("__eventDef.")) {
-            const field = key.replace("__eventDef.", "");
-            const eventDef = bo.eventDefinitions?.[0];
-            if (!eventDef) continue;
-
-            if (field === "timeDate" || field === "timeDuration" || field === "timeCycle") {
-              let expr = eventDef[field];
-              if (!expr) {
-                expr = moddle.create("bpmn:FormalExpression", { body: value });
-                eventDef[field] = expr;
-              } else {
-                expr.body = value;
-              }
-              for (const other of ["timeDate", "timeDuration", "timeCycle"]) {
-                if (other !== field) eventDef[other] = undefined;
-              }
-            } else if (field === "messageName") {
-              if (!eventDef.messageRef) {
-                eventDef.messageRef = moddle.create("bpmn:Message", { name: value });
-              } else {
-                eventDef.messageRef.name = value;
-              }
-            } else if (field === "signalName") {
-              if (!eventDef.signalRef) {
-                eventDef.signalRef = moddle.create("bpmn:Signal", { name: value });
-              } else {
-                eventDef.signalRef.name = value;
-              }
-            } else if (field === "errorCode") {
-              if (!eventDef.errorRef) {
-                eventDef.errorRef = moddle.create("bpmn:Error", { errorCode: value });
-              } else {
-                eventDef.errorRef.errorCode = value;
-              }
-            } else if (field === "errorName") {
-              if (!eventDef.errorRef) {
-                eventDef.errorRef = moddle.create("bpmn:Error", { name: value });
-              } else {
-                eventDef.errorRef.name = value;
-              }
-            } else if (field === "escalationCode") {
-              if (!eventDef.escalationRef) {
-                eventDef.escalationRef = moddle.create("bpmn:Escalation", { escalationCode: value });
-              } else {
-                eventDef.escalationRef.escalationCode = value;
-              }
-            } else if (field === "escalationName") {
-              if (!eventDef.escalationRef) {
-                eventDef.escalationRef = moddle.create("bpmn:Escalation", { name: value });
-              } else {
-                eventDef.escalationRef.name = value;
-              }
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__timerType") {
-            const eventDef = bo.eventDefinitions?.[0];
-            if (!eventDef) continue;
-            eventDef.timeDate = undefined;
-            eventDef.timeDuration = undefined;
-            eventDef.timeCycle = undefined;
-            if (value !== "none") {
-              eventDef[value] = moddle.create("bpmn:FormalExpression", { body: "" });
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__processCategory") {
-            bo.category = value || undefined;
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__documentation") {
-            const text = value as string;
-            if (text) {
-              const existingDocs = bo.documentation ?? [];
-              if (existingDocs.length > 0) {
-                existingDocs[0].text = text;
-              } else {
-                const doc = moddle.create("bpmn:Documentation", { text });
-                doc.$parent = bo;
-                bo.documentation = [doc];
-              }
-            } else {
-              bo.documentation = [];
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__setDefaultFlow") {
-            // Set or unset this sequence flow as the default on its source gateway
-            const sourceRef = bo.sourceRef;
-            if (sourceRef) {
-              if (value) {
-                // Find the flow element by id
-                const flow = sourceRef.outgoing?.find((f: any) => f.id === value);
-                if (flow) {
-                  sourceRef.default = flow;
-                }
-              } else {
-                sourceRef.default = undefined;
-              }
-              modeling.updateProperties(sel, {});
-            }
-          }
-
-          if (key.startsWith("__pool.")) {
-            const field = key.replace("__pool.", "");
-            const processRef = bo.processRef;
-            if (!processRef) continue;
-            if (field === "processId") {
-              processRef.id = value;
-            } else if (field === "processName") {
-              processRef.name = value;
-            } else if (field === "isExecutable") {
-              processRef.isExecutable = value;
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__conditionExpression") {
-            const body = value as string;
-            if (body) {
-              if (bo.conditionExpression) {
-                bo.conditionExpression.body = body;
-              } else {
-                const expr = moddle.create("bpmn:FormalExpression", { body });
-                expr.$parent = bo;
-                bo.conditionExpression = expr;
-              }
-            } else if (bo.conditionExpression) {
-              bo.conditionExpression.body = "";
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key.startsWith("__loopCharacteristics.")) {
-            const field = key.replace("__loopCharacteristics.", "");
-            const mi = bo.loopCharacteristics;
-            if (!mi) continue;
-            if (field === "completionCondition") {
-              if (value) {
-                if (mi.completionCondition) {
-                  mi.completionCondition.body = value;
-                } else {
-                  mi.completionCondition = moddle.create("bpmn:FormalExpression", { body: value });
-                  mi.completionCondition.$parent = mi;
-                }
-              } else if (mi.completionCondition) {
-                mi.completionCondition = undefined;
-              }
-            } else {
-              mi[field] = value || undefined;
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__implTypeChange") {
-            const { newType, currentValue } = value as { newType: string; currentValue: string };
-            const implFields = ["class", "expression", "delegateExpression", "type"];
-            for (const f of implFields) {
-              if (f === newType) {
-                bo[f] = currentValue;
-              } else {
-                bo[f] = undefined;
-              }
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key.startsWith("__flowableField.")) {
-            const fieldName = key.replace("__flowableField.", "");
-            if (!bo.extensionElements) {
-              bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
-              bo.extensionElements.$parent = bo;
-            }
-            const extValues = bo.extensionElements.values ?? (bo.extensionElements.values = []);
-            let fieldElem = extValues.find(
-              (e: any) => e.$type === "flowable:Field" && e.name === fieldName,
-            );
-            if (!fieldElem) {
-              fieldElem = moddle.create("flowable:Field", { name: fieldName, string: value });
-              fieldElem.$parent = bo.extensionElements;
-              extValues.push(fieldElem);
-            } else {
-              fieldElem.string = value;
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__messageName") {
-            if (!bo.messageRef) {
-              bo.messageRef = moddle.create("bpmn:Message", { name: value });
-            } else {
-              bo.messageRef.name = value;
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__multiInstanceType") {
-            if (value === "none") {
-              modeling.updateProperties(sel, { loopCharacteristics: undefined });
-            } else {
-              const isSequential = value === "sequential";
-              const loopChar = moddle.create("bpmn:MultiInstanceLoopCharacteristics", {
-                isSequential,
-              });
-              modeling.updateProperties(sel, { loopCharacteristics: loopChar });
-            }
-          }
-
-          if (key === "__addFormField") {
-            const { enumValues, ...attrs } = value as any;
-            if (!bo.extensionElements) {
-              bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
-              bo.extensionElements.$parent = bo;
-            }
-            const fp = moddle.create("flowable:FormProperty", attrs);
-            fp.$parent = bo.extensionElements;
-            if (enumValues && enumValues.length > 0) {
-              fp.values = enumValues.map((ev: any) => {
-                const v = moddle.create("flowable:Value", { id: ev.id, name: ev.name });
-                v.$parent = fp;
-                return v;
-              });
-            }
-            bo.extensionElements.values.push(fp);
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__updateFormField") {
-            const { index, enumValues, ...attrs } = value as any;
-            const formProps = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === "flowable:FormProperty",
-            ) ?? [];
-            const fp = formProps[index];
-            if (fp) {
-              Object.assign(fp, attrs);
-              if (enumValues !== undefined) {
-                fp.values = enumValues.map((ev: any) => {
-                  const v = moddle.create("flowable:Value", { id: ev.id, name: ev.name });
-                  v.$parent = fp;
-                  return v;
-                });
-              }
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__removeFormField") {
-            const formProps = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === "flowable:FormProperty",
-            ) ?? [];
-            const toRemove = formProps[value as number];
-            if (toRemove && bo.extensionElements?.values) {
-              const idx = bo.extensionElements.values.indexOf(toRemove);
-              if (idx >= 0) bo.extensionElements.values.splice(idx, 1);
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__addCallActivityIn" || key === "__addCallActivityOut") {
-            if (!bo.extensionElements) {
-              bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
-              bo.extensionElements.$parent = bo;
-            }
-            const paramType = key === "__addCallActivityIn"
-              ? "flowable:In" : "flowable:Out";
-            const param = moddle.create(paramType, { source: "", target: "" });
-            param.$parent = bo.extensionElements;
-            bo.extensionElements.values.push(param);
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__removeCallActivityIn" || key === "__removeCallActivityOut") {
-            const paramType = key === "__removeCallActivityIn"
-              ? "flowable:In" : "flowable:Out";
-            const params = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === paramType && e.variables !== "all",
-            ) ?? [];
-            const toRemove = params[value as number];
-            if (toRemove && bo.extensionElements?.values) {
-              const idx = bo.extensionElements.values.indexOf(toRemove);
-              if (idx >= 0) bo.extensionElements.values.splice(idx, 1);
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__updateCallActivityIn" || key === "__updateCallActivityOut") {
-            const { index, field, value: val } = value as any;
-            const paramType = key === "__updateCallActivityIn"
-              ? "flowable:In" : "flowable:Out";
-            const params = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === paramType && e.variables !== "all",
-            ) ?? [];
-            if (params[index]) {
-              params[index][field] = val;
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__callActivityAllVarsIn" || key === "__callActivityAllVarsOut") {
-            const paramType = key === "__callActivityAllVarsIn"
-              ? "flowable:In" : "flowable:Out";
-            if (!bo.extensionElements) {
-              bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
-              bo.extensionElements.$parent = bo;
-            }
-            const extValues = bo.extensionElements.values ?? (bo.extensionElements.values = []);
-            const existing = extValues.findIndex(
-              (e: any) => e.$type === paramType && e.variables === "all",
-            );
-            if (value) {
-              if (existing < 0) {
-                const param = moddle.create(paramType, { variables: "all" });
-                param.$parent = bo.extensionElements;
-                extValues.push(param);
-              }
-            } else {
-              if (existing >= 0) extValues.splice(existing, 1);
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__addListener") {
-            const { listenerType, ...listenerProps } = value as any;
-            const type = listenerType ?? "flowable:ExecutionListener";
-            if (!bo.extensionElements) {
-              bo.extensionElements = moddle.create("bpmn:ExtensionElements", { values: [] });
-              bo.extensionElements.$parent = bo;
-            }
-            const listener = moddle.create(type, listenerProps);
-            listener.$parent = bo.extensionElements;
-            bo.extensionElements.values.push(listener);
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__removeListenerIndex") {
-            const listeners = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === "flowable:ExecutionListener" || e.$type === "flowable:TaskListener",
-            ) ?? [];
-            const toRemove = listeners[value as number];
-            if (toRemove && bo.extensionElements?.values) {
-              const idx = bo.extensionElements.values.indexOf(toRemove);
-              if (idx >= 0) bo.extensionElements.values.splice(idx, 1);
-            }
-            modeling.updateProperties(sel, {});
-          }
-
-          if (key === "__updateListener") {
-            const { index, __implType, ...props } = value as any;
-            const listeners = bo.extensionElements?.values?.filter(
-              (e: any) => e.$type === "flowable:ExecutionListener" || e.$type === "flowable:TaskListener",
-            ) ?? [];
-            const listener = listeners[index];
-            if (listener) {
-              if (__implType) {
-                // Switching implementation type: clear all, keep current value
-                const currentVal = listener.class || listener.expression || listener.delegateExpression || "";
-                listener.class = undefined;
-                listener.expression = undefined;
-                listener.delegateExpression = undefined;
-                listener[__implType] = currentVal;
-              }
-              Object.assign(listener, props);
-            }
-            modeling.updateProperties(sel, {});
-          }
-        }
+        applyPropertyChanges(modeler, sel, changes);
       } catch (err) {
         console.error("[EditorPage] Failed to update properties:", err);
       }

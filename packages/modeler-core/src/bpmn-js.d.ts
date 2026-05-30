@@ -1,13 +1,14 @@
 /**
- * Minimal type declarations for bpmn-js.
+ * Type declaration for bpmn-js's Modeler entry point.
  *
- * bpmn-js does not ship comprehensive TypeScript definitions.
- * This file provides just enough to satisfy the module resolution
- * so that `import Modeler from 'bpmn-js/lib/Modeler'` compiles.
+ * bpmn-js ships `.d.ts` files but does not wire them up via a `types` field,
+ * so `import Modeler from 'bpmn-js/lib/Modeler'` would otherwise be untyped.
+ * We map the constructor to our own `BpmnModeler` interface (the slice of the
+ * API this codebase uses), which gives `new Modeler(...)` a real type.
  */
-declare module 'bpmn-js/lib/Modeler' {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const Modeler: any;
+declare module "bpmn-js/lib/Modeler" {
+  const Modeler: {
+    new (options?: Record<string, unknown>): import("./types.js").BpmnModeler;
+  };
   export default Modeler;
 }
-

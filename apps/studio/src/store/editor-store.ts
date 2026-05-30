@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { ValidationIssue } from "@softmodeler/validators";
+import type { BpmnElement } from "@softmodeler/modeler-core";
 import { DEFAULT_XML } from "../lib/default-xml.js";
 
 export interface ToastMessage {
@@ -35,7 +36,7 @@ export interface EditorState {
   fileName: string;
   isDirty: boolean;
   validationIssues: ValidationIssue[];
-  selectedElement: any | null;
+  selectedElement: BpmnElement | null;
   showXmlViewer: boolean;
   showValidationPanel: boolean;
   showPropertiesPanel: boolean;
@@ -46,7 +47,7 @@ export interface EditorState {
 
   setCurrentXml: (xml: string) => void;
   setFileName: (name: string) => void;
-  setSelectedElement: (el: any | null) => void;
+  setSelectedElement: (el: BpmnElement | null) => void;
   setValidationIssues: (issues: ValidationIssue[]) => void;
   toggleXmlViewer: () => void;
   toggleValidationPanel: () => void;
@@ -103,7 +104,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       ),
     })),
 
-  setSelectedElement: (el: any | null) =>
+  setSelectedElement: (el: BpmnElement | null) =>
     set({ selectedElement: el }),
 
   setValidationIssues: (issues: ValidationIssue[]) =>

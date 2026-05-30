@@ -3,6 +3,7 @@ import Modeler from 'bpmn-js/lib/Modeler';
 import { flowableModdleDescriptor } from '@softmodeler/flowable-moddle';
 import { flowableRendererModule } from './renderer/FlowableRenderer.js';
 import { ModelerContext } from './context/ModelerContext.js';
+import { getService } from './types.js';
 import type { BpmnModeler, SoftModelerCanvasProps } from './types.js';
 
 /**
@@ -42,7 +43,6 @@ export function SoftModelerCanvas({
     const container = containerRef.current;
     if (!container) return;
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const instance: BpmnModeler = new Modeler({
       container,
       moddleExtensions: {
@@ -58,20 +58,17 @@ export function SoftModelerCanvas({
 
     // Import initial XML if provided
     if (initialXml) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      void (instance.importXML(initialXml) as Promise<unknown>).catch((err: unknown) => {
+      void instance.importXML(initialXml).catch((err: unknown) => {
         console.error('[SoftModelerCanvas] Failed to import initial XML:', err);
       });
     }
 
     // Subscribe to command stack changes to fire onChange
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    const eventBus = instance.get('eventBus');
+    const eventBus = getService(instance, 'eventBus');
     const handleChanged = () => {
       if (!onChangeRef.current) return;
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      void (instance.saveXML({ format: true }) as Promise<{ xml: string }>).then(
-        ({ xml }: { xml: string }) => {
+      void instance.saveXML({ format: true }).then(
+        ({ xml }) => {
           onChangeRef.current?.(xml);
         },
         (err: unknown) => {
@@ -79,7 +76,6 @@ export function SoftModelerCanvas({
         },
       );
     };
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
     eventBus.on('commandStack.changed', handleChanged);
 
     // No cleanup — bpmn-js Modeler does not support destroy + re-create

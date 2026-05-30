@@ -12,7 +12,7 @@ import { ValidationBlockModal } from "./ValidationBlockModal.js";
 import { UnsavedChangesModal } from "./UnsavedChangesModal.js";
 
 interface LayoutProps {
-  onPropertyChange: (changes: Record<string, any>) => void;
+  onPropertyChange: (changes: Record<string, unknown>) => void;
 }
 
 export function Layout({ onPropertyChange }: LayoutProps) {

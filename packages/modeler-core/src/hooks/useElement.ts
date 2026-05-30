@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useModeler } from './useModeler.js';
 import { useEventBus } from './useEventBus.js';
+import { getService } from '../types.js';
 import type { BpmnElement } from '../types.js';
 
 /**
@@ -17,9 +18,7 @@ export function useElement(id: string | undefined): BpmnElement | null {
       setElement(null);
       return;
     }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    const el = modeler.get('elementRegistry').get(id) ?? null;
-    setElement(el);
+    setElement(getService(modeler, 'elementRegistry').get(id) ?? null);
   }, [modeler, id]);
 
   // Re-read on element.changed
@@ -27,9 +26,7 @@ export function useElement(id: string | undefined): BpmnElement | null {
     (e: unknown) => {
       const changed = (e as { element: BpmnElement }).element;
       if (changed?.id === id && modeler) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        const fresh = modeler.get('elementRegistry').get(id) ?? null;
-        setElement(fresh);
+        setElement(getService(modeler, 'elementRegistry').get(id) ?? null);
       }
     },
     [modeler, id],
