@@ -12,7 +12,7 @@ function findElementRange(xml: string, elementId: string): { startLine: number; 
   let startLine = -1;
 
   for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes(idPattern)) {
+    if (lines[i]!.includes(idPattern)) {
       startLine = i + 1; // Monaco lines are 1-based
       break;
     }
@@ -21,7 +21,7 @@ function findElementRange(xml: string, elementId: string): { startLine: number; 
   if (startLine === -1) return null;
 
   // Check if it's a self-closing tag or find the closing tag
-  const lineText = lines[startLine - 1];
+  const lineText = lines[startLine - 1] ?? "";
   if (lineText.trimEnd().endsWith("/>")) {
     return { startLine, endLine: startLine };
   }
@@ -33,7 +33,7 @@ function findElementRange(xml: string, elementId: string): { startLine: number; 
   const tagName = tagMatch[1];
   let depth = 1;
   for (let i = startLine; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? "";
     // Count opening tags of the same name (skip self-closing)
     const opens = (line.match(new RegExp(`<${tagName}[\\s>]`, "g")) || []).length;
     const selfClose = (line.match(new RegExp(`<${tagName}[^>]*/>`,"g")) || []).length;

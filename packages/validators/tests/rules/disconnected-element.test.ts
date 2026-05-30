@@ -6,33 +6,36 @@ const makeRoot = (flowElements: any[]) => ({
 });
 
 describe('disconnected-element', () => {
-  it('warns when element has no connections', () => {
+  it('flags error when element has no connections', () => {
     const root = makeRoot([{ $type: 'bpmn:UserTask', id: 'ut1' }]);
     const issues = disconnectedElement(root);
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
       elementId: 'ut1',
-      severity: 'warning',
+      severity: 'error',
       rule: 'disconnected-element',
     });
   });
 
   it('passes when element has incoming and outgoing', () => {
     const root = makeRoot([
-      { $type: 'bpmn:UserTask', id: 'ut1', incoming: [{}], outgoing: [{}] },
+      { $type: 'bpmn:UserTask', id: 'ut1' },
+      { $type: 'bpmn:SequenceFlow', id: 'in', sourceRef: 'x', targetRef: 'ut1' },
+      { $type: 'bpmn:SequenceFlow', id: 'out', sourceRef: 'ut1', targetRef: 'y' },
     ]);
     expect(disconnectedElement(root)).toHaveLength(0);
   });
 
   it('passes for element with only incoming (non-exempt)', () => {
     const root = makeRoot([
-      { $type: 'bpmn:UserTask', id: 'ut1', incoming: [{}], outgoing: [] },
+      { $type: 'bpmn:UserTask', id: 'ut1' },
+      { $type: 'bpmn:SequenceFlow', id: 'in', sourceRef: 'x', targetRef: 'ut1' },
     ]);
     // Non-exempt elements only flag when BOTH are empty
     expect(disconnectedElement(root)).toHaveLength(0);
   });
 
-  it('warns when StartEvent has no outgoing', () => {
+  it('flags error when StartEvent has no outgoing', () => {
     const root = makeRoot([{ $type: 'bpmn:StartEvent', id: 'se1' }]);
     const issues = disconnectedElement(root);
     expect(issues).toHaveLength(1);
@@ -40,11 +43,14 @@ describe('disconnected-element', () => {
   });
 
   it('passes when StartEvent has outgoing', () => {
-    const root = makeRoot([{ $type: 'bpmn:StartEvent', id: 'se1', outgoing: [{}] }]);
+    const root = makeRoot([
+      { $type: 'bpmn:StartEvent', id: 'se1' },
+      { $type: 'bpmn:SequenceFlow', id: 'f', sourceRef: 'se1', targetRef: 'y' },
+    ]);
     expect(disconnectedElement(root)).toHaveLength(0);
   });
 
-  it('warns when EndEvent has no incoming', () => {
+  it('flags error when EndEvent has no incoming', () => {
     const root = makeRoot([{ $type: 'bpmn:EndEvent', id: 'ee1' }]);
     const issues = disconnectedElement(root);
     expect(issues).toHaveLength(1);
@@ -52,11 +58,14 @@ describe('disconnected-element', () => {
   });
 
   it('passes when EndEvent has incoming', () => {
-    const root = makeRoot([{ $type: 'bpmn:EndEvent', id: 'ee1', incoming: [{}] }]);
+    const root = makeRoot([
+      { $type: 'bpmn:EndEvent', id: 'ee1' },
+      { $type: 'bpmn:SequenceFlow', id: 'f', sourceRef: 'x', targetRef: 'ee1' },
+    ]);
     expect(disconnectedElement(root)).toHaveLength(0);
   });
 
-  it('warns when BoundaryEvent has no outgoing', () => {
+  it('flags error when BoundaryEvent has no outgoing', () => {
     const root = makeRoot([{ $type: 'bpmn:BoundaryEvent', id: 'be1' }]);
     const issues = disconnectedElement(root);
     expect(issues).toHaveLength(1);

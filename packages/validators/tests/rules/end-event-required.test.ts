@@ -6,13 +6,13 @@ const makeRoot = (flowElements: any[]) => ({
 });
 
 describe('end-event-required', () => {
-  it('reports warning when Process has no EndEvent', () => {
+  it('reports error when Process has no EndEvent', () => {
     const root = makeRoot([{ $type: 'bpmn:StartEvent', id: 'se1' }]);
     const issues = endEventRequired(root);
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({
       elementId: 'proc1',
-      severity: 'warning',
+      severity: 'error',
       rule: 'end-event-required',
     });
   });
@@ -22,7 +22,7 @@ describe('end-event-required', () => {
     expect(endEventRequired(root)).toHaveLength(0);
   });
 
-  it('reports warning for empty flowElements', () => {
+  it('reports error for empty flowElements', () => {
     const root = makeRoot([]);
     expect(endEventRequired(root)).toHaveLength(1);
   });

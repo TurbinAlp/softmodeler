@@ -7,9 +7,9 @@ const makeRoot = (flowElements: any[]) => ({
 
 describe('gateway-default-flow', () => {
   it('warns when ExclusiveGateway has conditional flows but no default', () => {
-    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1', conditionExpression: '${x > 1}' };
-    const flow2 = { $type: 'bpmn:SequenceFlow', id: 'f2', conditionExpression: '${x <= 1}' };
-    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1', outgoing: [flow1, flow2] };
+    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1', sourceRef: 'gw1', conditionExpression: '${x > 1}' };
+    const flow2 = { $type: 'bpmn:SequenceFlow', id: 'f2', sourceRef: 'gw1', conditionExpression: '${x <= 1}' };
+    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1' };
     const root = makeRoot([gw, flow1, flow2]);
     const issues = gatewayDefaultFlow(root);
     expect(issues).toHaveLength(1);
@@ -21,30 +21,30 @@ describe('gateway-default-flow', () => {
   });
 
   it('passes when ExclusiveGateway has default flow', () => {
-    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1', conditionExpression: '${x > 1}' };
-    const flow2 = { $type: 'bpmn:SequenceFlow', id: 'f2' };
-    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1', outgoing: [flow1, flow2], default: flow2 };
+    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1', sourceRef: 'gw1', conditionExpression: '${x > 1}' };
+    const flow2 = { $type: 'bpmn:SequenceFlow', id: 'f2', sourceRef: 'gw1' };
+    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1', default: flow2 };
     const root = makeRoot([gw, flow1, flow2]);
     expect(gatewayDefaultFlow(root)).toHaveLength(0);
   });
 
   it('passes when gateway has only one outgoing flow', () => {
-    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1', conditionExpression: '${x > 1}' };
-    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1', outgoing: [flow1] };
+    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1', sourceRef: 'gw1', conditionExpression: '${x > 1}' };
+    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1' };
     const root = makeRoot([gw, flow1]);
     expect(gatewayDefaultFlow(root)).toHaveLength(0);
   });
 
   it('passes when no outgoing flows have conditions', () => {
-    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1' };
-    const flow2 = { $type: 'bpmn:SequenceFlow', id: 'f2' };
-    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1', outgoing: [flow1, flow2] };
+    const flow1 = { $type: 'bpmn:SequenceFlow', id: 'f1', sourceRef: 'gw1' };
+    const flow2 = { $type: 'bpmn:SequenceFlow', id: 'f2', sourceRef: 'gw1' };
+    const gw = { $type: 'bpmn:ExclusiveGateway', id: 'gw1' };
     const root = makeRoot([gw, flow1, flow2]);
     expect(gatewayDefaultFlow(root)).toHaveLength(0);
   });
 
   it('ignores non-ExclusiveGateway elements', () => {
-    const root = makeRoot([{ $type: 'bpmn:ParallelGateway', id: 'pg1', outgoing: [] }]);
+    const root = makeRoot([{ $type: 'bpmn:ParallelGateway', id: 'pg1' }]);
     expect(gatewayDefaultFlow(root)).toHaveLength(0);
   });
 

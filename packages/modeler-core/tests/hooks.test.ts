@@ -199,6 +199,9 @@ describe('useElement (logic)', () => {
 });
 
 describe('module exports', () => {
+  // The barrel transitively imports bpmn-js (a heavy module). Under the
+  // parallel `pnpm test` run, the cold first import can exceed the default
+  // 5s timeout, so give this single test extra headroom.
   it('barrel exports are importable', async () => {
     const mod = await import('../src/index.js');
     expect(mod.SoftModelerCanvas).toBeDefined();
@@ -208,5 +211,6 @@ describe('module exports', () => {
     expect(mod.useElement).toBeDefined();
     expect(mod.useCommandStack).toBeDefined();
     expect(mod.useEventBus).toBeDefined();
-  });
+    expect(mod.getService).toBeDefined();
+  }, 30000);
 });
