@@ -108,7 +108,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
               >
                 {/* Section header row */}
                 <button
-                  className="flex w-full items-center justify-between px-4 py-2.5 hover:bg-[#F8F9FA] transition-colors group"
+                  className="flex w-full cursor-pointer items-center justify-between px-4 py-2.5 hover:bg-[#F8F9FA] transition-colors group"
                   onClick={() => setEditSection(section)}
                 >
                   <span className="text-[12px] font-semibold uppercase tracking-wide text-[#3D5A6C]">
@@ -117,7 +117,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                   <Pencil
                     size={13}
                     strokeWidth={1.5}
-                    className="text-[#5B7A8C] opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="text-[#5B7A8C] opacity-40 transition-all group-hover:opacity-100 group-hover:text-[#6B8270]"
                   />
                 </button>
 
