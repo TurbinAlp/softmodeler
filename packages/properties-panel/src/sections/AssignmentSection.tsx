@@ -52,7 +52,7 @@ export const AssignmentSection: React.FC<AssignmentSectionProps> = ({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: "#3D5A6C" }}>
+        <label className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: "var(--color-slate-blue)" }}>
           Due Date
         </label>
         <DurationInput

@@ -90,12 +90,12 @@ function getFormProperties(element: any): any[] {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  string: "#3D5A6C",
+  string: "var(--color-slate-blue)",
   long: "#6B5B8C",
   double: "#5B7A6C",
   boolean: "#8C6B5B",
   date: "#5B6B8C",
-  enum: "#6B8270",
+  enum: "var(--color-sage-green)",
 };
 
 export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
@@ -166,7 +166,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-[#3D5A6C]">
+        <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-blue">
           Form Fields ({formProps.length})
         </span>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -184,7 +184,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
             <div
               className="px-6 py-4"
               style={{
-                background: "linear-gradient(135deg, #3D5A6C 0%, #5B7A8C 100%)",
+                background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
               }}
             >
               <DialogHeader className="p-0">
@@ -297,7 +297,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
                     <div className="flex flex-col gap-3">
                       <hr className="sm-section-divider" />
                       <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-semibold uppercase tracking-wide text-[#3D5A6C]">
+                        <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-blue">
                           Enum Values ({draft.enumValues.length})
                         </span>
                         <button className="sm-add-btn" onClick={addEnumValue}>
@@ -342,7 +342,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
             </div>
 
             {/* Dialog footer */}
-            <div className="flex items-center justify-end gap-2 border-t border-[#E8EEF2] px-6 py-3 bg-[#F8F9FA]">
+            <div className="flex items-center justify-end gap-2 border-t border-slate-blue-faint px-6 py-3 bg-off-white">
               <Button variant="secondary" onClick={() => setDialogOpen(false)} className="px-5">
                 Cancel
               </Button>
@@ -350,7 +350,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
                 onClick={handleSave}
                 disabled={!draft.id.trim()}
                 className="px-5"
-                style={{ background: "#3D5A6C", color: "#fff" }}
+                style={{ background: "var(--color-slate-blue)", color: "#fff" }}
               >
                 {editIndex !== null ? "Save Changes" : "Add Field"}
               </Button>
@@ -368,15 +368,15 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
       {formProps.map((field: any, index: number) => (
         <div key={index} className="sm-list-card">
           <div className="flex items-center gap-3">
-            <GripVertical size={14} className="text-[#D1DAE0] shrink-0" />
+            <GripVertical size={14} className="text-slate-blue-line shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[13px] font-medium text-[#1A1A1A] truncate">
+                <span className="text-[13px] font-medium text-sm-black truncate">
                   {field.name || field.id}
                 </span>
                 <span
                   className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shrink-0"
-                  style={{ background: TYPE_COLORS[field.type] ?? "#5B7A8C" }}
+                  style={{ background: TYPE_COLORS[field.type] ?? "var(--color-slate-blue-soft)" }}
                 >
                   {field.type ?? "string"}
                 </span>
@@ -386,14 +386,14 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#5B7A8C] mt-0.5 truncate">
+              <p className="text-[11px] text-slate-blue-soft mt-0.5 truncate">
                 {field.id}
                 {field.default ? ` \u00b7 default: ${field.default}` : ""}
               </p>
             </div>
             <div className="flex gap-1 shrink-0">
               <button
-                className="inline-flex items-center justify-center w-8 h-8 rounded-md text-[#5B7A8C] hover:bg-[#E8EEF2] transition-colors"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-blue-soft hover:bg-slate-blue-faint transition-colors"
                 onClick={() => openEdit(index)}
                 title="Edit field"
               >

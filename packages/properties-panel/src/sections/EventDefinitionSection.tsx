@@ -180,7 +180,7 @@ const DateTimeInput: React.FC<{
     <div ref={containerRef} className="flex flex-col gap-1">
       <label
         className="text-[11px] font-semibold uppercase tracking-[0.04em]"
-        style={{ color: "#3D5A6C" }}
+        style={{ color: "var(--color-slate-blue)" }}
       >
         Date &amp; Time
       </label>
@@ -194,21 +194,21 @@ const DateTimeInput: React.FC<{
           height: 38,
           padding: "0 10px 0 12px",
           borderRadius: 8,
-          border: `1.5px solid ${open ? "#3D5A6C" : "#D1DAE0"}`,
-          background: open ? "#fff" : "#FAFBFC",
-          boxShadow: open ? "0 0 0 3px rgba(61, 90, 108, 0.1)" : "none",
+          border: `1.5px solid ${open ? "var(--color-slate-blue)" : "var(--color-slate-blue-line)"}`,
+          background: open ? "#fff" : "var(--color-slate-blue-surface)",
+          boxShadow: open ? "0 0 0 3px color-mix(in srgb, var(--color-slate-blue) 10%, transparent)" : "none",
           transition: "border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease",
-          color: displayStr ? "#1A1A1A" : "#9AABB7",
+          color: displayStr ? "var(--color-sm-black)" : "var(--color-slate-blue-muted)",
         }}
       >
-        <Calendar size={14} style={{ color: "#5B7A8C", flexShrink: 0 }} />
+        <Calendar size={14} style={{ color: "var(--color-slate-blue-soft)", flexShrink: 0 }} />
         <span className="flex-1 truncate">
           {displayStr || "Select date and time..."}
         </span>
         <ChevronRight
           size={12}
           style={{
-            color: "#5B7A8C",
+            color: "var(--color-slate-blue-soft)",
             flexShrink: 0,
             transform: open ? "rotate(90deg)" : "rotate(0deg)",
             transition: "transform 0.2s ease",
@@ -222,8 +222,8 @@ const DateTimeInput: React.FC<{
           className="mt-1.5 flex flex-col overflow-hidden rounded-xl bg-white"
           style={{
             width: 310,
-            border: "1.5px solid #D1DAE0",
-            boxShadow: "0 4px 20px rgba(61, 90, 108, 0.14), 0 1px 4px rgba(61, 90, 108, 0.06)",
+            border: "1.5px solid var(--color-slate-blue-line)",
+            boxShadow: "0 4px 20px color-mix(in srgb, var(--color-slate-blue) 14%, transparent), 0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)",
             animation: "sm-dialog-enter 0.15s ease-out",
           }}
           onClick={(e) => e.stopPropagation()}
@@ -232,14 +232,14 @@ const DateTimeInput: React.FC<{
           {/* Month/Year nav */}
           <div
             className="flex items-center justify-between px-3 py-2.5"
-            style={{ borderBottom: "1px solid #E8EEF2" }}
+            style={{ borderBottom: "1px solid var(--color-slate-blue-faint)" }}
           >
             <button
               type="button"
               onClick={yearPicking ? () => setViewYear(viewYear - 12) : prevMonth}
               className="flex h-7 w-7 items-center justify-center rounded-md transition-colors"
-              style={{ color: "#5B7A8C" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "#E8EEF2"; }}
+              style={{ color: "var(--color-slate-blue-soft)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-slate-blue-faint)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             >
               <ChevronLeft size={15} />
@@ -248,8 +248,8 @@ const DateTimeInput: React.FC<{
               type="button"
               onClick={() => setYearPicking(!yearPicking)}
               className="rounded-md px-2 py-0.5 text-[13px] font-semibold transition-colors"
-              style={{ color: "#1A1A1A" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "#E8EEF2"; }}
+              style={{ color: "var(--color-sm-black)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-slate-blue-faint)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             >
               {yearPicking ? `${yearStart} – ${yearStart + 11}` : `${MONTH_NAMES[viewMonth]} ${viewYear}`}
@@ -258,8 +258,8 @@ const DateTimeInput: React.FC<{
               type="button"
               onClick={yearPicking ? () => setViewYear(viewYear + 12) : nextMonth}
               className="flex h-7 w-7 items-center justify-center rounded-md transition-colors"
-              style={{ color: "#5B7A8C" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "#E8EEF2"; }}
+              style={{ color: "var(--color-slate-blue-soft)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-slate-blue-faint)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
             >
               <ChevronRight size={15} />
@@ -279,12 +279,12 @@ const DateTimeInput: React.FC<{
                     onClick={() => { setViewYear(y); setYearPicking(false); }}
                     className="flex h-9 items-center justify-center rounded-lg text-[12px] font-medium transition-all"
                     style={{
-                      background: isCurrent ? "#3D5A6C" : "transparent",
-                      color: isCurrent ? "#fff" : isThisYear ? "#6B8270" : "#1A1A1A",
+                      background: isCurrent ? "var(--color-slate-blue)" : "transparent",
+                      color: isCurrent ? "#fff" : isThisYear ? "var(--color-sage-green)" : "var(--color-sm-black)",
                       fontWeight: isThisYear && !isCurrent ? 700 : 500,
-                      boxShadow: isThisYear && !isCurrent ? "inset 0 0 0 1.5px #8AA092" : "none",
+                      boxShadow: isThisYear && !isCurrent ? "inset 0 0 0 1.5px var(--color-sage-green-soft)" : "none",
                     }}
-                    onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.background = "#E8EEF2"; }}
+                    onMouseEnter={(e) => { if (!isCurrent) e.currentTarget.style.background = "var(--color-slate-blue-faint)"; }}
                     onMouseLeave={(e) => { if (!isCurrent) e.currentTarget.style.background = "transparent"; }}
                   >
                     {y}
@@ -300,7 +300,7 @@ const DateTimeInput: React.FC<{
                   <div
                     key={d}
                     className="flex h-7 items-center justify-center text-[10px] font-semibold uppercase"
-                    style={{ color: "#8AA092", letterSpacing: "0.06em" }}
+                    style={{ color: "var(--color-sage-green-soft)", letterSpacing: "0.06em" }}
                   >
                     {d}
                   </div>
@@ -323,12 +323,12 @@ const DateTimeInput: React.FC<{
                       onClick={() => selectDay(day)}
                       className="flex h-8 w-full items-center justify-center rounded-lg text-[12px] font-medium transition-all"
                       style={{
-                        background: isSelected ? "#3D5A6C" : "transparent",
-                        color: isSelected ? "#fff" : isToday ? "#6B8270" : "#1A1A1A",
+                        background: isSelected ? "var(--color-slate-blue)" : "transparent",
+                        color: isSelected ? "#fff" : isToday ? "var(--color-sage-green)" : "var(--color-sm-black)",
                         fontWeight: isToday && !isSelected ? 700 : 500,
-                        boxShadow: isToday && !isSelected ? "inset 0 0 0 1.5px #8AA092" : "none",
+                        boxShadow: isToday && !isSelected ? "inset 0 0 0 1.5px var(--color-sage-green-soft)" : "none",
                       }}
-                      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = "#E8EEF2"; }}
+                      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = "var(--color-slate-blue-faint)"; }}
                       onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
                     >
                       {day}
@@ -342,9 +342,9 @@ const DateTimeInput: React.FC<{
           {/* Time + Now row */}
           <div
             className="flex items-center gap-3 px-3.5 py-3"
-            style={{ borderTop: "1px solid #E8EEF2", background: "#FAFBFC" }}
+            style={{ borderTop: "1px solid var(--color-slate-blue-faint)", background: "var(--color-slate-blue-surface)" }}
           >
-            <Clock size={15} style={{ color: "#5B7A8C", flexShrink: 0 }} />
+            <Clock size={15} style={{ color: "var(--color-slate-blue-soft)", flexShrink: 0 }} />
 
             {/* Hour */}
             <input
@@ -355,17 +355,17 @@ const DateTimeInput: React.FC<{
               className="w-[46px] rounded-lg bg-white text-center text-[15px] font-semibold outline-none"
               style={{
                 height: 36,
-                border: "1.5px solid #D1DAE0",
-                color: "#1A1A1A",
+                border: "1.5px solid var(--color-slate-blue-line)",
+                color: "var(--color-sm-black)",
                 padding: 0,
               }}
               onFocus={(e) => {
-                e.currentTarget.style.borderColor = "#3D5A6C";
-                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(61, 90, 108, 0.1)";
+                e.currentTarget.style.borderColor = "var(--color-slate-blue)";
+                e.currentTarget.style.boxShadow = "0 0 0 3px color-mix(in srgb, var(--color-slate-blue) 10%, transparent)";
                 e.currentTarget.select();
               }}
               onBlur={(e) => {
-                e.currentTarget.style.borderColor = "#D1DAE0";
+                e.currentTarget.style.borderColor = "var(--color-slate-blue-line)";
                 e.currentTarget.style.boxShadow = "none";
                 commitHour(e.currentTarget.value);
               }}
@@ -379,7 +379,7 @@ const DateTimeInput: React.FC<{
               }}
             />
 
-            <span className="text-[16px] font-bold" style={{ color: "#5B7A8C" }}>:</span>
+            <span className="text-[16px] font-bold" style={{ color: "var(--color-slate-blue-soft)" }}>:</span>
 
             {/* Minute */}
             <input
@@ -390,17 +390,17 @@ const DateTimeInput: React.FC<{
               className="w-[46px] rounded-lg bg-white text-center text-[15px] font-semibold outline-none"
               style={{
                 height: 36,
-                border: "1.5px solid #D1DAE0",
-                color: "#1A1A1A",
+                border: "1.5px solid var(--color-slate-blue-line)",
+                color: "var(--color-sm-black)",
                 padding: 0,
               }}
               onFocus={(e) => {
-                e.currentTarget.style.borderColor = "#3D5A6C";
-                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(61, 90, 108, 0.1)";
+                e.currentTarget.style.borderColor = "var(--color-slate-blue)";
+                e.currentTarget.style.boxShadow = "0 0 0 3px color-mix(in srgb, var(--color-slate-blue) 10%, transparent)";
                 e.currentTarget.select();
               }}
               onBlur={(e) => {
-                e.currentTarget.style.borderColor = "#D1DAE0";
+                e.currentTarget.style.borderColor = "var(--color-slate-blue-line)";
                 e.currentTarget.style.boxShadow = "none";
                 commitMinute(e.currentTarget.value);
               }}
@@ -414,7 +414,7 @@ const DateTimeInput: React.FC<{
               }}
             />
 
-            <span className="text-[12px] font-medium" style={{ color: "#8AA092" }}>hrs</span>
+            <span className="text-[12px] font-medium" style={{ color: "var(--color-sage-green-soft)" }}>hrs</span>
 
             <div className="flex-1" />
 
@@ -423,9 +423,9 @@ const DateTimeInput: React.FC<{
               type="button"
               onClick={selectToday}
               className="rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors"
-              style={{ color: "#3D5A6C", background: "#E8EEF2" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "#D1DAE0"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "#E8EEF2"; }}
+              style={{ color: "var(--color-slate-blue)", background: "var(--color-slate-blue-faint)" }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-slate-blue-line)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "var(--color-slate-blue-faint)"; }}
             >
               Now
             </button>
@@ -489,10 +489,10 @@ const CycleInput: React.FC<{
       <div className="flex flex-col gap-1">
         <label
           className="text-[11px] font-semibold uppercase tracking-[0.04em]"
-          style={{ color: "#3D5A6C" }}
+          style={{ color: "var(--color-slate-blue)" }}
         >
           Repeat Count
-          <span className="ml-1 normal-case font-normal tracking-normal" style={{ color: "#8AA092" }}>
+          <span className="ml-1 normal-case font-normal tracking-normal" style={{ color: "var(--color-sage-green-soft)" }}>
             (0 = infinite)
           </span>
         </label>
@@ -505,12 +505,12 @@ const CycleInput: React.FC<{
           style={{
             height: 38,
             padding: "0 12px",
-            color: "#1A1A1A",
+            color: "var(--color-sm-black)",
             fontFamily: "inherit",
             borderRadius: 8,
-            border: `1.5px solid ${focused ? "#3D5A6C" : "#D1DAE0"}`,
-            background: focused ? "#fff" : "#FAFBFC",
-            boxShadow: focused ? "0 0 0 3px rgba(61, 90, 108, 0.1)" : "none",
+            border: `1.5px solid ${focused ? "var(--color-slate-blue)" : "var(--color-slate-blue-line)"}`,
+            background: focused ? "#fff" : "var(--color-slate-blue-surface)",
+            boxShadow: focused ? "0 0 0 3px color-mix(in srgb, var(--color-slate-blue) 10%, transparent)" : "none",
             transition: "border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease",
           }}
           onFocus={() => setFocused(true)}
@@ -534,7 +534,7 @@ const CycleInput: React.FC<{
       <div className="flex flex-col gap-1">
         <label
           className="text-[11px] font-semibold uppercase tracking-[0.04em]"
-          style={{ color: "#3D5A6C" }}
+          style={{ color: "var(--color-slate-blue)" }}
         >
           Interval
         </label>

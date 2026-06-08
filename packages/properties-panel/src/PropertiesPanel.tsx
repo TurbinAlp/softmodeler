@@ -54,10 +54,10 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
     return (
       <div className="flex h-full items-center justify-center bg-white p-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#E8EEF2]">
-            <Info size={18} className="text-[#5B7A8C]" />
+          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-blue-faint">
+            <Info size={18} className="text-slate-blue-soft" />
           </div>
-          <p className="text-[13px] font-medium text-[#3D5A6C]">Select an element to view properties</p>
+          <p className="text-[13px] font-medium text-slate-blue">Select an element to view properties</p>
         </div>
       </div>
     );
@@ -80,7 +80,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
       <div
         className="px-4 py-3"
         style={{
-          background: "linear-gradient(135deg, #3D5A6C 0%, #5B7A8C 100%)",
+          background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
         }}
       >
         <div className="flex items-center gap-2">
@@ -104,20 +104,20 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             return (
               <div
                 key={section.id}
-                className={sIdx > 0 ? "border-t border-[#E8EEF2]" : ""}
+                className={sIdx > 0 ? "border-t border-slate-blue-faint" : ""}
               >
                 {/* Section header row */}
                 <button
-                  className="flex w-full cursor-pointer items-center justify-between px-4 py-2.5 hover:bg-[#F8F9FA] transition-colors group"
+                  className="flex w-full cursor-pointer items-center justify-between px-4 py-2.5 hover:bg-off-white transition-colors group"
                   onClick={() => setEditSection(section)}
                 >
-                  <span className="text-[12px] font-semibold uppercase tracking-wide text-[#3D5A6C]">
+                  <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-blue">
                     {section.label}
                   </span>
                   <Pencil
                     size={13}
                     strokeWidth={1.5}
-                    className="text-[#5B7A8C] opacity-40 transition-all group-hover:opacity-100 group-hover:text-[#6B8270]"
+                    className="text-slate-blue-soft opacity-40 transition-all group-hover:opacity-100 group-hover:text-sage-green"
                   />
                 </button>
 
@@ -130,14 +130,14 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                           key={i}
                           className="flex items-baseline justify-between gap-3 py-[3px]"
                         >
-                          <span className="shrink-0 text-[11px] font-medium text-[#3D5A6C]">
+                          <span className="shrink-0 text-[11px] font-medium text-slate-blue">
                             {item.label}:
                           </span>
                           <span
                             className={`text-[12px] font-medium text-right truncate ${
                               item.value
-                                ? "text-[#1A1A1A]"
-                                : "text-[#3D5A6C]/40 italic"
+                                ? "text-sm-black"
+                                : "text-slate-blue/40 italic"
                             }`}
                           >
                             {truncate(item.value)}
@@ -146,7 +146,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[11px] italic text-[#3D5A6C]/40 py-[3px]">
+                    <p className="text-[11px] italic text-slate-blue/40 py-[3px]">
                       Not configured
                     </p>
                   )}
@@ -157,7 +157,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
 
           {/* Validation */}
           {elementIssues.length > 0 && (
-            <div className="border-t border-[#E8EEF2] px-4 py-3">
+            <div className="border-t border-slate-blue-faint px-4 py-3">
               <p className="text-[12px] font-semibold uppercase tracking-wide text-amber-600 mb-2">
                 Validation
               </p>
@@ -190,7 +190,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
           <div
             className="px-6 py-4 flex items-start justify-between"
             style={{
-              background: "linear-gradient(135deg, #3D5A6C 0%, #5B7A8C 100%)",
+              background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
             }}
           >
             <div>
@@ -232,13 +232,13 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
 
             {/* Help sidebar */}
             {editSection?.helpText && (
-              <div className="w-52 shrink-0 border-l border-[#E8EEF2] bg-[#F8F9FA] p-4 overflow-y-auto">
+              <div className="w-52 shrink-0 border-l border-slate-blue-faint bg-off-white p-4 overflow-y-auto">
                 <div className="flex items-center gap-1.5 mb-3">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3D5A6C]">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-blue">
                     <Info size={12} className="text-white" />
                   </div>
                 </div>
-                <p className="text-[11px] leading-[1.6] text-[#3D5A6C]">
+                <p className="text-[11px] leading-[1.6] text-slate-blue">
                   {editSection.helpText}
                 </p>
               </div>
@@ -246,7 +246,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
           </div>
 
           {/* Modal footer */}
-          <div className="flex items-center justify-end gap-2 border-t border-[#E8EEF2] px-6 py-3 bg-[#F8F9FA]">
+          <div className="flex items-center justify-end gap-2 border-t border-slate-blue-faint px-6 py-3 bg-off-white">
             <Button
               variant="secondary"
               onClick={() => setEditSection(null)}
@@ -257,7 +257,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             <Button
               onClick={() => setEditSection(null)}
               className="px-5"
-              style={{ background: "#3D5A6C", color: "#fff" }}
+              style={{ background: "var(--color-slate-blue)", color: "#fff" }}
             >
               Finish
             </Button>

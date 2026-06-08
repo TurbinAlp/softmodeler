@@ -86,10 +86,10 @@ export const DurationInput: React.FC<DurationInputProps> = ({
       className="flex items-stretch overflow-hidden transition-all"
       style={{
         borderRadius: 8,
-        border: `1.5px solid ${focused ? "#3D5A6C" : "#D1DAE0"}`,
-        background: "#FAFBFC",
+        border: `1.5px solid ${focused ? "var(--color-slate-blue)" : "var(--color-slate-blue-line)"}`,
+        background: "var(--color-slate-blue-surface)",
         boxShadow: focused
-          ? "0 0 0 3px rgba(61, 90, 108, 0.1)"
+          ? "0 0 0 3px color-mix(in srgb, var(--color-slate-blue) 10%, transparent)"
           : "none",
         transition: "border-color 0.2s ease, box-shadow 0.2s ease",
       }}
@@ -104,7 +104,7 @@ export const DurationInput: React.FC<DurationInputProps> = ({
         style={{
           height: 36,
           padding: "0 12px",
-          color: "#1A1A1A",
+          color: "var(--color-sm-black)",
           minWidth: 0,
           border: "none",
           fontFamily: "inherit",
@@ -131,7 +131,7 @@ export const DurationInput: React.FC<DurationInputProps> = ({
         style={{
           width: 1,
           alignSelf: "stretch",
-          background: focused ? "rgba(61, 90, 108, 0.2)" : "#D1DAE0",
+          background: focused ? "color-mix(in srgb, var(--color-slate-blue) 20%, transparent)" : "var(--color-slate-blue-line)",
           transition: "background 0.2s ease",
         }}
       />
@@ -142,8 +142,8 @@ export const DurationInput: React.FC<DurationInputProps> = ({
           className="flex shrink-0 select-none items-center text-[12px] font-semibold uppercase tracking-wide"
           style={{
             padding: "0 14px",
-            color: "#5B7A8C",
-            background: focused ? "rgba(61, 90, 108, 0.06)" : "#F0F3F5",
+            color: "var(--color-slate-blue-soft)",
+            background: focused ? "color-mix(in srgb, var(--color-slate-blue) 6%, transparent)" : "var(--color-slate-blue-surface)",
             letterSpacing: "0.04em",
             transition: "background 0.2s ease",
           }}
@@ -151,7 +151,7 @@ export const DurationInput: React.FC<DurationInputProps> = ({
           {UNIT_LABELS[units[0]!]}
         </span>
       ) : (
-        <div className="relative shrink-0" style={{ background: focused ? "rgba(61, 90, 108, 0.06)" : "#F0F3F5", transition: "background 0.2s ease" }}>
+        <div className="relative shrink-0" style={{ background: focused ? "color-mix(in srgb, var(--color-slate-blue) 6%, transparent)" : "var(--color-slate-blue-surface)", transition: "background 0.2s ease" }}>
           <select
             value={unit}
             onChange={(e) => {
@@ -164,7 +164,7 @@ export const DurationInput: React.FC<DurationInputProps> = ({
             onBlur={() => setFocused(false)}
             className="h-full w-full cursor-pointer appearance-none bg-transparent pr-7 pl-3 text-[12px] font-semibold uppercase tracking-wide outline-none"
             style={{
-              color: "#3D5A6C",
+              color: "var(--color-slate-blue)",
               minWidth: 100,
               letterSpacing: "0.04em",
               border: "none",
@@ -188,7 +188,7 @@ export const DurationInput: React.FC<DurationInputProps> = ({
           >
             <path
               d="M2.5 3.75L5 6.25L7.5 3.75"
-              stroke="#3D5A6C"
+              stroke="var(--color-slate-blue)"
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"

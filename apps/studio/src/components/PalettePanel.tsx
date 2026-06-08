@@ -334,7 +334,7 @@ export function PalettePanel() {
           onClick={() => setCollapsed(false)}
           tooltip="Show Palette"
         >
-          <PanelLeftOpen size={16} style={{ color: "#3D5A6C" }} />
+          <PanelLeftOpen size={16} style={{ color: "var(--color-slate-blue)" }} />
         </IconButton>
       </div>
     );

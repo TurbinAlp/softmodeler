@@ -46,7 +46,7 @@ export const ProcessSection: React.FC<ProcessSectionProps> = ({
         onCommit={(v) => onChange({ "flowable:candidateStarterGroups": v })}
       />
       <div className="flex flex-col gap-1">
-        <label className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: "#3D5A6C" }}>
+        <label className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: "var(--color-slate-blue)" }}>
           History Time To Live
         </label>
         <DurationInput

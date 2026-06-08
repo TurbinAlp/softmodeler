@@ -177,7 +177,7 @@ export function CreateModelDialog({
         className="relative flex w-full max-w-[820px] flex-col overflow-hidden rounded-2xl bg-white"
         style={{
           boxShadow:
-            "0 1px 2px rgba(61,90,108,0.04), 0 4px 12px rgba(61,90,108,0.08), 0 20px 48px rgba(61,90,108,0.12)",
+            "0 1px 2px color-mix(in srgb, var(--color-slate-blue) 4%, transparent), 0 4px 12px color-mix(in srgb, var(--color-slate-blue) 8%, transparent), 0 20px 48px color-mix(in srgb, var(--color-slate-blue) 12%, transparent)",
           animation: "sm-dialog-enter 0.2s ease-out",
         }}
       >
@@ -185,9 +185,9 @@ export function CreateModelDialog({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-10 rounded-md p-1.5 transition-colors"
-          style={{ color: "#5B7A8C" }}
+          style={{ color: "var(--color-slate-blue-soft)" }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#E8EEF2";
+            e.currentTarget.style.background = "var(--color-slate-blue-faint)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = "transparent";
@@ -197,10 +197,10 @@ export function CreateModelDialog({
         </button>
 
         {/* Header */}
-        <div className="border-b border-[#E8EEF2] px-8 pt-7 pb-0">
+        <div className="border-b border-slate-blue-faint px-8 pt-7 pb-0">
           <h1
             className="mb-5 text-center text-[17px] font-semibold tracking-[-0.01em]"
-            style={{ color: "#1A1A1A" }}
+            style={{ color: "var(--color-sm-black)" }}
           >
             Open or create a new model
           </h1>
@@ -213,14 +213,14 @@ export function CreateModelDialog({
                 onClick={() => setActiveTab(tab)}
                 className="relative px-5 pb-3 text-[13px] font-semibold capitalize transition-colors"
                 style={{
-                  color: activeTab === tab ? "#3D5A6C" : "#5B7A8C",
+                  color: activeTab === tab ? "var(--color-slate-blue)" : "var(--color-slate-blue-soft)",
                 }}
               >
                 {tab}
                 {activeTab === tab && (
                   <span
                     className="absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full"
-                    style={{ background: "#3D5A6C" }}
+                    style={{ background: "var(--color-slate-blue)" }}
                   />
                 )}
               </button>
@@ -260,23 +260,23 @@ export function CreateModelDialog({
 
           {/* Info sidebar */}
           <div
-            className="flex w-[260px] shrink-0 flex-col gap-4 border-l border-[#E8EEF2] p-6"
-            style={{ background: "#FAFBFC" }}
+            className="flex w-[260px] shrink-0 flex-col gap-4 border-l border-slate-blue-faint p-6"
+            style={{ background: "var(--color-slate-blue-surface)" }}
           >
             <div
               className="flex h-8 w-8 items-center justify-center rounded-lg"
-              style={{ background: "#3D5A6C" }}
+              style={{ background: "var(--color-slate-blue)" }}
             >
               <Info size={16} color="#fff" />
             </div>
             {activeTab === "create" ? (
               <div className="flex flex-col gap-3">
-                <p className="text-[12.5px] leading-[1.65]" style={{ color: "#5B7A8C" }}>
+                <p className="text-[12.5px] leading-[1.65]" style={{ color: "var(--color-slate-blue-soft)" }}>
                   Create a new model by choosing the type and giving it a name.
                   The key is auto-generated from the name, or you can set one
                   yourself.
                 </p>
-                <p className="text-[12.5px] leading-[1.65]" style={{ color: "#5B7A8C" }}>
+                <p className="text-[12.5px] leading-[1.65]" style={{ color: "var(--color-slate-blue-soft)" }}>
                   Process models use BPMN 2.0 notation and are designed for the
                   Flowable engine. Decision and Case models will be available in
                   a future update.
@@ -284,21 +284,21 @@ export function CreateModelDialog({
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                <p className="text-[12.5px] leading-[1.65]" style={{ color: "#5B7A8C" }}>
+                <p className="text-[12.5px] leading-[1.65]" style={{ color: "var(--color-slate-blue-soft)" }}>
                   Import an existing model by uploading a file. Supported
                   formats include BPMN 2.0 XML files.
                 </p>
-                <p className="text-[12.5px] leading-[1.65]" style={{ color: "#5B7A8C" }}>
+                <p className="text-[12.5px] leading-[1.65]" style={{ color: "var(--color-slate-blue-soft)" }}>
                   Accepted extensions:{" "}
-                  <span className="font-mono text-[11.5px] font-medium" style={{ color: "#3D5A6C" }}>
+                  <span className="font-mono text-[11.5px] font-medium" style={{ color: "var(--color-slate-blue)" }}>
                     .bpmn20.xml
                   </span>
                   ,{" "}
-                  <span className="font-mono text-[11.5px] font-medium" style={{ color: "#3D5A6C" }}>
+                  <span className="font-mono text-[11.5px] font-medium" style={{ color: "var(--color-slate-blue)" }}>
                     .bpmn
                   </span>
                   ,{" "}
-                  <span className="font-mono text-[11.5px] font-medium" style={{ color: "#3D5A6C" }}>
+                  <span className="font-mono text-[11.5px] font-medium" style={{ color: "var(--color-slate-blue)" }}>
                     .xml
                   </span>
                 </p>
@@ -308,17 +308,17 @@ export function CreateModelDialog({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-[#E8EEF2] px-8 py-4">
+        <div className="flex items-center justify-end gap-3 border-t border-slate-blue-faint px-8 py-4">
           <button
             onClick={onClose}
             className="rounded-lg px-5 py-2 text-[13px] font-semibold transition-colors"
             style={{
-              color: "#5B7A8C",
+              color: "var(--color-slate-blue-soft)",
               background: "transparent",
-              border: "1.5px solid #D1DAE0",
+              border: "1.5px solid var(--color-slate-blue-line)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#F0F3F5";
+              e.currentTarget.style.background = "var(--color-slate-blue-surface)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = "transparent";
@@ -330,13 +330,13 @@ export function CreateModelDialog({
             onClick={activeTab === "create" ? handleCreate : handleImport}
             disabled={activeTab === "create" ? !canCreate : !importFile}
             className="rounded-lg px-6 py-2 text-[13px] font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-40"
-            style={{ background: "#3D5A6C" }}
+            style={{ background: "var(--color-slate-blue)" }}
             onMouseEnter={(e) => {
               if (!e.currentTarget.disabled)
-                e.currentTarget.style.background = "#2D4A5C";
+                e.currentTarget.style.background = "var(--color-slate-blue-deep)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#3D5A6C";
+              e.currentTarget.style.background = "var(--color-slate-blue)";
             }}
           >
             {activeTab === "create" ? "Create" : "Import"}
@@ -388,15 +388,15 @@ function CreateTabContent({
                 className="group relative flex flex-1 items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left transition-all"
                 style={{
                   borderColor: isSelected
-                    ? "#3D5A6C"
+                    ? "var(--color-slate-blue)"
                     : opt.enabled
-                      ? "#D1DAE0"
-                      : "#E8EEF2",
+                      ? "var(--color-slate-blue-line)"
+                      : "var(--color-slate-blue-faint)",
                   background: isSelected
-                    ? "#F0F5F7"
+                    ? "var(--color-slate-blue-surface)"
                     : opt.enabled
                       ? "#fff"
-                      : "#FAFBFC",
+                      : "var(--color-slate-blue-surface)",
                   cursor: opt.enabled ? "pointer" : "default",
                   opacity: opt.enabled ? 1 : 0.55,
                 }}
@@ -404,8 +404,8 @@ function CreateTabContent({
                 <div
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
                   style={{
-                    background: isSelected ? "#3D5A6C" : "#E8EEF2",
-                    color: isSelected ? "#fff" : "#5B7A8C",
+                    background: isSelected ? "var(--color-slate-blue)" : "var(--color-slate-blue-faint)",
+                    color: isSelected ? "#fff" : "var(--color-slate-blue-soft)",
                     transition: "all 0.15s ease",
                   }}
                 >
@@ -414,13 +414,13 @@ function CreateTabContent({
                 <div className="flex flex-col">
                   <span
                     className="text-[13px] font-semibold leading-tight"
-                    style={{ color: isSelected ? "#3D5A6C" : "#1A1A1A" }}
+                    style={{ color: isSelected ? "var(--color-slate-blue)" : "var(--color-sm-black)" }}
                   >
                     {opt.label}
                   </span>
                   <span
                     className="text-[11px] leading-tight"
-                    style={{ color: "#8AA092" }}
+                    style={{ color: "var(--color-sage-green-soft)" }}
                   >
                     {opt.enabled ? opt.sublabel : "Coming soon"}
                   </span>
@@ -428,7 +428,7 @@ function CreateTabContent({
                 {isSelected && (
                   <div
                     className="absolute top-2 right-2 h-2 w-2 rounded-full"
-                    style={{ background: "#6B8270" }}
+                    style={{ background: "var(--color-sage-green)" }}
                   />
                 )}
               </button>
@@ -512,26 +512,26 @@ function ImportTabContent({
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
           <div
             className="flex items-center gap-3 rounded-xl border-[1.5px] px-5 py-4"
-            style={{ borderColor: "#6B8270", background: "#ECF1EE" }}
+            style={{ borderColor: "var(--color-sage-green)", background: "var(--color-sage-green-faint)" }}
           >
-            <FileUp size={20} style={{ color: "#6B8270" }} />
+            <FileUp size={20} style={{ color: "var(--color-sage-green)" }} />
             <div className="flex flex-col">
               <span
                 className="text-[13px] font-semibold"
-                style={{ color: "#1A1A1A" }}
+                style={{ color: "var(--color-sm-black)" }}
               >
                 {importFile.name}
               </span>
-              <span className="text-[11px]" style={{ color: "#8AA092" }}>
+              <span className="text-[11px]" style={{ color: "var(--color-sage-green-soft)" }}>
                 {(importFile.xml.length / 1024).toFixed(1)} KB
               </span>
             </div>
             <button
               onClick={() => setImportFile(null)}
               className="ml-2 rounded-md p-1 transition-colors"
-              style={{ color: "#5B7A8C" }}
+              style={{ color: "var(--color-slate-blue-soft)" }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#D1DAE0";
+                e.currentTarget.style.background = "var(--color-slate-blue-line)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "transparent";
@@ -546,7 +546,7 @@ function ImportTabContent({
               fileInputRef.current?.click();
             }}
             className="text-[12px] font-medium underline decoration-dotted underline-offset-2"
-            style={{ color: "#5B7A8C" }}
+            style={{ color: "var(--color-slate-blue-soft)" }}
           >
             Choose a different file
           </button>
@@ -555,8 +555,8 @@ function ImportTabContent({
         <div
           className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-[2px] border-dashed transition-all"
           style={{
-            borderColor: isDragging ? "#3D5A6C" : "#C8D4DC",
-            background: isDragging ? "#F0F5F7" : "#FAFBFC",
+            borderColor: isDragging ? "var(--color-slate-blue)" : "var(--color-slate-blue-line)",
+            background: isDragging ? "var(--color-slate-blue-surface)" : "var(--color-slate-blue-surface)",
           }}
           onDragOver={(e) => {
             e.preventDefault();
@@ -569,26 +569,26 @@ function ImportTabContent({
           <div
             className="flex h-14 w-14 items-center justify-center rounded-2xl"
             style={{
-              background: isDragging ? "#E0EAF0" : "#E8EEF2",
+              background: isDragging ? "var(--color-slate-blue-faint)" : "var(--color-slate-blue-faint)",
               transition: "all 0.2s ease",
             }}
           >
             <Upload
               size={24}
-              style={{ color: isDragging ? "#3D5A6C" : "#5B7A8C" }}
+              style={{ color: isDragging ? "var(--color-slate-blue)" : "var(--color-slate-blue-soft)" }}
             />
           </div>
           <div className="flex flex-col items-center gap-1">
-            <p className="text-[13px]" style={{ color: "#1A1A1A" }}>
+            <p className="text-[13px]" style={{ color: "var(--color-sm-black)" }}>
               <span
                 className="font-semibold underline decoration-dotted underline-offset-2"
-                style={{ color: "#3D5A6C" }}
+                style={{ color: "var(--color-slate-blue)" }}
               >
                 Upload files
               </span>{" "}
               or drag and drop
             </p>
-            <p className="text-[11.5px]" style={{ color: "#8AA092" }}>
+            <p className="text-[11.5px]" style={{ color: "var(--color-sage-green-soft)" }}>
               .bpmn20.xml, .bpmn, .xml
             </p>
           </div>
@@ -610,11 +610,11 @@ function FieldLabel({
   return (
     <label
       className="text-[11px] font-semibold uppercase tracking-[0.05em]"
-      style={{ color: "#3D5A6C" }}
+      style={{ color: "var(--color-slate-blue)" }}
     >
       {children}
       {required && (
-        <span className="ml-0.5" style={{ color: "#C0392B" }}>
+        <span className="ml-0.5" style={{ color: "var(--color-status-error)" }}>
           *
         </span>
       )}

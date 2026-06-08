@@ -85,7 +85,7 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-[#3D5A6C]">
+        <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-blue">
           {isTask ? "Task Listeners" : "Execution Listeners"} ({listeners.length})
         </span>
         <button className="sm-add-btn" onClick={handleAdd}>
@@ -105,24 +105,24 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
             {/* Collapsible header */}
             <button
               type="button"
-              className="flex w-full items-center gap-2 px-4 py-3 hover:bg-[#F8F9FA] transition-colors"
+              className="flex w-full items-center gap-2 px-4 py-3 hover:bg-off-white transition-colors"
               onClick={() => toggle(index)}
             >
               {isOpen
-                ? <ChevronDown size={14} className="shrink-0 text-[#5B7A8C]" />
-                : <ChevronRight size={14} className="shrink-0 text-[#5B7A8C]" />
+                ? <ChevronDown size={14} className="shrink-0 text-slate-blue-soft" />
+                : <ChevronRight size={14} className="shrink-0 text-slate-blue-soft" />
               }
               <div className="flex-1 min-w-0 text-left">
                 <div className="flex items-center gap-2">
-                  <span className="text-[12px] font-semibold text-[#3D5A6C]">
+                  <span className="text-[12px] font-semibold text-slate-blue">
                     Listener {index + 1}
                   </span>
-                  <span className="inline-block rounded-full bg-[#E8EEF2] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#3D5A6C]">
+                  <span className="inline-block rounded-full bg-slate-blue-faint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-blue">
                     {listener.event ?? "start"}
                   </span>
                 </div>
                 {!isOpen && (
-                  <p className="text-[11px] text-[#5B7A8C] mt-0.5 truncate">
+                  <p className="text-[11px] text-slate-blue-soft mt-0.5 truncate">
                     {listenerSummary(listener)}
                   </p>
                 )}
@@ -141,7 +141,7 @@ export const ListenerSection: React.FC<ListenerSectionProps> = ({
 
             {/* Collapsible body */}
             {isOpen && (
-              <div className="border-t border-[#E8EEF2] px-4 py-4 flex flex-col gap-3">
+              <div className="border-t border-slate-blue-faint px-4 py-4 flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-body font-medium text-sm-gray-700">
                     Event

@@ -15,7 +15,7 @@ export function UnsavedChangesModal() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-sm p-0 rounded-xl border-0 shadow-2xl overflow-hidden [&>button.absolute]:hidden">
         {/* Header */}
-        <div className="flex items-center gap-2 border-b border-[#E8EEF2] px-6 py-3 bg-[#FFFBEB]">
+        <div className="flex items-center gap-2 border-b border-slate-blue-faint px-6 py-3 bg-status-warning-faint">
           <AlertTriangle size={18} className="text-amber-600" />
           <DialogTitle className="text-[14px] font-semibold text-amber-600">
             Unsaved Changes
@@ -24,14 +24,14 @@ export function UnsavedChangesModal() {
 
         {/* Body */}
         <div className="px-6 py-5">
-          <p className="text-[13px] leading-relaxed text-[#1A1A1A]/80">
+          <p className="text-[13px] leading-relaxed text-sm-black/80">
             If you reload this page, all unsaved changes will be permanently
             lost. Save your work first, or continue reloading.
           </p>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-[#E8EEF2] px-6 py-3 bg-[#F8F9FA]">
+        <div className="flex items-center justify-end gap-2 border-t border-slate-blue-faint px-6 py-3 bg-off-white">
           <Button
             variant="secondary"
             onClick={() => setOpen(false)}
@@ -45,7 +45,7 @@ export function UnsavedChangesModal() {
               window.location.reload();
             }}
             className="px-5"
-            style={{ background: "#B91C1C", color: "#fff" }}
+            style={{ background: "var(--color-status-error)", color: "#fff" }}
           >
             Reload Anyway
           </Button>

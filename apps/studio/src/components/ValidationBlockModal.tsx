@@ -18,7 +18,7 @@ export function ValidationBlockModal() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-sm p-0 rounded-xl border-0 shadow-2xl overflow-hidden [&>button.absolute]:hidden">
         {/* Header */}
-        <div className="flex items-center gap-2 border-b border-[#E8EEF2] px-6 py-3 bg-[#FEF2F2]">
+        <div className="flex items-center gap-2 border-b border-slate-blue-faint px-6 py-3 bg-status-error-faint">
           <AlertCircle size={18} className="text-red-600" />
           <DialogTitle className="text-[14px] font-semibold text-red-600">
             Cannot Save or Export
@@ -27,7 +27,7 @@ export function ValidationBlockModal() {
 
         {/* Body */}
         <div className="px-6 py-5">
-          <p className="text-[13px] leading-relaxed text-[#1A1A1A]/80">
+          <p className="text-[13px] leading-relaxed text-sm-black/80">
             Your process has{" "}
             <span className="font-semibold text-red-600">{errors.length}</span>{" "}
             validation {errors.length === 1 ? "error" : "errors"} that must be
@@ -36,7 +36,7 @@ export function ValidationBlockModal() {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-[#E8EEF2] px-6 py-3 bg-[#F8F9FA]">
+        <div className="flex items-center justify-end gap-2 border-t border-slate-blue-faint px-6 py-3 bg-off-white">
           <Button
             variant="secondary"
             onClick={() => setOpen(false)}
@@ -51,7 +51,7 @@ export function ValidationBlockModal() {
               if (!showValidationPanel) toggleValidationPanel();
             }}
             className="px-5"
-            style={{ background: "#3D5A6C", color: "#fff" }}
+            style={{ background: "var(--color-slate-blue)", color: "#fff" }}
           >
             Show Errors
           </Button>

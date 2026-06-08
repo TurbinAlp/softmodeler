@@ -48,14 +48,14 @@ function FieldSelect({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#3D5A6C]">
+      <label className="text-[11px] font-semibold uppercase tracking-[0.04em] text-slate-blue">
         {label}
       </label>
       <div className="relative">
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none rounded-md border border-[#D1DAE0] bg-white px-3 py-[7px] pr-8 text-[13px] text-[#1A1A1A] outline-none transition-colors hover:border-[#5B7A8C] focus:border-[#3D5A6C] focus:ring-1 focus:ring-[#3D5A6C]/20"
+          className="w-full appearance-none rounded-md border border-slate-blue-line bg-white px-3 py-[7px] pr-8 text-[13px] text-sm-black outline-none transition-colors hover:border-slate-blue-soft focus:border-slate-blue focus:ring-1 focus:ring-slate-blue/20"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>
@@ -65,7 +65,7 @@ function FieldSelect({
         </select>
         <ChevronDown
           size={14}
-          className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5B7A8C]"
+          className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-blue-soft"
         />
       </div>
     </div>
@@ -85,11 +85,11 @@ function SectionHeading({
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-[#3D5A6C]">
+        <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-blue">
           {title}
         </span>
         {count != null && (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8EEF2] px-1.5 text-[10px] font-semibold text-[#3D5A6C]">
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-blue-faint px-1.5 text-[10px] font-semibold text-slate-blue">
             {count}
           </span>
         )}
@@ -114,7 +114,7 @@ function ParamRow({
   onRemove: () => void;
 }) {
   return (
-    <div className="group flex items-center gap-2 rounded-lg border border-[#E8EEF2] bg-[#FAFBFC] px-3 py-2 transition-colors hover:border-[#D1DAE0]">
+    <div className="group flex items-center gap-2 rounded-lg border border-slate-blue-faint bg-slate-blue-surface px-3 py-2 transition-colors hover:border-slate-blue-line">
       <div className="flex-1">
         <PropertyInput
           value={source}
@@ -122,7 +122,7 @@ function ParamRow({
           onCommit={onSourceChange}
         />
       </div>
-      <ArrowRight size={14} className="shrink-0 text-[#5B7A8C]" />
+      <ArrowRight size={14} className="shrink-0 text-slate-blue-soft" />
       <div className="flex-1">
         <PropertyInput
           value={target}
@@ -154,7 +154,7 @@ export const CallActivitySection: React.FC<CallActivitySectionProps> = ({
   return (
     <div className="flex flex-col gap-4">
       {/* ── Reference Configuration ── */}
-      <div className="rounded-lg border border-[#E8EEF2] bg-[#F8F9FA] p-3 flex flex-col gap-3">
+      <div className="rounded-lg border border-slate-blue-faint bg-off-white p-3 flex flex-col gap-3">
         <FieldSelect
           label="Called Element Type"
           value={calledElementType}
@@ -183,7 +183,7 @@ export const CallActivitySection: React.FC<CallActivitySectionProps> = ({
       </div>
 
       {/* ── Business Key & Options ── */}
-      <div className="rounded-lg border border-[#E8EEF2] bg-[#F8F9FA] p-3 flex flex-col gap-3">
+      <div className="rounded-lg border border-slate-blue-faint bg-off-white p-3 flex flex-col gap-3">
         <PropertyInput
           label="Business Key"
           value={element.businessKey ?? ""}

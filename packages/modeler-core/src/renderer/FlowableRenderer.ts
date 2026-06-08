@@ -76,7 +76,9 @@ function FlowableRenderer(this: any, eventBus: any, bpmnRenderer: any) {
 
       const path = document.createElementNS(ns, 'path');
       path.setAttribute('d', iconPath);
-      path.setAttribute('fill', '#3D5A6C');
+      // Use the CSS property (not the presentation attribute) so the themed
+      // slate-blue variable resolves; `fill="var(...)"` would not.
+      path.style.fill = 'var(--color-slate-blue)';
       path.setAttribute('stroke', 'none');
       g.appendChild(path);
 

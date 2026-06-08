@@ -22,13 +22,13 @@ export function WelcomePage() {
   };
 
   return (
-    <div className="flex h-screen w-screen flex-col items-center justify-center bg-[#F8F9FA]">
+    <div className="flex h-screen w-screen flex-col items-center justify-center bg-off-white">
       {/* Dot pattern background */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 1px 1px, #D1DAE0 0.5px, transparent 0.5px)",
+            "radial-gradient(circle at 1px 1px, var(--color-slate-blue-line) 0.5px, transparent 0.5px)",
           backgroundSize: "32px 32px",
           opacity: 0.4,
         }}
@@ -40,8 +40,8 @@ export function WelcomePage() {
           <div
             className="flex h-16 w-16 items-center justify-center rounded-2xl"
             style={{
-              background: "linear-gradient(135deg, #3D5A6C 0%, #5B7A8C 100%)",
-              boxShadow: "0 4px 16px rgba(61, 90, 108, 0.25)",
+              background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
+              boxShadow: "0 4px 16px color-mix(in srgb, var(--color-slate-blue) 25%, transparent)",
             }}
           >
             <GitBranch size={30} color="#fff" />
@@ -49,11 +49,11 @@ export function WelcomePage() {
           <div className="flex flex-col items-center gap-1">
             <h1
               className="text-[28px] font-bold tracking-[-0.02em]"
-              style={{ color: "#1A1A1A" }}
+              style={{ color: "var(--color-sm-black)" }}
             >
               SoftModeler
             </h1>
-            <p className="text-[14px]" style={{ color: "#5B7A8C" }}>
+            <p className="text-[14px]" style={{ color: "var(--color-slate-blue-soft)" }}>
               Flowable BPMN 2.0 Process Designer
             </p>
           </div>
@@ -65,34 +65,34 @@ export function WelcomePage() {
             onClick={() => setDialogOpen(true)}
             className="group flex w-[220px] flex-col items-center gap-4 rounded-2xl border-[1.5px] bg-white px-8 py-8 transition-all"
             style={{
-              borderColor: "#D1DAE0",
-              boxShadow: "0 1px 4px rgba(61,90,108,0.06)",
+              borderColor: "var(--color-slate-blue-line)",
+              boxShadow: "0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#3D5A6C";
+              e.currentTarget.style.borderColor = "var(--color-slate-blue)";
               e.currentTarget.style.boxShadow =
-                "0 4px 16px rgba(61,90,108,0.12)";
+                "0 4px 16px color-mix(in srgb, var(--color-slate-blue) 12%, transparent)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "#D1DAE0";
+              e.currentTarget.style.borderColor = "var(--color-slate-blue-line)";
               e.currentTarget.style.boxShadow =
-                "0 1px 4px rgba(61,90,108,0.06)";
+                "0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)";
             }}
           >
             <div
               className="flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
-              style={{ background: "#E8EEF2", color: "#3D5A6C" }}
+              style={{ background: "var(--color-slate-blue-faint)", color: "var(--color-slate-blue)" }}
             >
               <Plus size={24} />
             </div>
             <div className="flex flex-col items-center gap-1">
               <span
                 className="text-[15px] font-semibold"
-                style={{ color: "#1A1A1A" }}
+                style={{ color: "var(--color-sm-black)" }}
               >
                 Create New
               </span>
-              <span className="text-[12px]" style={{ color: "#5B7A8C" }}>
+              <span className="text-[12px]" style={{ color: "var(--color-slate-blue-soft)" }}>
                 Start a new model
               </span>
             </div>
@@ -102,34 +102,34 @@ export function WelcomePage() {
             onClick={() => setDialogOpen(true)}
             className="group flex w-[220px] flex-col items-center gap-4 rounded-2xl border-[1.5px] bg-white px-8 py-8 transition-all"
             style={{
-              borderColor: "#D1DAE0",
-              boxShadow: "0 1px 4px rgba(61,90,108,0.06)",
+              borderColor: "var(--color-slate-blue-line)",
+              boxShadow: "0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#3D5A6C";
+              e.currentTarget.style.borderColor = "var(--color-slate-blue)";
               e.currentTarget.style.boxShadow =
-                "0 4px 16px rgba(61,90,108,0.12)";
+                "0 4px 16px color-mix(in srgb, var(--color-slate-blue) 12%, transparent)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "#D1DAE0";
+              e.currentTarget.style.borderColor = "var(--color-slate-blue-line)";
               e.currentTarget.style.boxShadow =
-                "0 1px 4px rgba(61,90,108,0.06)";
+                "0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)";
             }}
           >
             <div
               className="flex h-12 w-12 items-center justify-center rounded-xl transition-colors"
-              style={{ background: "#ECF1EE", color: "#6B8270" }}
+              style={{ background: "var(--color-sage-green-faint)", color: "var(--color-sage-green)" }}
             >
               <Upload size={22} />
             </div>
             <div className="flex flex-col items-center gap-1">
               <span
                 className="text-[15px] font-semibold"
-                style={{ color: "#1A1A1A" }}
+                style={{ color: "var(--color-sm-black)" }}
               >
                 Import
               </span>
-              <span className="text-[12px]" style={{ color: "#5B7A8C" }}>
+              <span className="text-[12px]" style={{ color: "var(--color-slate-blue-soft)" }}>
                 Open existing file
               </span>
             </div>

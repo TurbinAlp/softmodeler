@@ -10,15 +10,12 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./tailwind-preset": {
-      "types": "./dist/tailwind-preset.d.ts",
-      "import": "./dist/tailwind-preset.js"
-    },
-    "./css": "./dist/tokens.css"
+    "./css": "./src/theme.css"
   },
-  "files": ["dist"],
+  "files": ["dist", "src/theme.css"],
   "scripts": {
-    "build": "tsc",
+    "gen:theme": "node --experimental-strip-types scripts/generate-theme.ts",
+    "build": "node --experimental-strip-types scripts/generate-theme.ts && tsc",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",

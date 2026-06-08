@@ -18,7 +18,7 @@ export const LaneSection: React.FC<LaneSectionProps> = ({
       <div className="flex flex-col gap-1">
         <label
           className="text-[11px] font-semibold uppercase tracking-[0.04em]"
-          style={{ color: "#3D5A6C" }}
+          style={{ color: "var(--color-slate-blue)" }}
         >
           Elements in Lane
         </label>
@@ -28,11 +28,11 @@ export const LaneSection: React.FC<LaneSectionProps> = ({
               <div
                 key={node.id}
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px]"
-                style={{ background: "#F8F9FA", color: "#1A1A1A" }}
+                style={{ background: "var(--color-off-white)", color: "var(--color-sm-black)" }}
               >
                 <span
                   className="text-[10px] font-semibold uppercase tracking-wider"
-                  style={{ color: "#5B7A8C" }}
+                  style={{ color: "var(--color-slate-blue-soft)" }}
                 >
                   {(node.$type ?? "").replace("bpmn:", "")}
                 </span>
@@ -41,7 +41,7 @@ export const LaneSection: React.FC<LaneSectionProps> = ({
             ))}
           </div>
         ) : (
-          <p className="text-[12px]" style={{ color: "#8AA092" }}>
+          <p className="text-[12px]" style={{ color: "var(--color-sage-green-soft)" }}>
             No elements assigned to this lane.
           </p>
         )}
