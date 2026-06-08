@@ -4,14 +4,14 @@ import { cn } from "../lib/cn.js";
 import { Tooltip, TooltipTrigger, TooltipContent } from "./Tooltip.js";
 
 const iconButtonVariants = cva(
-  "inline-flex items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-blue focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-blue focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         primary: "bg-slate-blue text-white hover:bg-slate-blue-soft",
         secondary:
           "border border-slate-blue text-slate-blue bg-transparent hover:bg-slate-blue-faint",
-        ghost: "text-sm-gray-700 hover:bg-sm-gray-50",
+        ghost: "text-sm-gray-700 hover:bg-sage-green-faint hover:text-sage-green",
       },
       size: {
         sm: "h-8 w-8 [&>svg]:h-4 [&>svg]:w-4",
