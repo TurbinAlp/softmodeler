@@ -1,6 +1,8 @@
+import { useContext } from "react";
 import { PropertiesPanel } from "@softmodeler/properties-panel";
 import { Toast, ToastContainer } from "@softmodeler/ui-kit";
 import type { ValidationIssue } from "@softmodeler/validators";
+import { CanvasHostContext } from "./canvas-host-context.js";
 import { useEditorStore } from "../store/editor-store.js";
 import { TopBar } from "./TopBar.js";
 import { TabBar } from "./TabBar.js";
@@ -27,6 +29,8 @@ export function Layout({ onPropertyChange }: LayoutProps) {
     propertyRevision,
   } = useEditorStore();
 
+  const canvasHostRef = useContext(CanvasHostContext);
+
   const elementIssues: ValidationIssue[] = selectedElement
     ? validationIssues.filter((i: ValidationIssue) => i.elementId === selectedElement.id)
     : [];
@@ -52,8 +56,9 @@ export function Layout({ onPropertyChange }: LayoutProps) {
             <TabBar />
           </div>
 
-          {/* Transparent pass-through so bpmn-js canvas receives mouse events */}
-          <div className="flex-1" />
+          {/* bpmn-js canvas host — fills the visible region between palette and
+              the right-hand panels so diagram content is never occluded */}
+          <div ref={canvasHostRef} className="pointer-events-auto relative flex-1 min-h-0" />
 
           {/* Floating canvas toolbar */}
           <Toolbar />

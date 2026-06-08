@@ -11,6 +11,7 @@ import type { BpmnModeler } from "@softmodeler/modeler-core";
 import { validate } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { Layout } from "../components/Layout.js";
+import { CanvasHostContext } from "../components/canvas-host-context.js";
 import { applyPropertyChanges } from "../lib/property-changes.js";
 import { downloadFile, patchCollapsedSubProcesses } from "../lib/export-utils.js";
 import { buildProcessXml } from "../lib/default-xml.js";
@@ -98,8 +99,9 @@ function MultiTabCanvas({ children }: { children: React.ReactNode }) {
 
   return (
     <ModelerContext.Provider value={activeModeler}>
-      <div ref={containerHostRef} style={{ width: "100%", height: "100%", position: "relative" }} />
-      {children}
+      <CanvasHostContext.Provider value={containerHostRef}>
+        {children}
+      </CanvasHostContext.Provider>
     </ModelerContext.Provider>
   );
 }
