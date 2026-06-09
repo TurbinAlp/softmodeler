@@ -1,12 +1,33 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { Plus, GitBranch, Boxes, Trash2, Layers } from "lucide-react";
+import {
+  Box,
+  Boxes,
+  Search,
+  SlidersHorizontal,
+  Plus,
+  List,
+  LayoutGrid,
+  ArrowDownAZ,
+  ArrowUpAZ,
+  CalendarDays,
+  Trash2,
+  GitBranch,
+  Table2,
+  FolderTree,
+} from "lucide-react";
 import {
   CreateAppDialog,
   type CreateAppResult,
   type ImportAppResult,
 } from "../components/CreateAppDialog.js";
-import { useAppsStore } from "../store/apps-store.js";
+import { ComingSoonModal } from "../components/ComingSoonModal.js";
+import { useAppsStore, type ModelType } from "../store/apps-store.js";
+
+type Tab = "apps" | "models";
+type ViewMode = "grid" | "list";
+type SortKey = "name" | "date";
+type SortDir = "asc" | "desc";
 
 function slug(name: string): string {
   return (
@@ -19,64 +40,218 @@ function slug(name: string): string {
   );
 }
 
+const TYPE_ICON: Record<ModelType, React.ReactNode> = {
+  bpmn: <GitBranch size={26} />,
+  dmn: <Table2 size={26} />,
+  cmmn: <FolderTree size={26} />,
+};
+
 export function WelcomePage() {
   const navigate = useNavigate();
-  const [dialogOpen, setDialogOpen] = React.useState(false);
-
   const apps = useAppsStore((s) => s.apps);
   const hydrated = useAppsStore((s) => s._hydrated);
   const createApp = useAppsStore((s) => s.createApp);
   const deleteApp = useAppsStore((s) => s.deleteApp);
   const addModel = useAppsStore((s) => s.addModel);
 
+  const [tab, setTab] = React.useState<Tab>("apps");
+  const [query, setQuery] = React.useState("");
+  const [view, setView] = React.useState<ViewMode>("grid");
+  const [sortKey, setSortKey] = React.useState<SortKey>("name");
+  const [sortDir, setSortDir] = React.useState<SortDir>("asc");
+  const [optionsOpen, setOptionsOpen] = React.useState(false);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [comingSoon, setComingSoon] = React.useState<"dmn" | "cmmn" | null>(null);
+  const [menuFor, setMenuFor] = React.useState<string | null>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
+
+  // Ctrl/Cmd+K focuses search
+  React.useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
+
+  const cmp = <T extends { name: string; updatedAt: number }>(x: T, y: T) => {
+    const r = sortKey === "name" ? x.name.localeCompare(y.name) : x.updatedAt - y.updatedAt;
+    return sortDir === "asc" ? r : -r;
+  };
+  const matches = (name: string) => name.toLowerCase().includes(query.trim().toLowerCase());
+
+  const sortedApps = apps.filter((a) => matches(a.name)).sort(cmp);
+  const allModels = apps.flatMap((a) =>
+    a.models.map((m) => ({ ...m, appId: a.id, appName: a.name })),
+  );
+  const sortedModels = allModels.filter((m) => matches(m.name)).sort(cmp);
+
   const handleCreate = (result: CreateAppResult) => {
     setDialogOpen(false);
-    const id = createApp(result);
-    navigate(`/app/${id}`);
+    navigate(`/app/${createApp(result)}`);
   };
-
   const handleImport = (result: ImportAppResult) => {
     setDialogOpen(false);
     const key = slug(result.fileName);
     const appId = createApp({ name: result.fileName, key, description: "" });
-    addModel(appId, {
-      name: result.fileName,
-      key,
-      type: "bpmn",
-      xml: result.xml,
-    });
+    addModel(appId, { name: result.fileName, key, type: "bpmn", xml: result.xml });
     navigate(`/app/${appId}`);
+  };
+  const openModel = (m: { type: ModelType; xml: string; name: string }) => {
+    if (m.type === "bpmn") navigate("/editor", { state: { xml: m.xml, fileName: m.name } });
+    else setComingSoon(m.type);
   };
 
   return (
     <div className="relative flex h-screen w-screen flex-col bg-off-white">
-      {/* Dot pattern background */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
           backgroundImage:
             "radial-gradient(circle at 1px 1px, var(--color-slate-blue-line) 0.5px, transparent 0.5px)",
           backgroundSize: "32px 32px",
-          opacity: 0.4,
+          opacity: 0.35,
         }}
       />
 
-      {!hydrated ? (
-        <div className="relative z-10 flex flex-1 items-center justify-center">
-          <p className="text-[13px]" style={{ color: "var(--color-slate-blue-soft)" }}>
-            Loading…
-          </p>
+      {/* ── Top bar ── */}
+      <header className="relative z-20 flex h-14 items-center gap-4 border-b border-slate-blue-faint bg-white px-5">
+        <div className="flex items-center gap-2">
+          <div
+            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            style={{
+              background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
+            }}
+          >
+            <Box size={18} color="#fff" />
+          </div>
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-slate-blue">SoftModeler</span>
         </div>
-      ) : apps.length === 0 ? (
-        <EmptyState onCreate={() => setDialogOpen(true)} />
-      ) : (
-        <AppsList
-          apps={apps}
-          onOpen={(id) => navigate(`/app/${id}`)}
-          onDelete={deleteApp}
-          onNew={() => setDialogOpen(true)}
-        />
-      )}
+
+        {/* Search */}
+        <div className="mx-auto flex w-full max-w-[460px] items-center gap-2 rounded-lg border border-slate-blue-line bg-slate-blue-surface px-3 py-1.5">
+          <Search size={15} className="text-slate-blue-muted" />
+          <input
+            ref={searchRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search for apps and models…"
+            className="flex-1 bg-transparent text-[13px] text-sm-black outline-none placeholder:text-slate-blue-muted"
+          />
+          <span className="rounded border border-slate-blue-line px-1.5 py-0.5 text-[10px] font-medium text-slate-blue-muted">
+            Ctrl K
+          </span>
+        </div>
+
+        {/* Tabs */}
+        <nav className="flex items-center gap-1">
+          {(["apps", "models"] as Tab[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className="relative px-3 py-1.5 text-[13px] font-semibold capitalize transition-colors"
+              style={{ color: tab === t ? "var(--color-slate-blue)" : "var(--color-slate-blue-soft)" }}
+            >
+              {t}
+              {tab === t && (
+                <span className="absolute right-2 left-2 -bottom-[14px] h-[2.5px] rounded-full" style={{ background: "var(--color-slate-blue)" }} />
+              )}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {/* ── Toolbar ── */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1000px] items-center gap-3 px-8 pt-6">
+        <div className="flex flex-1 items-center gap-2 border-b border-slate-blue-line pb-1.5">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter by name"
+            className="flex-1 bg-transparent text-[14px] text-sm-black outline-none placeholder:text-slate-blue-muted"
+          />
+          <div className="relative">
+            <button
+              onClick={() => setOptionsOpen((o) => !o)}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-blue-soft transition-colors hover:bg-slate-blue-faint hover:text-slate-blue"
+              title="View options"
+            >
+              <SlidersHorizontal size={16} />
+            </button>
+            {optionsOpen && (
+              <ViewOptions
+                view={view}
+                setView={setView}
+                sortKey={sortKey}
+                setSortKey={setSortKey}
+                sortDir={sortDir}
+                setSortDir={setSortDir}
+                onClose={() => setOptionsOpen(false)}
+              />
+            )}
+          </div>
+        </div>
+        <button
+          onClick={() => setDialogOpen(true)}
+          className="flex items-center gap-2 rounded-full px-5 py-2 text-[13px] font-semibold text-white transition-all"
+          style={{ background: "var(--color-sage-green)" }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "color-mix(in srgb, var(--color-sage-green) 88%, black)")}
+          onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-sage-green)")}
+        >
+          <Plus size={16} /> Create
+        </button>
+      </div>
+
+      {/* ── Content ── */}
+      <div className="relative z-0 mx-auto w-full max-w-[1000px] flex-1 overflow-y-auto px-8 py-8">
+        {!hydrated ? (
+          <p className="py-20 text-center text-[13px] text-slate-blue-soft">Loading…</p>
+        ) : tab === "apps" ? (
+          apps.length === 0 ? (
+            <EmptyApps onCreate={() => setDialogOpen(true)} />
+          ) : (
+            <Grid view={view}>
+              {sortedApps.map((app) => (
+                <Card
+                  key={app.id}
+                  view={view}
+                  icon={<Boxes size={26} />}
+                  title={app.name}
+                  subtitle={`${app.models.length} model${app.models.length === 1 ? "" : "s"}`}
+                  onClick={() => navigate(`/app/${app.id}`)}
+                  menuOpen={menuFor === app.id}
+                  onMenuToggle={() => setMenuFor((m) => (m === app.id ? null : app.id))}
+                  onDelete={() => {
+                    setMenuFor(null);
+                    if (confirm(`Delete app "${app.name}" and its models?`)) deleteApp(app.id);
+                  }}
+                />
+              ))}
+              <AddCard view={view} label="New app" onClick={() => setDialogOpen(true)} />
+            </Grid>
+          )
+        ) : sortedModels.length === 0 ? (
+          <p className="py-20 text-center text-[13px] text-slate-blue-soft">
+            No models yet. Open an app to add one.
+          </p>
+        ) : (
+          <Grid view={view}>
+            {sortedModels.map((m) => (
+              <Card
+                key={m.id}
+                view={view}
+                icon={TYPE_ICON[m.type]}
+                title={m.name}
+                subtitle={m.appName}
+                onClick={() => openModel(m)}
+              />
+            ))}
+          </Grid>
+        )}
+      </div>
 
       <CreateAppDialog
         open={dialogOpen}
@@ -84,183 +259,251 @@ export function WelcomePage() {
         onCreate={handleCreate}
         onImport={handleImport}
       />
+      {comingSoon && <ComingSoonModal type={comingSoon} onClose={() => setComingSoon(null)} />}
     </div>
   );
 }
 
-function EmptyState({ onCreate }: { onCreate: () => void }) {
+function Grid({ view, children }: { view: ViewMode; children: React.ReactNode }) {
   return (
-    <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-10">
-      <div className="flex flex-col items-center gap-3">
-        <div
-          className="flex h-16 w-16 items-center justify-center rounded-2xl"
-          style={{
-            background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
-            boxShadow: "0 4px 16px color-mix(in srgb, var(--color-slate-blue) 25%, transparent)",
-          }}
-        >
-          <GitBranch size={30} color="#fff" />
-        </div>
-        <div className="flex flex-col items-center gap-1">
-          <h1 className="text-[28px] font-bold tracking-[-0.02em]" style={{ color: "var(--color-sm-black)" }}>
-            SoftModeler
-          </h1>
-          <p className="text-[14px]" style={{ color: "var(--color-slate-blue-soft)" }}>
-            Flowable BPMN 2.0 Process Designer
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-col items-center gap-3">
-        <button
-          onClick={onCreate}
-          className="group flex w-[280px] items-center gap-4 rounded-2xl border-[1.5px] bg-white px-6 py-5 transition-all"
-          style={{
-            borderColor: "var(--color-slate-blue-line)",
-            boxShadow: "0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)",
-          }}
-        >
-          <div
-            className="flex h-12 w-12 items-center justify-center rounded-xl"
-            style={{ background: "var(--color-slate-blue-faint)", color: "var(--color-slate-blue)" }}
-          >
-            <Plus size={24} />
-          </div>
-          <div className="flex flex-col items-start gap-0.5">
-            <span className="text-[15px] font-semibold" style={{ color: "var(--color-sm-black)" }}>
-              Create or import an app
-            </span>
-            <span className="text-[12px]" style={{ color: "var(--color-slate-blue-soft)" }}>
-              Start by creating your first app
-            </span>
-          </div>
-        </button>
-      </div>
+    <div className={view === "grid" ? "grid grid-cols-4 gap-5" : "flex flex-col gap-2"}>
+      {children}
     </div>
   );
 }
 
-function AppsList({
-  apps,
-  onOpen,
+function Card({
+  view,
+  icon,
+  title,
+  subtitle,
+  onClick,
+  menuOpen,
+  onMenuToggle,
   onDelete,
-  onNew,
 }: {
-  apps: ReturnType<typeof useAppsStore.getState>["apps"];
-  onOpen: (id: string) => void;
-  onDelete: (id: string) => void;
-  onNew: () => void;
+  view: ViewMode;
+  icon: React.ReactNode;
+  title: string;
+  subtitle?: string;
+  onClick: () => void;
+  menuOpen?: boolean;
+  onMenuToggle?: () => void;
+  onDelete?: () => void;
 }) {
+  const hasMenu = !!onDelete;
+  if (view === "list") {
+    return (
+      <div
+        onClick={onClick}
+        className="group flex cursor-pointer items-center gap-3 rounded-xl border border-slate-blue-line bg-white px-4 py-3 transition-all hover:border-slate-blue"
+      >
+        <div className="flex h-9 w-9 items-center justify-center rounded-full text-white" style={{ background: "var(--color-slate-blue-soft)" }}>
+          {icon}
+        </div>
+        <span className="flex-1 truncate text-[14px] font-semibold text-sm-black">{title}</span>
+        {subtitle && <span className="text-[12px] text-slate-blue-muted">{subtitle}</span>}
+        {hasMenu && <DeleteButton onClick={onDelete!} />}
+      </div>
+    );
+  }
   return (
-    <div className="relative z-10 mx-auto flex w-full max-w-[920px] flex-1 flex-col gap-6 overflow-y-auto px-8 py-10">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-xl"
-            style={{
-              background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
-            }}
-          >
-            <GitBranch size={20} color="#fff" />
+    <div
+      onClick={onClick}
+      className="group relative flex aspect-[4/3.4] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-slate-blue-line bg-white p-5 transition-all"
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = "var(--color-slate-blue)";
+        e.currentTarget.style.boxShadow = "0 6px 20px color-mix(in srgb, var(--color-slate-blue) 10%, transparent)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = "var(--color-slate-blue-line)";
+        e.currentTarget.style.boxShadow = "none";
+      }}
+    >
+      {hasMenu && (
+        <div className="absolute top-2.5 right-2.5" onClick={(e) => e.stopPropagation()}>
+          <DeleteButton onClick={onDelete!} open={menuOpen} onToggle={onMenuToggle} kebab />
+        </div>
+      )}
+      <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full text-white" style={{ background: "var(--color-slate-blue-soft)" }}>
+        {icon}
+      </div>
+      <div className="flex flex-col items-center gap-0.5 text-center">
+        <span className="max-w-full truncate text-[14px] font-semibold text-sm-black">{title}</span>
+        {subtitle && <span className="text-[11.5px] text-slate-blue-muted">{subtitle}</span>}
+      </div>
+    </div>
+  );
+}
+
+function DeleteButton({
+  onClick,
+  open,
+  onToggle,
+  kebab,
+}: {
+  onClick: () => void;
+  open?: boolean;
+  onToggle?: () => void;
+  kebab?: boolean;
+}) {
+  if (!kebab) {
+    return (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick();
+        }}
+        className="rounded-md p-1.5 text-slate-blue-soft opacity-0 transition-all hover:bg-status-error-faint hover:text-status-error group-hover:opacity-100"
+        title="Delete"
+      >
+        <Trash2 size={15} />
+      </button>
+    );
+  }
+  return (
+    <div className="relative">
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggle?.();
+        }}
+        className="flex h-7 w-7 items-center justify-center rounded-md text-slate-blue-soft opacity-0 transition-all hover:bg-slate-blue-faint group-hover:opacity-100"
+        title="Options"
+      >
+        <span className="text-[18px] leading-none">⋮</span>
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => onToggle?.()} />
+          <div className="absolute right-0 z-20 mt-1 w-32 overflow-hidden rounded-lg border border-slate-blue-faint bg-white py-1 shadow-lg">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onClick();
+              }}
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-[12.5px] text-status-error hover:bg-status-error-faint"
+            >
+              <Trash2 size={13} /> Delete
+            </button>
           </div>
-          <div>
-            <h1 className="text-[20px] font-bold tracking-[-0.01em]" style={{ color: "var(--color-sm-black)" }}>
-              Your Apps
-            </h1>
-            <p className="text-[12.5px]" style={{ color: "var(--color-slate-blue-soft)" }}>
-              {apps.length} app{apps.length === 1 ? "" : "s"}
-            </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function AddCard({ view, label, onClick }: { view: ViewMode; label: string; onClick: () => void }) {
+  if (view === "list") {
+    return (
+      <button
+        onClick={onClick}
+        className="flex items-center gap-3 rounded-xl border border-dashed border-slate-blue-line px-4 py-3 text-[13px] font-semibold text-slate-blue-soft transition-colors hover:border-slate-blue hover:text-slate-blue"
+      >
+        <Plus size={16} /> {label}
+      </button>
+    );
+  }
+  return (
+    <button
+      onClick={onClick}
+      className="flex aspect-[4/3.4] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-blue-line text-slate-blue-soft transition-colors hover:border-slate-blue hover:text-slate-blue"
+    >
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-blue-faint">
+        <Plus size={22} />
+      </div>
+      <span className="text-[12.5px] font-semibold">{label}</span>
+    </button>
+  );
+}
+
+function ViewOptions({
+  view,
+  setView,
+  sortKey,
+  setSortKey,
+  sortDir,
+  setSortDir,
+  onClose,
+}: {
+  view: ViewMode;
+  setView: (v: ViewMode) => void;
+  sortKey: SortKey;
+  setSortKey: (k: SortKey) => void;
+  sortDir: SortDir;
+  setSortDir: (d: SortDir) => void;
+  onClose: () => void;
+}) {
+  const Seg = ({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) => (
+    <button
+      onClick={onClick}
+      className="flex h-8 w-9 items-center justify-center rounded-md transition-colors"
+      style={{
+        background: active ? "var(--color-slate-blue-faint)" : "transparent",
+        color: active ? "var(--color-slate-blue)" : "var(--color-slate-blue-soft)",
+      }}
+    >
+      {children}
+    </button>
+  );
+  return (
+    <>
+      <div className="fixed inset-0 z-20" onClick={onClose} />
+      <div className="absolute right-0 z-30 mt-2 w-[260px] rounded-xl border border-slate-blue-faint bg-white p-4 shadow-xl">
+        <p className="mb-3 text-[14px] font-semibold text-slate-blue">View options</p>
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-[12.5px] text-slate-blue-soft">View</span>
+          <div className="flex gap-1 rounded-lg border border-slate-blue-line p-0.5">
+            <Seg active={view === "list"} onClick={() => setView("list")}><List size={16} /></Seg>
+            <Seg active={view === "grid"} onClick={() => setView("grid")}><LayoutGrid size={16} /></Seg>
           </div>
         </div>
-        <button
-          onClick={onNew}
-          className="flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold text-white transition-all"
-          style={{ background: "var(--color-slate-blue)" }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-slate-blue-deep)")}
-          onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-slate-blue)")}
-        >
-          <Plus size={16} /> New App
-        </button>
-      </div>
-
-      <div className="grid grid-cols-3 gap-4">
-        {apps.map((app) => (
-          <div
-            key={app.id}
-            onClick={() => onOpen(app.id)}
-            className="group relative flex cursor-pointer flex-col gap-3 rounded-2xl border-[1.5px] bg-white p-5 transition-all"
-            style={{
-              borderColor: "var(--color-slate-blue-line)",
-              boxShadow: "0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "var(--color-slate-blue)";
-              e.currentTarget.style.boxShadow = "0 4px 16px color-mix(in srgb, var(--color-slate-blue) 12%, transparent)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "var(--color-slate-blue-line)";
-              e.currentTarget.style.boxShadow = "0 1px 4px color-mix(in srgb, var(--color-slate-blue) 6%, transparent)";
-            }}
-          >
-            <div className="flex items-start justify-between">
-              <div
-                className="flex h-11 w-11 items-center justify-center rounded-xl"
-                style={{ background: "var(--color-slate-blue-faint)", color: "var(--color-slate-blue)" }}
-              >
-                <Boxes size={22} />
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (confirm(`Delete app "${app.name}" and its models?`)) onDelete(app.id);
-                }}
-                className="rounded-md p-1.5 opacity-0 transition-all group-hover:opacity-100"
-                style={{ color: "var(--color-slate-blue-soft)" }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "var(--color-status-error-faint)";
-                  e.currentTarget.style.color = "var(--color-status-error)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = "var(--color-slate-blue-soft)";
-                }}
-                aria-label="Delete app"
-              >
-                <Trash2 size={15} />
-              </button>
+        <div className="flex items-center justify-between">
+          <span className="text-[12.5px] text-slate-blue-soft">Sort</span>
+          <div className="flex gap-2">
+            <div className="flex gap-1 rounded-lg border border-slate-blue-line p-0.5">
+              <Seg active={sortKey === "name"} onClick={() => setSortKey("name")}>
+                <span className="text-[12px] font-bold">Aa</span>
+              </Seg>
+              <Seg active={sortKey === "date"} onClick={() => setSortKey("date")}><CalendarDays size={15} /></Seg>
             </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[15px] font-semibold leading-tight" style={{ color: "var(--color-sm-black)" }}>
-                {app.name}
-              </span>
-              <span className="font-mono text-[11px]" style={{ color: "var(--color-slate-blue-soft)" }}>
-                {app.key}
-              </span>
-            </div>
-            <div className="mt-auto flex items-center gap-1.5 text-[11.5px]" style={{ color: "var(--color-slate-blue-muted)" }}>
-              <Layers size={13} />
-              {app.models.length} model{app.models.length === 1 ? "" : "s"}
+            <div className="flex gap-1 rounded-lg border border-slate-blue-line p-0.5">
+              <Seg active={sortDir === "asc"} onClick={() => setSortDir("asc")}><ArrowDownAZ size={15} /></Seg>
+              <Seg active={sortDir === "desc"} onClick={() => setSortDir("desc")}><ArrowUpAZ size={15} /></Seg>
             </div>
           </div>
-        ))}
-
-        <button
-          onClick={onNew}
-          className="flex min-h-[150px] flex-col items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed transition-all"
-          style={{ borderColor: "var(--color-slate-blue-line)", color: "var(--color-slate-blue-soft)" }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = "var(--color-slate-blue)";
-            e.currentTarget.style.color = "var(--color-slate-blue)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = "var(--color-slate-blue-line)";
-            e.currentTarget.style.color = "var(--color-slate-blue-soft)";
-          }}
-        >
-          <Plus size={22} />
-          <span className="text-[13px] font-semibold">New App</span>
-        </button>
+        </div>
       </div>
+    </>
+  );
+}
+
+function EmptyApps({ onCreate }: { onCreate: () => void }) {
+  return (
+    <div className="flex min-h-[55vh] flex-col items-center justify-center gap-5 text-center">
+      <div
+        className="flex h-16 w-16 items-center justify-center rounded-2xl"
+        style={{ background: "var(--color-slate-blue-faint)", color: "var(--color-slate-blue)" }}
+      >
+        <Boxes size={30} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <h2 className="text-[18px] font-semibold" style={{ color: "var(--color-sm-black)" }}>
+          No apps yet
+        </h2>
+        <p className="text-[13px]" style={{ color: "var(--color-slate-blue-soft)" }}>
+          Create your first app to start modeling processes, decisions and cases.
+        </p>
+      </div>
+      <button
+        onClick={onCreate}
+        className="flex items-center gap-2 rounded-full px-6 py-2.5 text-[13px] font-semibold text-white transition-all"
+        style={{ background: "var(--color-sage-green)" }}
+        onMouseEnter={(e) => (e.currentTarget.style.background = "color-mix(in srgb, var(--color-sage-green) 88%, black)")}
+        onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-sage-green)")}
+      >
+        <Plus size={16} /> Create app
+      </button>
     </div>
   );
 }

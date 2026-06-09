@@ -1,20 +1,13 @@
 import * as React from "react";
 import { useParams, useNavigate } from "react-router";
-import {
-  ChevronLeft,
-  GitBranch,
-  Table2,
-  FolderTree,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ChevronLeft, GitBranch, Table2, FolderTree, Plus, Trash2 } from "lucide-react";
 import { useAppsStore, type ModelType, type ModelEntry } from "../store/apps-store.js";
 import {
   CreateDiagramDialog,
   type CreateDiagramResult,
   type ImportDiagramResult,
 } from "../components/CreateDiagramDialog.js";
+import { ComingSoonModal } from "../components/ComingSoonModal.js";
 
 const TYPE_META: Record<ModelType, { label: string; icon: React.ReactNode }> = {
   bpmn: { label: "BPMN 2.0", icon: <GitBranch size={20} /> },
@@ -44,7 +37,7 @@ export function AppHomePage() {
 
   const [createOpen, setCreateOpen] = React.useState(false);
   const [createType, setCreateType] = React.useState<ModelType>("bpmn");
-  const [comingSoon, setComingSoon] = React.useState<ModelType | null>(null);
+  const [comingSoon, setComingSoon] = React.useState<"dmn" | "cmmn" | null>(null);
 
   React.useEffect(() => {
     if (hydrated && !app) navigate("/", { replace: true });
@@ -65,6 +58,7 @@ export function AppHomePage() {
     } else {
       setComingSoon(model.type);
     }
+    // model.type is "dmn" | "cmmn" in the else branch
   };
 
   const openCreate = (type: ModelType) => {
@@ -276,30 +270,3 @@ function CreateFirstDiagram({ onPick }: { onPick: (type: ModelType) => void }) {
   );
 }
 
-function ComingSoonModal({ type, onClose }: { type: ModelType; onClose: () => void }) {
-  const label = type === "dmn" ? "Decision (DMN)" : "Case (CMMN)";
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(26, 26, 26, 0.4)", backdropFilter: "blur(2px)" }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative w-full max-w-[420px] rounded-2xl bg-white p-7 text-center" style={{ boxShadow: "0 20px 48px color-mix(in srgb, var(--color-slate-blue) 14%, transparent)" }}>
-        <button onClick={onClose} className="absolute top-4 right-4 rounded-md p-1.5 text-slate-blue-soft transition-colors hover:bg-slate-blue-faint">
-          <X size={16} />
-        </button>
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: "var(--color-slate-blue-faint)", color: "var(--color-slate-blue)" }}>
-          {type === "dmn" ? <Table2 size={26} /> : <FolderTree size={26} />}
-        </div>
-        <h2 className="text-[17px] font-semibold" style={{ color: "var(--color-sm-black)" }}>
-          {label} editor coming soon
-        </h2>
-        <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--color-slate-blue-soft)" }}>
-          This diagram is saved in your app. Its visual editor isn't available yet — it will open here once shipped.
-        </p>
-      </div>
-    </div>
-  );
-}
