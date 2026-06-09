@@ -138,20 +138,29 @@ export function AppHomePage() {
       {/* ── Top bar (consistent with apps listing) ── */}
       <header className="relative z-20 flex h-14 items-center gap-4 border-b border-slate-blue-faint bg-white px-5">
         <div className="flex items-center gap-2">
-          <div
-            className="flex h-8 w-8 items-center justify-center rounded-lg"
-            style={{ background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)" }}
+          <button
+            onClick={() => navigate("/app")}
+            className="flex cursor-pointer items-center gap-2 rounded-md transition-opacity hover:opacity-75"
+            title="Back to apps"
           >
-            <Box size={18} color="#fff" />
-          </div>
-          <span className="text-[15px] font-semibold tracking-[-0.01em] text-slate-blue">SoftModeler</span>
-          <span className="ml-1 flex items-center gap-1.5 text-[13px]">
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-lg"
+              style={{ background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)" }}
+            >
+              <Box size={18} color="#fff" />
+            </div>
+            <span className="text-[15px] font-semibold tracking-[-0.01em] text-slate-blue">SoftModeler</span>
+          </button>
+          <span className="ml-1 flex items-center gap-1 text-[13px]">
             <span className="text-slate-blue-muted">/</span>
-            <button onClick={() => navigate("/app")} className="font-medium text-slate-blue-soft hover:text-slate-blue">
+            <button
+              onClick={() => navigate("/app")}
+              className="cursor-pointer rounded px-1.5 py-0.5 font-medium text-slate-blue-soft transition-colors hover:bg-slate-blue-faint hover:text-slate-blue"
+            >
               Apps
             </button>
             <span className="text-slate-blue-muted">/</span>
-            <span className="font-semibold text-slate-blue">{app.name}</span>
+            <span className="rounded px-1.5 py-0.5 font-semibold text-slate-blue">{app.name}</span>
           </span>
         </div>
 
@@ -222,7 +231,7 @@ export function AppHomePage() {
               <button
                 key={t.key}
                 onClick={() => setTypeFilter(t.key)}
-                className="relative pb-2.5 text-[13px] font-semibold transition-colors"
+                className="relative cursor-pointer pb-2.5 text-[13px] font-semibold transition-colors"
                 style={{ color: active ? "var(--color-slate-blue)" : "var(--color-slate-blue-soft)" }}
               >
                 {t.label}

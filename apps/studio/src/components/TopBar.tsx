@@ -27,18 +27,24 @@ export function TopBar() {
     <header className="flex h-12 items-center border-b border-slate-blue-faint bg-white px-3 shrink-0">
       {/* Left: logo + app breadcrumb */}
       <div className="flex items-center gap-2 min-w-0">
-        <div
-          className="flex h-7 w-7 items-center justify-center rounded-lg"
-          style={{ background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)" }}
+        <button
+          onClick={() => navigate("/app")}
+          className="flex cursor-pointer items-center gap-2 rounded-md transition-opacity hover:opacity-75"
+          title="Back to apps"
         >
-          <Box size={16} color="#fff" />
-        </div>
-        <span className="text-[14px] font-semibold text-slate-blue whitespace-nowrap">SoftModeler</span>
-        <span className="flex items-center gap-1.5 text-[13px] min-w-0">
+          <div
+            className="flex h-7 w-7 items-center justify-center rounded-lg"
+            style={{ background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)" }}
+          >
+            <Box size={16} color="#fff" />
+          </div>
+          <span className="text-[14px] font-semibold text-slate-blue whitespace-nowrap">SoftModeler</span>
+        </button>
+        <span className="flex items-center gap-1 text-[13px] min-w-0">
           <span className="text-slate-blue-muted">/</span>
           <button
             onClick={() => navigate("/app")}
-            className="font-medium text-slate-blue-soft hover:text-slate-blue"
+            className="cursor-pointer rounded px-1.5 py-0.5 font-medium text-slate-blue-soft transition-colors hover:bg-slate-blue-faint hover:text-slate-blue"
           >
             Apps
           </button>
@@ -47,7 +53,7 @@ export function TopBar() {
               <span className="text-slate-blue-muted">/</span>
               <button
                 onClick={() => appId && navigate(`/app/${appId}`)}
-                className="flex items-center gap-1.5 font-semibold text-slate-blue hover:underline"
+                className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 font-semibold text-slate-blue transition-colors hover:bg-slate-blue-faint"
               >
                 <span
                   className="flex h-5 w-5 items-center justify-center rounded-md text-slate-blue"
