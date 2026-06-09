@@ -102,7 +102,7 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
           <button
             onClick={onClose}
             aria-label="Close"
-            className="relative shrink-0 flex items-center justify-center w-6 h-6 rounded-md border-none bg-transparent text-slate-blue-soft cursor-pointer p-0 transition-colors duration-150 hover:bg-slate-blue/10 hover:text-slate-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-blue focus-visible:ring-offset-1"
+            className="relative shrink-0 flex items-center justify-center w-6 h-6 rounded-md border-none bg-transparent text-slate-blue-soft cursor-pointer p-0 transition-colors duration-150 hover:bg-slate-blue/10 hover:text-slate-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-green focus-visible:ring-offset-1"
           >
             <X size={14} strokeWidth={2.5} />
           </button>

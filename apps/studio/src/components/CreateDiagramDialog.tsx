@@ -121,7 +121,7 @@ export function CreateDiagramDialog({ open, initialType = "bpmn", onClose, onCre
                 {activeTab === tab && (
                   <span
                     className="absolute right-0 bottom-0 left-0 h-[2.5px] rounded-full"
-                    style={{ background: "var(--color-slate-blue)" }}
+                    style={{ background: "var(--color-sage-green)" }}
                   />
                 )}
               </button>
@@ -286,12 +286,12 @@ export function CreateDiagramDialog({ open, initialType = "bpmn", onClose, onCre
             }}
             disabled={activeTab === "create" ? !canCreate : !importFile}
             className="rounded-lg px-6 py-2 text-[13px] font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-40"
-            style={{ background: "var(--color-slate-blue)" }}
+            style={{ background: "var(--color-sage-green)" }}
             onMouseEnter={(e) => {
-              if (!e.currentTarget.disabled) e.currentTarget.style.background = "var(--color-slate-blue-deep)";
+              if (!e.currentTarget.disabled) e.currentTarget.style.background = "color-mix(in srgb, var(--color-sage-green) 85%, black)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "var(--color-slate-blue)";
+              e.currentTarget.style.background = "var(--color-sage-green)";
             }}
           >
             {activeTab === "create" ? "Create" : "Import"}

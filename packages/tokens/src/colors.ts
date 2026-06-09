@@ -13,14 +13,19 @@
  */
 
 export const baseColors = {
-  // Brand
-  "slate-blue": "#3D5A6C",
+  // Brand accent — the single brand color.
   "sage-green": "#6B8270",
+
+  // Ink / structure. `slate-blue` is now the neutral "ink" anchor: foreground
+  // (text, icons) resolves to pure black, while its light derived steps
+  // (line/faint/surface) become neutral grays for borders and backgrounds.
+  // Name kept to avoid a repo-wide token rename.
+  "slate-blue": "#000000",
 
   // Neutrals
   "off-white": "#F8F9FA",
   "sm-white": "#FFFFFF",
-  "sm-black": "#1A1A1A",
+  "sm-black": "#000000",
   "sm-gray-50": "#F3F4F6",
   "sm-gray-200": "#E5E7EB",
   "sm-gray-500": "#6B7280",
@@ -41,13 +46,16 @@ export interface DerivedColor {
 }
 
 export const derivedColors = {
-  // slate-blue family (lightest → darkest)
-  "slate-blue-surface": { base: "slate-blue", mix: "white", basePct: 5 },
-  "slate-blue-faint": { base: "slate-blue", mix: "white", basePct: 12 },
-  "slate-blue-line": { base: "slate-blue", mix: "white", basePct: 25 },
-  "slate-blue-muted": { base: "slate-blue", mix: "white", basePct: 52 },
-  "slate-blue-soft": { base: "slate-blue", mix: "white", basePct: 82 },
-  "slate-blue-deep": { base: "slate-blue", mix: "black", basePct: 75 },
+  // slate-blue (ink) family.
+  // Surfaces/borders are light grays; foreground (soft/deep) is pure black so
+  // text & icons differ by weight, not color. `muted` stays a mid-gray for
+  // placeholders and faint hints.
+  "slate-blue-surface": { base: "slate-blue", mix: "white", basePct: 4 },
+  "slate-blue-faint": { base: "slate-blue", mix: "white", basePct: 10 },
+  "slate-blue-line": { base: "slate-blue", mix: "white", basePct: 18 },
+  "slate-blue-muted": { base: "slate-blue", mix: "white", basePct: 50 },
+  "slate-blue-soft": { base: "slate-blue", mix: "white", basePct: 100 },
+  "slate-blue-deep": { base: "slate-blue", mix: "black", basePct: 100 },
 
   // sage-green family
   "sage-green-faint": { base: "sage-green", mix: "white", basePct: 13 },

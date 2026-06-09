@@ -51,7 +51,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             aria-expanded={open}
             disabled={disabled}
             className={cn(
-              "flex h-9 w-full items-center justify-between rounded-md border border-sm-gray-200 bg-white px-3 text-body text-sm-black focus:outline-none focus:ring-2 focus:ring-slate-blue focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+              "flex h-9 w-full items-center justify-between rounded-md border border-sm-gray-200 bg-white px-3 text-body text-sm-black focus:outline-none focus:ring-2 focus:ring-sage-green focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
               className
             )}
           >

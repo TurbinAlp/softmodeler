@@ -390,7 +390,7 @@
 .sm-edit-form {
   --sm-field-border: var(--color-slate-blue-line);
   --sm-field-bg: var(--color-slate-blue-surface);
-  --sm-field-focus: var(--color-slate-blue);
+  --sm-field-focus: var(--color-sage-green);
   --sm-field-radius: 8px;
   --sm-label-color: var(--color-slate-blue);
 }

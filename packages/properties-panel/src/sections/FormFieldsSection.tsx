@@ -184,7 +184,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
             <div
               className="px-6 py-4"
               style={{
-                background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
+                background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)",
               }}
             >
               <DialogHeader className="p-0">
@@ -350,7 +350,7 @@ export const FormFieldsSection: React.FC<FormFieldsSectionProps> = ({
                 onClick={handleSave}
                 disabled={!draft.id.trim()}
                 className="px-5"
-                style={{ background: "var(--color-slate-blue)", color: "#fff" }}
+                style={{ background: "var(--color-sage-green)", color: "#fff" }}
               >
                 {editIndex !== null ? "Save Changes" : "Add Field"}
               </Button>

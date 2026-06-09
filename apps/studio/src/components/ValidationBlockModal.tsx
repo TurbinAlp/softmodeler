@@ -51,7 +51,7 @@ export function ValidationBlockModal() {
               if (!showValidationPanel) toggleValidationPanel();
             }}
             className="px-5"
-            style={{ background: "var(--color-slate-blue)", color: "#fff" }}
+            style={{ background: "var(--color-sage-green)", color: "#fff" }}
           >
             Show Errors
           </Button>

@@ -55,7 +55,7 @@ function FieldSelect({
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none rounded-md border border-slate-blue-line bg-white px-3 py-[7px] pr-8 text-[13px] text-sm-black outline-none transition-colors hover:border-slate-blue-soft focus:border-slate-blue focus:ring-1 focus:ring-slate-blue/20"
+          className="w-full appearance-none rounded-md border border-slate-blue-line bg-white px-3 py-[7px] pr-8 text-[13px] text-sm-black outline-none transition-colors hover:border-slate-blue-soft focus:border-sage-green focus:ring-1 focus:ring-sage-green/20"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>

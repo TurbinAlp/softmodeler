@@ -127,9 +127,9 @@ export function AppHomePage() {
           <button
             onClick={() => openCreate("bpmn")}
             className="flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold text-white transition-all"
-            style={{ background: "var(--color-slate-blue)" }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-slate-blue-deep)")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-slate-blue)")}
+            style={{ background: "var(--color-sage-green)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "color-mix(in srgb, var(--color-sage-green) 85%, black)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-sage-green)")}
           >
             <Plus size={16} /> New diagram
           </button>

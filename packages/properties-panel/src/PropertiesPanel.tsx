@@ -80,7 +80,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
       <div
         className="px-4 py-3"
         style={{
-          background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
+          background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)",
         }}
       >
         <div className="flex items-center gap-2">
@@ -190,7 +190,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
           <div
             className="px-6 py-4 flex items-start justify-between"
             style={{
-              background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
+              background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)",
             }}
           >
             <div>
@@ -257,7 +257,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             <Button
               onClick={() => setEditSection(null)}
               className="px-5"
-              style={{ background: "var(--color-slate-blue)", color: "#fff" }}
+              style={{ background: "var(--color-sage-green)", color: "#fff" }}
             >
               Finish
             </Button>

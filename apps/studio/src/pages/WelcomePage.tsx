@@ -123,7 +123,7 @@ export function WelcomePage() {
           <div
             className="flex h-8 w-8 items-center justify-center rounded-lg"
             style={{
-              background: "linear-gradient(135deg, var(--color-slate-blue) 0%, var(--color-slate-blue-soft) 100%)",
+              background: "linear-gradient(135deg, var(--color-sage-green) 0%, var(--color-sage-green-soft) 100%)",
             }}
           >
             <Box size={18} color="#fff" />
@@ -157,7 +157,7 @@ export function WelcomePage() {
             >
               {t}
               {tab === t && (
-                <span className="absolute right-2 left-2 -bottom-[14px] h-[2.5px] rounded-full" style={{ background: "var(--color-slate-blue)" }} />
+                <span className="absolute right-2 left-2 -bottom-[14px] h-[2.5px] rounded-full" style={{ background: "var(--color-sage-green)" }} />
               )}
             </button>
           ))}
@@ -298,7 +298,7 @@ function Card({
         onClick={onClick}
         className="group flex cursor-pointer items-center gap-3 rounded-xl border border-slate-blue-line bg-white px-4 py-3 transition-all hover:border-slate-blue"
       >
-        <div className="flex h-9 w-9 items-center justify-center rounded-full text-white" style={{ background: "var(--color-slate-blue-soft)" }}>
+        <div className="flex h-9 w-9 items-center justify-center rounded-full text-slate-blue" style={{ background: "var(--color-slate-blue-faint)" }}>
           {icon}
         </div>
         <span className="flex-1 truncate text-[14px] font-semibold text-sm-black">{title}</span>
@@ -325,7 +325,7 @@ function Card({
           <DeleteButton onClick={onDelete!} open={menuOpen} onToggle={onMenuToggle} kebab />
         </div>
       )}
-      <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full text-white" style={{ background: "var(--color-slate-blue-soft)" }}>
+      <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full text-slate-blue" style={{ background: "var(--color-slate-blue-faint)" }}>
         {icon}
       </div>
       <div className="flex flex-col items-center gap-0.5 text-center">
