@@ -6,7 +6,6 @@ import {
   type CreateAppResult,
   type ImportAppResult,
 } from "../components/CreateAppDialog.js";
-import { ComingSoonModal } from "../components/ComingSoonModal.js";
 import { ViewOptions, type ViewMode, type SortKey, type SortDir } from "../components/ViewOptions.js";
 import { useAppsStore, type ModelType } from "../store/apps-store.js";
 
@@ -44,7 +43,6 @@ export function WelcomePage() {
   const [sortDir, setSortDir] = React.useState<SortDir>("asc");
   const [optionsOpen, setOptionsOpen] = React.useState(false);
   const [dialogOpen, setDialogOpen] = React.useState(false);
-  const [comingSoon, setComingSoon] = React.useState<"dmn" | "cmmn" | null>(null);
   const [menuFor, setMenuFor] = React.useState<string | null>(null);
   const searchRef = React.useRef<HTMLInputElement>(null);
 
@@ -83,10 +81,7 @@ export function WelcomePage() {
     addModel(appId, { name: result.fileName, key, type: "bpmn", xml: result.xml });
     navigate(`/app/${appId}`);
   };
-  const openModel = (m: { type: ModelType; xml: string; name: string }) => {
-    if (m.type === "bpmn") navigate("/editor", { state: { xml: m.xml, fileName: m.name } });
-    else setComingSoon(m.type);
-  };
+  const openModel = (m: { appId: string; id: string }) => navigate(`/app/${m.appId}/model/${m.id}`);
 
   return (
     <div className="relative flex h-screen w-screen flex-col bg-off-white">
@@ -112,6 +107,10 @@ export function WelcomePage() {
             <Box size={18} color="#fff" />
           </div>
           <span className="text-[15px] font-semibold tracking-[-0.01em] text-slate-blue">SoftModeler</span>
+          <span className="flex items-center gap-1.5 text-[13px]">
+            <span className="text-slate-blue-muted">/</span>
+            <span className="font-semibold text-slate-blue capitalize">{tab}</span>
+          </span>
         </div>
 
         {/* Search */}
@@ -242,7 +241,6 @@ export function WelcomePage() {
         onCreate={handleCreate}
         onImport={handleImport}
       />
-      {comingSoon && <ComingSoonModal type={comingSoon} onClose={() => setComingSoon(null)} />}
     </div>
   );
 }

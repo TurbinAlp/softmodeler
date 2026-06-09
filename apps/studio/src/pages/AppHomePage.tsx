@@ -16,7 +16,6 @@ import {
   type CreateDiagramResult,
   type ImportDiagramResult,
 } from "../components/CreateDiagramDialog.js";
-import { ComingSoonModal } from "../components/ComingSoonModal.js";
 import { ViewOptions, type ViewMode, type SortKey, type SortDir } from "../components/ViewOptions.js";
 
 type TypeFilter = "all" | ModelType;
@@ -71,11 +70,10 @@ export function AppHomePage() {
   const [optionsOpen, setOptionsOpen] = React.useState(false);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [createType, setCreateType] = React.useState<ModelType>("bpmn");
-  const [comingSoon, setComingSoon] = React.useState<"dmn" | "cmmn" | null>(null);
   const [menuFor, setMenuFor] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (hydrated && !app) navigate("/", { replace: true });
+    if (hydrated && !app) navigate("/app", { replace: true });
   }, [hydrated, app, navigate]);
 
   if (!hydrated) {
@@ -95,10 +93,7 @@ export function AppHomePage() {
       return sortDir === "asc" ? r : -r;
     });
 
-  const openModel = (m: ModelEntry) => {
-    if (m.type === "bpmn") navigate("/editor", { state: { xml: m.xml, fileName: m.name } });
-    else setComingSoon(m.type);
-  };
+  const openModel = (m: ModelEntry) => navigate(`/app/${app.id}/model/${m.id}`);
   const openCreate = (type: ModelType) => {
     setCreateType(type);
     setCreateOpen(true);
@@ -111,10 +106,7 @@ export function AppHomePage() {
       type: result.type,
       description: result.description,
     });
-    if (result.type === "bpmn") {
-      const m = useAppsStore.getState().getModel(app.id, modelId);
-      if (m) navigate("/editor", { state: { xml: m.xml, fileName: m.name } });
-    }
+    navigate(`/app/${app.id}/model/${modelId}`);
   };
   const handleImport = (result: ImportDiagramResult) => {
     setCreateOpen(false);
@@ -124,8 +116,7 @@ export function AppHomePage() {
       type: "bpmn",
       xml: result.xml,
     });
-    const m = useAppsStore.getState().getModel(app.id, modelId);
-    if (m) navigate("/editor", { state: { xml: m.xml, fileName: m.name } });
+    navigate(`/app/${app.id}/model/${modelId}`);
   };
   const handleDelete = (m: ModelEntry) => {
     setMenuFor(null);
@@ -156,7 +147,7 @@ export function AppHomePage() {
           <span className="text-[15px] font-semibold tracking-[-0.01em] text-slate-blue">SoftModeler</span>
           <span className="ml-1 flex items-center gap-1.5 text-[13px]">
             <span className="text-slate-blue-muted">/</span>
-            <button onClick={() => navigate("/")} className="font-medium text-slate-blue-soft hover:text-slate-blue">
+            <button onClick={() => navigate("/app")} className="font-medium text-slate-blue-soft hover:text-slate-blue">
               Apps
             </button>
             <span className="text-slate-blue-muted">/</span>
@@ -275,7 +266,6 @@ export function AppHomePage() {
         onCreate={handleCreate}
         onImport={handleImport}
       />
-      {comingSoon && <ComingSoonModal type={comingSoon} onClose={() => setComingSoon(null)} />}
     </div>
   );
 }

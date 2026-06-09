@@ -1,31 +1,42 @@
 import * as React from "react";
-import { Plus, X } from "lucide-react";
+import { useNavigate } from "react-router";
+import { Plus, X, Save, Undo2, Redo2, GitBranch, Table2, FolderTree } from "lucide-react";
+import { IconButton, Separator } from "@softmodeler/ui-kit";
+import { useCommandStack } from "@softmodeler/modeler-core";
 import { useEditorStore } from "../store/editor-store.js";
+import { useAppsStore, type ModelType } from "../store/apps-store.js";
+import { useFileManagement } from "../hooks/use-file-management.js";
 import {
-  CreateModelDialog,
-  type CreateModelResult,
-  type ImportModelResult,
-} from "./CreateModelDialog.js";
-import { buildProcessXml } from "../lib/default-xml.js";
+  CreateDiagramDialog,
+  type CreateDiagramResult,
+  type ImportDiagramResult,
+} from "./CreateDiagramDialog.js";
+
+const TYPE_ICON: Record<ModelType, React.ReactNode> = {
+  bpmn: <GitBranch size={13} />,
+  dmn: <Table2 size={13} />,
+  cmmn: <FolderTree size={13} />,
+};
+
+function slug(name: string): string {
+  return (
+    name.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_-]/g, "").replace(/^([^a-z_])/, "_$1") ||
+    "process"
+  );
+}
 
 export function TabBar() {
-  const { tabs, activeTabId, addTab, closeTab, switchTab, renameTab } = useEditorStore();
+  const navigate = useNavigate();
+  const { tabs, activeTabId, currentAppId, closeTab, switchTab, renameTab, openModel } = useEditorStore();
+  const addModel = useAppsStore((s) => s.addModel);
+  const renameModel = useAppsStore((s) => s.renameModel);
+  const { canUndo, canRedo, undo, redo } = useCommandStack();
+  const { handleSave } = useFileManagement();
+
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [editValue, setEditValue] = React.useState("");
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
-
-  const startRename = (tabId: string, currentName: string) => {
-    setEditingId(tabId);
-    setEditValue(currentName);
-  };
-
-  const commitRename = () => {
-    if (editingId && editValue.trim()) {
-      renameTab(editingId, editValue.trim());
-    }
-    setEditingId(null);
-  };
 
   React.useEffect(() => {
     if (editingId && inputRef.current) {
@@ -34,83 +45,107 @@ export function TabBar() {
     }
   }, [editingId]);
 
-  const handleCreate = (result: CreateModelResult) => {
-    setDialogOpen(false);
-    const xml = buildProcessXml(result);
-    addTab(result.name, xml);
+  const commitRename = () => {
+    if (editingId && editValue.trim()) {
+      const tab = tabs.find((t) => t.id === editingId);
+      renameTab(editingId, editValue.trim());
+      if (tab) renameModel(tab.appId, tab.modelId, editValue.trim());
+    }
+    setEditingId(null);
   };
 
-  const handleImport = (result: ImportModelResult) => {
+  const close = (tabId: string) => {
+    const remaining = tabs.length - 1;
+    closeTab(tabId);
+    if (remaining <= 0) navigate(`/app/${currentAppId}`);
+  };
+
+  const handleCreate = (r: CreateDiagramResult) => {
     setDialogOpen(false);
-    addTab(result.fileName, result.xml);
+    const id = addModel(currentAppId, { name: r.name, key: r.key, type: r.type, description: r.description });
+    openModel(currentAppId, id);
+  };
+  const handleImport = (r: ImportDiagramResult) => {
+    setDialogOpen(false);
+    const id = addModel(currentAppId, { name: r.fileName, key: slug(r.fileName), type: "bpmn", xml: r.xml });
+    openModel(currentAppId, id);
   };
 
   return (
     <>
-      <div className="flex h-9 items-end bg-slate-blue-faint px-1 gap-0.5 overflow-x-auto shrink-0">
-        {tabs.map((tab) => {
-          const isActive = tab.id === activeTabId;
-          const isEditing = editingId === tab.id;
+      <div className="flex h-10 items-center gap-1 border-b border-slate-blue-faint bg-white px-2 shrink-0">
+        {/* Action cluster */}
+        <IconButton variant="ghost" size="sm" onClick={handleSave} tooltip="Export BPMN (Ctrl+S)">
+          <Save size={16} />
+        </IconButton>
+        <IconButton variant="ghost" size="sm" disabled={!canUndo} onClick={undo} tooltip="Undo (Ctrl+Z)">
+          <Undo2 size={16} />
+        </IconButton>
+        <IconButton variant="ghost" size="sm" disabled={!canRedo} onClick={redo} tooltip="Redo (Ctrl+Y)">
+          <Redo2 size={16} />
+        </IconButton>
 
-          return (
-            <div
-              key={tab.id}
-              className={`group relative flex items-center gap-1.5 px-3 h-8 text-[12px] font-medium rounded-t-lg transition-colors shrink-0 max-w-[200px] cursor-pointer select-none ${
-                isActive
-                  ? "bg-white text-sm-black shadow-sm"
-                  : "bg-transparent text-slate-blue-soft hover:bg-white/50"
-              }`}
-              onClick={() => switchTab(tab.id)}
-              onDoubleClick={() => startRename(tab.id, tab.name)}
-            >
-              {isEditing ? (
-                <input
-                  ref={inputRef}
-                  className="w-full min-w-[60px] bg-transparent outline-none text-[12px] font-medium border-b border-slate-blue"
-                  value={editValue}
-                  onChange={(e) => setEditValue(e.target.value)}
-                  onBlur={commitRename}
-                  onKeyDown={(e) => {
-                    e.stopPropagation();
-                    if (e.key === "Enter") commitRename();
-                    if (e.key === "Escape") setEditingId(null);
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                />
-              ) : (
-                <span className="truncate">{tab.name}</span>
-              )}
-              {!isEditing && tab.isDirty && (
-                <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-sage-green" />
-              )}
-              {!isEditing && tabs.length > 1 && (
+        <Separator orientation="vertical" className="mx-1 h-5" />
+
+        {/* Open-model tabs */}
+        <div className="flex items-end gap-0.5 overflow-x-auto">
+          {tabs.map((tab) => {
+            const isActive = tab.id === activeTabId;
+            const isEditing = editingId === tab.id;
+            return (
+              <div
+                key={tab.id}
+                className={`group relative flex h-8 max-w-[200px] shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium transition-colors ${
+                  isActive ? "bg-slate-blue-faint text-slate-blue" : "text-slate-blue-soft hover:bg-slate-blue-surface"
+                }`}
+                onClick={() => switchTab(tab.id)}
+                onDoubleClick={() => {
+                  setEditingId(tab.id);
+                  setEditValue(tab.name);
+                }}
+              >
+                {tab.isDirty && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sage-green" />}
+                <span className="shrink-0 text-slate-blue-muted">{TYPE_ICON[tab.type]}</span>
+                {isEditing ? (
+                  <input
+                    ref={inputRef}
+                    className="w-full min-w-[60px] border-b border-slate-blue bg-transparent text-[12px] font-medium outline-none"
+                    value={editValue}
+                    onChange={(e) => setEditValue(e.target.value)}
+                    onBlur={commitRename}
+                    onKeyDown={(e) => {
+                      e.stopPropagation();
+                      if (e.key === "Enter") commitRename();
+                      if (e.key === "Escape") setEditingId(null);
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                ) : (
+                  <span className="truncate">{tab.name}</span>
+                )}
                 <span
-                  className={`shrink-0 rounded p-0.5 transition-opacity ${
-                    isActive
-                      ? "opacity-60 hover:opacity-100 hover:bg-slate-blue-faint"
-                      : "opacity-0 group-hover:opacity-60 hover:!opacity-100 hover:bg-slate-blue-line"
-                  }`}
+                  className="shrink-0 rounded p-0.5 opacity-0 transition-opacity hover:bg-slate-blue-line group-hover:opacity-70 hover:!opacity-100"
                   onClick={(e) => {
                     e.stopPropagation();
-                    closeTab(tab.id);
+                    close(tab.id);
                   }}
                 >
                   <X size={12} />
                 </span>
-              )}
-            </div>
-          );
-        })}
-        <button
-          className="flex items-center justify-center w-7 h-7 mb-0.5 rounded text-slate-blue-soft hover:bg-white/50 hover:text-slate-blue transition-colors shrink-0"
-          onClick={() => setDialogOpen(true)}
-          title="New tab"
-        >
-          <Plus size={14} />
-        </button>
+              </div>
+            );
+          })}
+          <button
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-blue-soft transition-colors hover:bg-slate-blue-faint hover:text-sage-green"
+            onClick={() => setDialogOpen(true)}
+            title="New diagram"
+          >
+            <Plus size={14} />
+          </button>
+        </div>
       </div>
 
-      <CreateModelDialog
+      <CreateDiagramDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onCreate={handleCreate}

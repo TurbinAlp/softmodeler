@@ -1,41 +1,40 @@
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 import { useModeler } from "@softmodeler/modeler-core";
 import { useEditorStore } from "../store/editor-store.js";
-import { DEFAULT_XML } from "../lib/default-xml.js";
+import { useAppsStore } from "../store/apps-store.js";
 import { downloadFile, downloadBlob, svgToPng, patchCollapsedSubProcesses } from "../lib/export-utils.js";
 
-/** Strip known BPMN/XML extensions from a filename for display */
 function stripBpmnExtension(name: string): string {
   return name.replace(/\.(bpmn20\.xml|bpmn|xml)$/i, "");
 }
-
-/** Append .bpmn20.xml to a base name for export */
 function toBpmnFileName(baseName: string): string {
   return `${stripBpmnExtension(baseName)}.bpmn20.xml`;
 }
-
-/** Returns true if there are validation errors that should block save/export */
+function slug(name: string): string {
+  return (
+    name.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_-]/g, "").replace(/^([^a-z_])/, "_$1") ||
+    "process"
+  );
+}
 function hasBlockingErrors(): boolean {
-  const { validationIssues } = useEditorStore.getState();
-  return validationIssues.some((i) => i.severity === "error");
+  return useEditorStore.getState().validationIssues.some((i) => i.severity === "error");
 }
 
 export function useFileManagement() {
   const modeler = useModeler();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const { fileName, currentXml, setCurrentXml, setFileName, markClean, resetToDefault } =
-    useEditorStore();
+  const { fileName, currentXml } = useEditorStore();
+  const currentAppId = useEditorStore((s) => s.currentAppId);
+  const openModel = useEditorStore((s) => s.openModel);
+  const addModel = useAppsStore((s) => s.addModel);
 
   const handleNew = useCallback(() => {
-    if (!modeler) return;
-    void (modeler.importXML(DEFAULT_XML) as Promise<unknown>).then(() => {
-      resetToDefault();
-    });
-  }, [modeler, resetToDefault]);
+    if (!currentAppId) return;
+    const id = addModel(currentAppId, { name: "Untitled", key: `process_${Date.now().toString(36)}`, type: "bpmn" });
+    openModel(currentAppId, id);
+  }, [currentAppId, addModel, openModel]);
 
   const handleOpen = useCallback(() => {
-    // Create a hidden file input and click it
+    if (!currentAppId) return;
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".bpmn,.bpmn20.xml,.xml";
@@ -45,17 +44,15 @@ export function useFileManagement() {
       const reader = new FileReader();
       reader.onload = (ev) => {
         const xml = ev.target?.result as string;
-        if (!modeler || !xml) return;
-        void (modeler.importXML(xml) as Promise<unknown>).then(() => {
-          setCurrentXml(xml);
-          setFileName(stripBpmnExtension(file.name));
-          markClean();
-        });
+        if (!xml) return;
+        const name = stripBpmnExtension(file.name);
+        const id = addModel(currentAppId, { name, key: slug(name), type: "bpmn", xml });
+        openModel(currentAppId, id);
       };
       reader.readAsText(file);
     };
     input.click();
-  }, [modeler, setCurrentXml, setFileName, markClean]);
+  }, [currentAppId, addModel, openModel]);
 
   const handleSave = useCallback(() => {
     if (hasBlockingErrors()) {
@@ -63,16 +60,9 @@ export function useFileManagement() {
       return;
     }
     downloadFile(patchCollapsedSubProcesses(currentXml), toBpmnFileName(fileName), "application/xml");
-    markClean();
-  }, [currentXml, fileName, markClean]);
-
-  const handleExportBpmn = useCallback(() => {
-    if (hasBlockingErrors()) {
-      useEditorStore.getState().setValidationBlockOpen(true);
-      return;
-    }
-    downloadFile(patchCollapsedSubProcesses(currentXml), toBpmnFileName(fileName), "application/xml");
   }, [currentXml, fileName]);
+
+  const handleExportBpmn = handleSave;
 
   const handleExportSvg = useCallback(async () => {
     if (!modeler) return;
@@ -82,8 +72,7 @@ export function useFileManagement() {
     }
     try {
       const { svg } = (await modeler.saveSVG()) as { svg: string };
-      const svgFileName = `${stripBpmnExtension(fileName)}.svg`;
-      downloadFile(svg, svgFileName, "image/svg+xml");
+      downloadFile(svg, `${stripBpmnExtension(fileName)}.svg`, "image/svg+xml");
     } catch (err) {
       console.error("Failed to export SVG:", err);
     }
@@ -97,21 +86,11 @@ export function useFileManagement() {
     }
     try {
       const { svg } = (await modeler.saveSVG()) as { svg: string };
-      const pngBlob = await svgToPng(svg);
-      const pngFileName = `${stripBpmnExtension(fileName)}.png`;
-      downloadBlob(pngBlob, pngFileName);
+      downloadBlob(await svgToPng(svg), `${stripBpmnExtension(fileName)}.png`);
     } catch (err) {
       console.error("Failed to export PNG:", err);
     }
   }, [modeler, fileName]);
 
-  return {
-    fileInputRef,
-    handleNew,
-    handleOpen,
-    handleSave,
-    handleExportBpmn,
-    handleExportSvg,
-    handleExportPng,
-  };
+  return { handleNew, handleOpen, handleSave, handleExportBpmn, handleExportSvg, handleExportPng };
 }

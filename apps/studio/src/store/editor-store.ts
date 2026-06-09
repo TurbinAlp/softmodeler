@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { ValidationIssue } from "@softmodeler/validators";
 import type { BpmnElement } from "@softmodeler/modeler-core";
-import { DEFAULT_XML } from "../lib/default-xml.js";
+import { useAppsStore, type ModelType } from "./apps-store.js";
 
 export interface ToastMessage {
   id: number;
@@ -10,26 +10,49 @@ export interface ToastMessage {
   description?: string;
 }
 
+/** An open model in the editor. `id` equals the model id (a model is open at most once). */
 export interface EditorTab {
   id: string;
+  modelId: string;
+  appId: string;
+  type: ModelType;
   name: string;
   xml: string;
   isDirty: boolean;
 }
 
-let nextTabNum = 1;
+// ── Debounced persistence of model xml back into the apps-store ──
+const persistTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const PERSIST_DELAY = 600;
 
-function createTab(name?: string, xml?: string): EditorTab {
-  const num = nextTabNum++;
-  return {
-    id: `tab-${Date.now()}-${num}`,
-    name: name ?? `untitled-${num}`,
-    xml: xml ?? DEFAULT_XML,
-    isDirty: false,
-  };
+function schedulePersist(appId: string, modelId: string, xml: string) {
+  const existing = persistTimers.get(modelId);
+  if (existing) clearTimeout(existing);
+  persistTimers.set(
+    modelId,
+    setTimeout(() => {
+      persistTimers.delete(modelId);
+      useAppsStore.getState().updateModelXml(appId, modelId, xml);
+    }, PERSIST_DELAY),
+  );
 }
 
+function flushPersist(appId: string, modelId: string, xml: string) {
+  const existing = persistTimers.get(modelId);
+  if (existing) {
+    clearTimeout(existing);
+    persistTimers.delete(modelId);
+  }
+  useAppsStore.getState().updateModelXml(appId, modelId, xml);
+}
+
+const SESSION_RESET: { selectedElement: BpmnElement | null; validationIssues: ValidationIssue[] } = {
+  selectedElement: null,
+  validationIssues: [],
+};
+
 export interface EditorState {
+  currentAppId: string;
   tabs: EditorTab[];
   activeTabId: string;
   currentXml: string;
@@ -54,14 +77,13 @@ export interface EditorState {
   togglePropertiesPanel: () => void;
   bumpPropertyRevision: () => void;
   markClean: () => void;
-  resetToDefault: () => void;
   addToast: (toast: Omit<ToastMessage, "id">) => void;
   dismissToast: (id: number) => void;
   setValidationBlockOpen: (open: boolean) => void;
   setUnsavedModalOpen: (open: boolean) => void;
 
-  // Tab actions
-  addTab: (name?: string, xml?: string) => void;
+  openApp: (appId: string) => void;
+  openModel: (appId: string, modelId: string) => void;
   closeTab: (tabId: string) => void;
   switchTab: (tabId: string) => void;
   renameTab: (tabId: string, name: string) => void;
@@ -69,13 +91,12 @@ export interface EditorState {
 
 let toastId = 0;
 
-const initialTab = createTab("untitled");
-
 export const useEditorStore = create<EditorState>((set, get) => ({
-  tabs: [initialTab],
-  activeTabId: initialTab.id,
-  currentXml: DEFAULT_XML,
-  fileName: "untitled",
+  currentAppId: "",
+  tabs: [],
+  activeTabId: "",
+  currentXml: "",
+  fileName: "",
   isDirty: false,
   validationIssues: [],
   selectedElement: null,
@@ -88,106 +109,99 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   unsavedModalOpen: false,
 
   setCurrentXml: (xml: string) =>
-    set((s) => ({
-      currentXml: xml,
-      isDirty: true,
-      tabs: s.tabs.map((t) =>
-        t.id === s.activeTabId ? { ...t, xml, isDirty: true } : t
-      ),
-    })),
+    set((s) => {
+      const active = s.tabs.find((t) => t.id === s.activeTabId);
+      if (active) schedulePersist(active.appId, active.modelId, xml);
+      return {
+        currentXml: xml,
+        isDirty: true,
+        tabs: s.tabs.map((t) => (t.id === s.activeTabId ? { ...t, xml, isDirty: true } : t)),
+      };
+    }),
 
   setFileName: (name: string) =>
     set((s) => ({
       fileName: name,
-      tabs: s.tabs.map((t) =>
-        t.id === s.activeTabId ? { ...t, name } : t
-      ),
+      tabs: s.tabs.map((t) => (t.id === s.activeTabId ? { ...t, name } : t)),
     })),
 
-  setSelectedElement: (el: BpmnElement | null) =>
-    set({ selectedElement: el }),
-
-  setValidationIssues: (issues: ValidationIssue[]) =>
-    set({ validationIssues: issues }),
-
-  toggleXmlViewer: () =>
-    set((s) => ({ showXmlViewer: !s.showXmlViewer })),
-
-  toggleValidationPanel: () =>
-    set((s) => ({ showValidationPanel: !s.showValidationPanel })),
-
-  togglePropertiesPanel: () =>
-    set((s) => ({ showPropertiesPanel: !s.showPropertiesPanel })),
-
-  bumpPropertyRevision: () =>
-    set((s) => ({ propertyRevision: s.propertyRevision + 1 })),
+  setSelectedElement: (el) => set({ selectedElement: el }),
+  setValidationIssues: (issues) => set({ validationIssues: issues }),
+  toggleXmlViewer: () => set((s) => ({ showXmlViewer: !s.showXmlViewer })),
+  toggleValidationPanel: () => set((s) => ({ showValidationPanel: !s.showValidationPanel })),
+  togglePropertiesPanel: () => set((s) => ({ showPropertiesPanel: !s.showPropertiesPanel })),
+  bumpPropertyRevision: () => set((s) => ({ propertyRevision: s.propertyRevision + 1 })),
 
   markClean: () =>
     set((s) => ({
       isDirty: false,
-      tabs: s.tabs.map((t) =>
-        t.id === s.activeTabId ? { ...t, isDirty: false } : t
-      ),
+      tabs: s.tabs.map((t) => (t.id === s.activeTabId ? { ...t, isDirty: false } : t)),
     })),
-
-  resetToDefault: () =>
-    set({
-      currentXml: DEFAULT_XML,
-      fileName: "untitled",
-      isDirty: false,
-      validationIssues: [],
-      selectedElement: null,
-    }),
 
   addToast: (toast) => {
     const id = ++toastId;
     set((s) => ({ toasts: [...s.toasts, { ...toast, id }] }));
-    setTimeout(() => {
-      set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
-    }, 5000);
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 5000);
   },
 
-  dismissToast: (id) =>
-    set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
-
+  dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   setValidationBlockOpen: (open) => set({ validationBlockOpen: open }),
   setUnsavedModalOpen: (open) => set({ unsavedModalOpen: open }),
 
-  addTab: (name?: string, xml?: string) => {
-    const tab = createTab(name, xml);
+  openApp: (appId: string) =>
+    set({
+      currentAppId: appId,
+      tabs: [],
+      activeTabId: "",
+      currentXml: "",
+      fileName: "",
+      isDirty: false,
+      ...SESSION_RESET,
+    }),
+
+  openModel: (appId: string, modelId: string) => {
     const s = get();
-    // Save current tab's XML before switching
-    const updatedTabs = s.tabs.map((t) =>
-      t.id === s.activeTabId ? { ...t, xml: s.currentXml } : t
-    );
+    if (s.tabs.some((t) => t.id === modelId)) {
+      get().switchTab(modelId);
+      return;
+    }
+    const model = useAppsStore.getState().getModel(appId, modelId);
+    if (!model) return;
+    const tab: EditorTab = {
+      id: model.id,
+      modelId: model.id,
+      appId,
+      type: model.type,
+      name: model.name,
+      xml: model.xml,
+      isDirty: false,
+    };
+    const updatedTabs = s.tabs.map((t) => (t.id === s.activeTabId ? { ...t, xml: s.currentXml } : t));
     set({
       tabs: [...updatedTabs, tab],
       activeTabId: tab.id,
       currentXml: tab.xml,
       fileName: tab.name,
       isDirty: false,
-      selectedElement: null,
-      validationIssues: [],
+      ...SESSION_RESET,
     });
   },
 
   closeTab: (tabId: string) => {
     const s = get();
-    if (s.tabs.length <= 1) return; // Don't close last tab
+    const closing = s.tabs.find((t) => t.id === tabId);
+    if (closing) flushPersist(closing.appId, closing.modelId, closing.xml);
     const idx = s.tabs.findIndex((t) => t.id === tabId);
     const newTabs = s.tabs.filter((t) => t.id !== tabId);
     if (s.activeTabId === tabId) {
-      // Switch to adjacent tab
-      const newIdx = Math.min(idx, newTabs.length - 1);
-      const newActive = newTabs[newIdx]!;
+      const next = newTabs[Math.min(idx, newTabs.length - 1)];
       set({
         tabs: newTabs,
-        activeTabId: newActive.id,
-        currentXml: newActive.xml,
-        fileName: newActive.name,
-        isDirty: newActive.isDirty,
-        selectedElement: null,
-        validationIssues: [],
+        activeTabId: next?.id ?? "",
+        currentXml: next?.xml ?? "",
+        fileName: next?.name ?? "",
+        isDirty: next?.isDirty ?? false,
+        ...SESSION_RESET,
       });
     } else {
       set({ tabs: newTabs });
@@ -199,25 +213,20 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (tabId === s.activeTabId) return;
     const target = s.tabs.find((t) => t.id === tabId);
     if (!target) return;
-    // Save current tab's XML before switching
-    const updatedTabs = s.tabs.map((t) =>
-      t.id === s.activeTabId ? { ...t, xml: s.currentXml } : t
-    );
+    const updatedTabs = s.tabs.map((t) => (t.id === s.activeTabId ? { ...t, xml: s.currentXml } : t));
     set({
       tabs: updatedTabs,
       activeTabId: tabId,
       currentXml: target.xml,
       fileName: target.name,
       isDirty: target.isDirty,
-      selectedElement: null,
-      validationIssues: [],
+      ...SESSION_RESET,
     });
   },
 
-  renameTab: (tabId: string, name: string) => {
+  renameTab: (tabId: string, name: string) =>
     set((s) => ({
       tabs: s.tabs.map((t) => (t.id === tabId ? { ...t, name } : t)),
       ...(s.activeTabId === tabId ? { fileName: name } : {}),
-    }));
-  },
+    })),
 }));
