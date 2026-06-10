@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { ValidationIssue } from "@softmodeler/validators";
 import type { BpmnElement } from "@softmodeler/modeler-core";
-import { useAppsStore, type ModelType } from "./apps-store.js";
+import { api, type ModelType } from "../lib/api.js";
 
 export interface ToastMessage {
   id: number;
@@ -10,7 +10,7 @@ export interface ToastMessage {
   description?: string;
 }
 
-/** An open model in the editor. `id` equals the model id (a model is open at most once). */
+/** An open model in the editor. `id` equals the model id (open at most once). */
 export interface EditorTab {
   id: string;
   modelId: string;
@@ -21,29 +21,29 @@ export interface EditorTab {
   isDirty: boolean;
 }
 
-// ── Debounced persistence of model xml back into the apps-store ──
+// ── Debounced auto-save of model xml to the API ──
 const persistTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const PERSIST_DELAY = 600;
 
-function schedulePersist(appId: string, modelId: string, xml: string) {
+function schedulePersist(modelId: string, xml: string) {
   const existing = persistTimers.get(modelId);
   if (existing) clearTimeout(existing);
   persistTimers.set(
     modelId,
     setTimeout(() => {
       persistTimers.delete(modelId);
-      useAppsStore.getState().updateModelXml(appId, modelId, xml);
+      void api.updateModelXml(modelId, xml).catch((e) => console.error("[editor] save failed:", e));
     }, PERSIST_DELAY),
   );
 }
 
-function flushPersist(appId: string, modelId: string, xml: string) {
+function flushPersist(modelId: string, xml: string) {
   const existing = persistTimers.get(modelId);
   if (existing) {
     clearTimeout(existing);
     persistTimers.delete(modelId);
   }
-  useAppsStore.getState().updateModelXml(appId, modelId, xml);
+  void api.updateModelXml(modelId, xml).catch((e) => console.error("[editor] save failed:", e));
 }
 
 const SESSION_RESET: { selectedElement: BpmnElement | null; validationIssues: ValidationIssue[] } = {
@@ -53,6 +53,7 @@ const SESSION_RESET: { selectedElement: BpmnElement | null; validationIssues: Va
 
 export interface EditorState {
   currentAppId: string;
+  currentAppName: string;
   tabs: EditorTab[];
   activeTabId: string;
   currentXml: string;
@@ -83,7 +84,7 @@ export interface EditorState {
   setUnsavedModalOpen: (open: boolean) => void;
 
   openApp: (appId: string) => void;
-  openModel: (appId: string, modelId: string) => void;
+  openModel: (appId: string, modelId: string) => Promise<void>;
   closeTab: (tabId: string) => void;
   switchTab: (tabId: string) => void;
   renameTab: (tabId: string, name: string) => void;
@@ -93,6 +94,7 @@ let toastId = 0;
 
 export const useEditorStore = create<EditorState>((set, get) => ({
   currentAppId: "",
+  currentAppName: "",
   tabs: [],
   activeTabId: "",
   currentXml: "",
@@ -111,7 +113,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setCurrentXml: (xml: string) =>
     set((s) => {
       const active = s.tabs.find((t) => t.id === s.activeTabId);
-      if (active) schedulePersist(active.appId, active.modelId, xml);
+      if (active) schedulePersist(active.modelId, xml);
       return {
         currentXml: xml,
         isDirty: true,
@@ -148,25 +150,38 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setValidationBlockOpen: (open) => set({ validationBlockOpen: open }),
   setUnsavedModalOpen: (open) => set({ unsavedModalOpen: open }),
 
-  openApp: (appId: string) =>
+  openApp: (appId: string) => {
     set({
       currentAppId: appId,
+      currentAppName: "",
       tabs: [],
       activeTabId: "",
       currentXml: "",
       fileName: "",
       isDirty: false,
       ...SESSION_RESET,
-    }),
+    });
+    void api
+      .getApp(appId)
+      .then((a) => {
+        if (get().currentAppId === appId) set({ currentAppName: a.name });
+      })
+      .catch(() => {});
+  },
 
-  openModel: (appId: string, modelId: string) => {
+  openModel: async (appId: string, modelId: string) => {
     const s = get();
     if (s.tabs.some((t) => t.id === modelId)) {
       get().switchTab(modelId);
       return;
     }
-    const model = useAppsStore.getState().getModel(appId, modelId);
-    if (!model) return;
+    let model;
+    try {
+      model = await api.getModel(modelId);
+    } catch {
+      return;
+    }
+    const cur = get();
     const tab: EditorTab = {
       id: model.id,
       modelId: model.id,
@@ -176,7 +191,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       xml: model.xml,
       isDirty: false,
     };
-    const updatedTabs = s.tabs.map((t) => (t.id === s.activeTabId ? { ...t, xml: s.currentXml } : t));
+    const updatedTabs = cur.tabs.map((t) => (t.id === cur.activeTabId ? { ...t, xml: cur.currentXml } : t));
     set({
       tabs: [...updatedTabs, tab],
       activeTabId: tab.id,
@@ -190,7 +205,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   closeTab: (tabId: string) => {
     const s = get();
     const closing = s.tabs.find((t) => t.id === tabId);
-    if (closing) flushPersist(closing.appId, closing.modelId, closing.xml);
+    if (closing) flushPersist(closing.modelId, closing.xml);
     const idx = s.tabs.findIndex((t) => t.id === tabId);
     const newTabs = s.tabs.filter((t) => t.id !== tabId);
     if (s.activeTabId === tabId) {

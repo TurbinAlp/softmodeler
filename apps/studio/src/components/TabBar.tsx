@@ -4,7 +4,7 @@ import { Plus, X, Save, Undo2, Redo2, GitBranch, Table2, FolderTree } from "luci
 import { IconButton, Separator } from "@softmodeler/ui-kit";
 import { useCommandStack } from "@softmodeler/modeler-core";
 import { useEditorStore } from "../store/editor-store.js";
-import { useAppsStore, type ModelType } from "../store/apps-store.js";
+import { api, type ModelType } from "../lib/api.js";
 import { useFileManagement } from "../hooks/use-file-management.js";
 import {
   CreateDiagramDialog,
@@ -28,8 +28,6 @@ function slug(name: string): string {
 export function TabBar() {
   const navigate = useNavigate();
   const { tabs, activeTabId, currentAppId, closeTab, switchTab, renameTab, openModel } = useEditorStore();
-  const addModel = useAppsStore((s) => s.addModel);
-  const renameModel = useAppsStore((s) => s.renameModel);
   const { canUndo, canRedo, undo, redo } = useCommandStack();
   const { handleSave } = useFileManagement();
 
@@ -49,7 +47,7 @@ export function TabBar() {
     if (editingId && editValue.trim()) {
       const tab = tabs.find((t) => t.id === editingId);
       renameTab(editingId, editValue.trim());
-      if (tab) renameModel(tab.appId, tab.modelId, editValue.trim());
+      if (tab) void api.renameModel(tab.modelId, editValue.trim());
     }
     setEditingId(null);
   };
@@ -60,15 +58,25 @@ export function TabBar() {
     if (remaining <= 0) navigate(`/app/${currentAppId}`);
   };
 
-  const handleCreate = (r: CreateDiagramResult) => {
+  const handleCreate = async (r: CreateDiagramResult) => {
     setDialogOpen(false);
-    const id = addModel(currentAppId, { name: r.name, key: r.key, type: r.type, description: r.description });
-    openModel(currentAppId, id);
+    const m = await api.createModel(currentAppId, {
+      name: r.name,
+      key: r.key,
+      type: r.type,
+      description: r.description,
+    });
+    void openModel(currentAppId, m.id);
   };
-  const handleImport = (r: ImportDiagramResult) => {
+  const handleImport = async (r: ImportDiagramResult) => {
     setDialogOpen(false);
-    const id = addModel(currentAppId, { name: r.fileName, key: slug(r.fileName), type: "bpmn", xml: r.xml });
-    openModel(currentAppId, id);
+    const m = await api.createModel(currentAppId, {
+      name: r.fileName,
+      key: slug(r.fileName),
+      type: "bpmn",
+      xml: r.xml,
+    });
+    void openModel(currentAppId, m.id);
   };
 
   return (

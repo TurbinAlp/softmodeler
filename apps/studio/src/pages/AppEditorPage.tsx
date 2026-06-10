@@ -10,7 +10,7 @@ import {
 import type { BpmnModeler } from "@softmodeler/modeler-core";
 import { validate } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
-import { useAppsStore } from "../store/apps-store.js";
+import { api } from "../lib/api.js";
 import { Layout } from "../components/Layout.js";
 import { CanvasHostContext } from "../components/canvas-host-context.js";
 import { applyPropertyChanges } from "../lib/property-changes.js";
@@ -207,34 +207,45 @@ function EditorShell() {
 export function AppEditorPage() {
   const { appId, modelId } = useParams();
   const navigate = useNavigate();
-  const hydrated = useAppsStore((s) => s._hydrated);
-  const appExists = useAppsStore((s) => s.apps.some((a) => a.id === appId));
   const openApp = useEditorStore((s) => s.openApp);
   const openModel = useEditorStore((s) => s.openModel);
   const currentAppId = useEditorStore((s) => s.currentAppId);
+  const [status, setStatus] = useState<"loading" | "ok" | "missing">("loading");
 
-  // Bind the session to this app (resets open tabs when the app changes).
+  // Bind the session to this app + verify it exists.
   useEffect(() => {
-    if (hydrated && appId && appExists && currentAppId !== appId) openApp(appId);
-  }, [hydrated, appId, appExists, currentAppId, openApp]);
+    if (!appId) return;
+    let alive = true;
+    setStatus("loading");
+    if (currentAppId !== appId) openApp(appId);
+    api
+      .getApp(appId)
+      .then(() => alive && setStatus("ok"))
+      .catch(() => alive && setStatus("missing"));
+    return () => {
+      alive = false;
+    };
+    // currentAppId intentionally omitted: openApp should run only on appId change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appId, openApp]);
 
-  // Open the routed model as a tab.
+  // Open the routed model as a tab once the app is confirmed.
   useEffect(() => {
-    if (hydrated && appId && appExists && modelId) openModel(appId, modelId);
-  }, [hydrated, appId, appExists, modelId, openModel]);
+    if (status === "ok" && appId && modelId) void openModel(appId, modelId);
+  }, [status, appId, modelId, openModel]);
 
   useEffect(() => {
-    if (hydrated && !appExists) navigate("/app", { replace: true });
-  }, [hydrated, appExists, navigate]);
+    if (status === "missing") navigate("/app", { replace: true });
+  }, [status, navigate]);
 
-  if (!hydrated) {
+  if (status === "loading") {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-off-white">
         <p className="text-[13px] text-slate-blue-soft">Loading…</p>
       </div>
     );
   }
-  if (!appExists) return null;
+  if (status === "missing") return null;
 
   return (
     <div className="relative h-screen w-screen overflow-hidden">

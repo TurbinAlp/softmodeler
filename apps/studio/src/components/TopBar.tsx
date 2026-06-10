@@ -2,14 +2,12 @@ import { useNavigate, useParams } from "react-router";
 import { IconButton } from "@softmodeler/ui-kit";
 import { Box, Boxes, Code, AlertTriangle, PanelRight } from "lucide-react";
 import { useEditorStore } from "../store/editor-store.js";
-import { useAppsStore } from "../store/apps-store.js";
 
 export function TopBar() {
   const navigate = useNavigate();
-  // Read the app from the route param — reliable immediately on load, unlike
-  // the editor-store currentAppId which is set a render later by an effect.
   const { appId } = useParams();
   const {
+    currentAppName: appName,
     validationIssues,
     showXmlViewer,
     showValidationPanel,
@@ -18,7 +16,6 @@ export function TopBar() {
     toggleValidationPanel,
     togglePropertiesPanel,
   } = useEditorStore();
-  const appName = useAppsStore((s) => s.apps.find((a) => a.id === appId)?.name);
 
   const errorCount = validationIssues.filter((i) => i.severity === "error").length;
   const warningCount = validationIssues.filter((i) => i.severity === "warning").length;

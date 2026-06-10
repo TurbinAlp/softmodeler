@@ -1,159 +1,100 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { persistStorage } from "../lib/storage.js";
-import { buildProcessXml } from "../lib/default-xml.js";
+import { api, type AppSummary, type AppDetail, type ModelRecord, type ModelWithApp, type ModelType } from "../lib/api.js";
 
-export type ModelType = "bpmn" | "dmn" | "cmmn";
+export type { ModelType, ModelRecord, AppSummary } from "../lib/api.js";
 
-export interface ModelEntry {
-  id: string;
-  name: string;
-  key: string;
-  type: ModelType;
-  description?: string;
-  /** BPMN XML for `bpmn` models; empty for dmn/cmmn until their editors land. */
-  xml: string;
-  createdAt: number;
-  updatedAt: number;
-}
+interface AppsState {
+  apps: AppSummary[];
+  appsLoaded: boolean;
+  allModels: ModelWithApp[];
+  current: AppDetail | null;
+  loading: boolean;
+  error: string | null;
 
-export interface AppDefinition {
-  id: string;
-  name: string;
-  key: string;
-  description?: string;
-  models: ModelEntry[];
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface AppsState {
-  apps: AppDefinition[];
-  /** True once persisted state has hydrated from IndexedDB. */
-  _hydrated: boolean;
-
-  createApp: (input: { name: string; key: string; description?: string }) => string;
-  deleteApp: (appId: string) => void;
-  renameApp: (appId: string, name: string) => void;
-
+  loadApps: () => Promise<void>;
+  loadAllModels: () => Promise<void>;
+  loadApp: (appId: string) => Promise<void>;
+  createApp: (input: { name: string; key: string; description?: string }) => Promise<string>;
+  deleteApp: (appId: string) => Promise<void>;
   addModel: (
     appId: string,
-    input: {
-      name: string;
-      key: string;
-      type: ModelType;
-      description?: string;
-      xml?: string;
-    },
-  ) => string;
-  updateModelXml: (appId: string, modelId: string, xml: string) => void;
-  renameModel: (appId: string, modelId: string, name: string) => void;
-  deleteModel: (appId: string, modelId: string) => void;
-
-  getApp: (appId: string) => AppDefinition | undefined;
-  getModel: (appId: string, modelId: string) => ModelEntry | undefined;
+    input: { name: string; key: string; type: ModelType; description?: string; xml?: string },
+  ) => Promise<ModelRecord>;
+  renameModel: (modelId: string, name: string) => Promise<void>;
+  deleteModel: (appId: string, modelId: string) => Promise<void>;
 }
 
-const uid = (prefix: string): string =>
-  `${prefix}-${crypto.randomUUID()}`;
+export const useAppsStore = create<AppsState>((set, get) => ({
+  apps: [],
+  appsLoaded: false,
+  allModels: [],
+  current: null,
+  loading: false,
+  error: null,
 
-/** Map updateable models of one app, bumping the app's updatedAt. */
-function patchApp(
-  apps: AppDefinition[],
-  appId: string,
-  patch: (app: AppDefinition) => AppDefinition,
-): AppDefinition[] {
-  return apps.map((a) => (a.id === appId ? { ...patch(a), updatedAt: Date.now() } : a));
-}
+  loadApps: async () => {
+    set({ loading: true, error: null });
+    try {
+      set({ apps: await api.listApps(), appsLoaded: true });
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : String(e) });
+    } finally {
+      set({ loading: false });
+    }
+  },
 
-export const useAppsStore = create<AppsState>()(
-  persist(
-    (set, get) => ({
-      apps: [],
-      _hydrated: false,
+  loadAllModels: async () => {
+    try {
+      set({ allModels: await api.listAllModels() });
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : String(e) });
+    }
+  },
 
-      createApp: ({ name, key, description }) => {
-        const now = Date.now();
-        const app: AppDefinition = {
-          id: uid("app"),
-          name,
-          key,
-          description,
-          models: [],
-          createdAt: now,
-          updatedAt: now,
-        };
-        set((s) => ({ apps: [...s.apps, app] }));
-        return app.id;
-      },
+  loadApp: async (appId) => {
+    set({ loading: true, error: null });
+    try {
+      set({ current: await api.getApp(appId) });
+    } catch (e) {
+      set({ current: null, error: e instanceof Error ? e.message : String(e) });
+    } finally {
+      set({ loading: false });
+    }
+  },
 
-      deleteApp: (appId) =>
-        set((s) => ({ apps: s.apps.filter((a) => a.id !== appId) })),
+  createApp: async (input) => {
+    const app = await api.createApp(input);
+    await get().loadApps();
+    return app.id;
+  },
 
-      renameApp: (appId, name) =>
-        set((s) => ({ apps: patchApp(s.apps, appId, (a) => ({ ...a, name })) })),
+  deleteApp: async (appId) => {
+    await api.deleteApp(appId);
+    set((s) => ({ apps: s.apps.filter((a) => a.id !== appId) }));
+  },
 
-      addModel: (appId, { name, key, type, description, xml }) => {
-        const now = Date.now();
-        const model: ModelEntry = {
-          id: uid("model"),
-          name,
-          key,
-          type,
-          description,
-          xml: xml ?? (type === "bpmn" ? buildProcessXml({ name, key, description }) : ""),
-          createdAt: now,
-          updatedAt: now,
-        };
-        set((s) => ({
-          apps: patchApp(s.apps, appId, (a) => ({ ...a, models: [...a.models, model] })),
-        }));
-        return model.id;
-      },
+  addModel: async (appId, input) => {
+    const model = await api.createModel(appId, input);
+    // refresh the open app detail if it's the one we added to
+    if (get().current?.id === appId) await get().loadApp(appId);
+    return model;
+  },
 
-      updateModelXml: (appId, modelId, xml) =>
-        set((s) => ({
-          apps: patchApp(s.apps, appId, (a) => ({
-            ...a,
-            models: a.models.map((m) =>
-              m.id === modelId ? { ...m, xml, updatedAt: Date.now() } : m,
-            ),
-          })),
-        })),
+  renameModel: async (modelId, name) => {
+    await api.renameModel(modelId, name);
+    set((s) =>
+      s.current
+        ? { current: { ...s.current, models: s.current.models.map((m) => (m.id === modelId ? { ...m, name } : m)) } }
+        : {},
+    );
+  },
 
-      renameModel: (appId, modelId, name) =>
-        set((s) => ({
-          apps: patchApp(s.apps, appId, (a) => ({
-            ...a,
-            models: a.models.map((m) =>
-              m.id === modelId ? { ...m, name, updatedAt: Date.now() } : m,
-            ),
-          })),
-        })),
-
-      deleteModel: (appId, modelId) =>
-        set((s) => ({
-          apps: patchApp(s.apps, appId, (a) => ({
-            ...a,
-            models: a.models.filter((m) => m.id !== modelId),
-          })),
-        })),
-
-      getApp: (appId) => get().apps.find((a) => a.id === appId),
-      getModel: (appId, modelId) =>
-        get()
-          .apps.find((a) => a.id === appId)
-          ?.models.find((m) => m.id === modelId),
-    }),
-    {
-      name: "softmodeler-apps",
-      storage: persistStorage,
-      partialize: (s) => ({ apps: s.apps }),
-      // Use setState (not direct mutation) so subscribers re-render once the
-      // async IndexedDB hydration finishes. Fires even when nothing was stored.
-      onRehydrateStorage: () => () => {
-        useAppsStore.setState({ _hydrated: true });
-      },
-    },
-  ),
-);
+  deleteModel: async (appId, modelId) => {
+    await api.deleteModel(modelId);
+    set((s) =>
+      s.current?.id === appId
+        ? { current: { ...s.current, models: s.current.models.filter((m) => m.id !== modelId) } }
+        : {},
+    );
+  },
+}));

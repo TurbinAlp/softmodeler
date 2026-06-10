@@ -31,7 +31,10 @@ const TYPE_ICON: Record<ModelType, React.ReactNode> = {
 export function WelcomePage() {
   const navigate = useNavigate();
   const apps = useAppsStore((s) => s.apps);
-  const hydrated = useAppsStore((s) => s._hydrated);
+  const appsLoaded = useAppsStore((s) => s.appsLoaded);
+  const allModels = useAppsStore((s) => s.allModels);
+  const loadApps = useAppsStore((s) => s.loadApps);
+  const loadAllModels = useAppsStore((s) => s.loadAllModels);
   const createApp = useAppsStore((s) => s.createApp);
   const deleteApp = useAppsStore((s) => s.deleteApp);
   const addModel = useAppsStore((s) => s.addModel);
@@ -64,21 +67,24 @@ export function WelcomePage() {
   };
   const matches = (name: string) => name.toLowerCase().includes(query.trim().toLowerCase());
 
+  // Load apps + the global model list on mount.
+  React.useEffect(() => {
+    void loadApps();
+    void loadAllModels();
+  }, [loadApps, loadAllModels]);
+
   const sortedApps = apps.filter((a) => matches(a.name)).sort(cmp);
-  const allModels = apps.flatMap((a) =>
-    a.models.map((m) => ({ ...m, appId: a.id, appName: a.name })),
-  );
   const sortedModels = allModels.filter((m) => matches(m.name)).sort(cmp);
 
-  const handleCreate = (result: CreateAppResult) => {
+  const handleCreate = async (result: CreateAppResult) => {
     setDialogOpen(false);
-    navigate(`/app/${createApp(result)}`);
+    navigate(`/app/${await createApp(result)}`);
   };
-  const handleImport = (result: ImportAppResult) => {
+  const handleImport = async (result: ImportAppResult) => {
     setDialogOpen(false);
     const key = slug(result.fileName);
-    const appId = createApp({ name: result.fileName, key, description: "" });
-    addModel(appId, { name: result.fileName, key, type: "bpmn", xml: result.xml });
+    const appId = await createApp({ name: result.fileName, key, description: "" });
+    await addModel(appId, { name: result.fileName, key, type: "bpmn", xml: result.xml });
     navigate(`/app/${appId}`);
   };
   const openModel = (m: { appId: string; id: string }) => navigate(`/app/${m.appId}/model/${m.id}`);
@@ -195,7 +201,7 @@ export function WelcomePage() {
 
       {/* ── Content ── */}
       <div className="relative z-0 mx-auto w-full max-w-[1000px] flex-1 overflow-y-auto px-8 py-8">
-        {!hydrated ? (
+        {!appsLoaded ? (
           <p className="py-20 text-center text-[13px] text-slate-blue-soft">Loading…</p>
         ) : tab === "apps" ? (
           apps.length === 0 ? (
@@ -208,7 +214,7 @@ export function WelcomePage() {
                   view={view}
                   icon={<Boxes size={26} />}
                   title={app.name}
-                  subtitle={`${app.models.length} model${app.models.length === 1 ? "" : "s"}`}
+                  subtitle={`${app.modelCount} model${app.modelCount === 1 ? "" : "s"}`}
                   onClick={() => navigate(`/app/${app.id}`)}
                   menuOpen={menuFor === app.id}
                   onMenuToggle={() => setMenuFor((m) => (m === app.id ? null : app.id))}

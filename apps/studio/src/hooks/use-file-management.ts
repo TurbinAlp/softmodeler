@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useModeler } from "@softmodeler/modeler-core";
 import { useEditorStore } from "../store/editor-store.js";
-import { useAppsStore } from "../store/apps-store.js";
+import { api } from "../lib/api.js";
 import { downloadFile, downloadBlob, svgToPng, patchCollapsedSubProcesses } from "../lib/export-utils.js";
 
 function stripBpmnExtension(name: string): string {
@@ -25,13 +25,16 @@ export function useFileManagement() {
   const { fileName, currentXml } = useEditorStore();
   const currentAppId = useEditorStore((s) => s.currentAppId);
   const openModel = useEditorStore((s) => s.openModel);
-  const addModel = useAppsStore((s) => s.addModel);
 
-  const handleNew = useCallback(() => {
+  const handleNew = useCallback(async () => {
     if (!currentAppId) return;
-    const id = addModel(currentAppId, { name: "Untitled", key: `process_${Date.now().toString(36)}`, type: "bpmn" });
-    openModel(currentAppId, id);
-  }, [currentAppId, addModel, openModel]);
+    const m = await api.createModel(currentAppId, {
+      name: "Untitled",
+      key: `process_${Date.now().toString(36)}`,
+      type: "bpmn",
+    });
+    void openModel(currentAppId, m.id);
+  }, [currentAppId, openModel]);
 
   const handleOpen = useCallback(() => {
     if (!currentAppId) return;
@@ -42,17 +45,17 @@ export function useFileManagement() {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         const xml = ev.target?.result as string;
         if (!xml) return;
         const name = stripBpmnExtension(file.name);
-        const id = addModel(currentAppId, { name, key: slug(name), type: "bpmn", xml });
-        openModel(currentAppId, id);
+        const m = await api.createModel(currentAppId, { name, key: slug(name), type: "bpmn", xml });
+        void openModel(currentAppId, m.id);
       };
       reader.readAsText(file);
     };
     input.click();
-  }, [currentAppId, addModel, openModel]);
+  }, [currentAppId, openModel]);
 
   const handleSave = useCallback(() => {
     if (hasBlockingErrors()) {

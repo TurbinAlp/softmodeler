@@ -10,7 +10,7 @@ import {
   Table2,
   FolderTree,
 } from "lucide-react";
-import { useAppsStore, type ModelType, type ModelEntry } from "../store/apps-store.js";
+import { useAppsStore, type ModelType, type ModelRecord } from "../store/apps-store.js";
 import {
   CreateDiagramDialog,
   type CreateDiagramResult,
@@ -57,11 +57,12 @@ export function AppHomePage() {
   const { appId } = useParams();
   const navigate = useNavigate();
 
-  const hydrated = useAppsStore((s) => s._hydrated);
-  const app = useAppsStore((s) => s.apps.find((a) => a.id === appId));
+  const loadApp = useAppsStore((s) => s.loadApp);
+  const current = useAppsStore((s) => s.current);
   const addModel = useAppsStore((s) => s.addModel);
   const deleteModel = useAppsStore((s) => s.deleteModel);
 
+  const [status, setStatus] = React.useState<"loading" | "ok" | "missing">("loading");
   const [query, setQuery] = React.useState("");
   const [typeFilter, setTypeFilter] = React.useState<TypeFilter>("all");
   const [view, setView] = React.useState<ViewMode>("list");
@@ -73,17 +74,32 @@ export function AppHomePage() {
   const [menuFor, setMenuFor] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (hydrated && !app) navigate("/app", { replace: true });
-  }, [hydrated, app, navigate]);
+    if (!appId) return;
+    let alive = true;
+    setStatus("loading");
+    void loadApp(appId).then(() => {
+      if (!alive) return;
+      const cur = useAppsStore.getState().current;
+      setStatus(cur && cur.id === appId ? "ok" : "missing");
+    });
+    return () => {
+      alive = false;
+    };
+  }, [appId, loadApp]);
 
-  if (!hydrated) {
+  React.useEffect(() => {
+    if (status === "missing") navigate("/app", { replace: true });
+  }, [status, navigate]);
+
+  if (status === "loading") {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-off-white">
         <p className="text-[13px] text-slate-blue-soft">Loading…</p>
       </div>
     );
   }
-  if (!app) return null;
+  if (status === "missing" || !current) return null;
+  const app = current;
 
   const matches = (n: string) => n.toLowerCase().includes(query.trim().toLowerCase());
   const models = app.models
@@ -93,34 +109,34 @@ export function AppHomePage() {
       return sortDir === "asc" ? r : -r;
     });
 
-  const openModel = (m: ModelEntry) => navigate(`/app/${app.id}/model/${m.id}`);
+  const openModel = (m: ModelRecord) => navigate(`/app/${app.id}/model/${m.id}`);
   const openCreate = (type: ModelType) => {
     setCreateType(type);
     setCreateOpen(true);
   };
-  const handleCreate = (result: CreateDiagramResult) => {
+  const handleCreate = async (result: CreateDiagramResult) => {
     setCreateOpen(false);
-    const modelId = addModel(app.id, {
+    const m = await addModel(app.id, {
       name: result.name,
       key: result.key,
       type: result.type,
       description: result.description,
     });
-    navigate(`/app/${app.id}/model/${modelId}`);
+    navigate(`/app/${app.id}/model/${m.id}`);
   };
-  const handleImport = (result: ImportDiagramResult) => {
+  const handleImport = async (result: ImportDiagramResult) => {
     setCreateOpen(false);
-    const modelId = addModel(app.id, {
+    const m = await addModel(app.id, {
       name: result.fileName,
       key: slug(result.fileName),
       type: "bpmn",
       xml: result.xml,
     });
-    navigate(`/app/${app.id}/model/${modelId}`);
+    navigate(`/app/${app.id}/model/${m.id}`);
   };
-  const handleDelete = (m: ModelEntry) => {
+  const handleDelete = (m: ModelRecord) => {
     setMenuFor(null);
-    if (confirm(`Delete diagram "${m.name}"?`)) deleteModel(app.id, m.id);
+    if (confirm(`Delete diagram "${m.name}"?`)) void deleteModel(app.id, m.id);
   };
 
   return (
@@ -286,11 +302,11 @@ function ModelTable({
   onOpen,
   onDelete,
 }: {
-  models: ModelEntry[];
+  models: ModelRecord[];
   menuFor: string | null;
   setMenuFor: (id: string | null) => void;
-  onOpen: (m: ModelEntry) => void;
-  onDelete: (m: ModelEntry) => void;
+  onOpen: (m: ModelRecord) => void;
+  onDelete: (m: ModelRecord) => void;
 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-blue-faint bg-white">
@@ -351,7 +367,7 @@ function RowMenu({ open, onToggle, onDelete }: { open: boolean; onToggle: () => 
   );
 }
 
-function ModelCard({ model, onOpen, onDelete }: { model: ModelEntry; onOpen: () => void; onDelete: () => void }) {
+function ModelCard({ model, onOpen, onDelete }: { model: ModelRecord; onOpen: () => void; onDelete: () => void }) {
   return (
     <div
       onClick={onOpen}
