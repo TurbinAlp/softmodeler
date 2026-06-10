@@ -1,4 +1,4 @@
-import flowableJson from "./flowable.json";
+import flowableJson from "./flowable.json" with { type: "json" };
 
 /**
  * The Flowable BPMN moddle descriptor.
