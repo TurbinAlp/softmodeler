@@ -5,6 +5,7 @@ import {
   getColumns,
   editInputColumn,
   editOutputColumn,
+  sanitizeNumeric,
   type InputColumn,
   type OutputColumn,
 } from "@softmodeler/dmn-core";
@@ -195,8 +196,9 @@ function EditColumnDialog({
                 <div key={i} className="flex items-center gap-2">
                   <input
                     type="text"
+                    inputMode={draftType === "number" ? "decimal" : undefined}
                     value={v}
-                    onChange={(e) => setValueAt(i, e.target.value)}
+                    onChange={(e) => setValueAt(i, draftType === "number" ? sanitizeNumeric(e.target.value) : e.target.value)}
                     placeholder="value"
                     className="flex-1 rounded-lg border border-slate-blue-line bg-white px-3.5 py-2.5 text-[13px] text-sm-black outline-none focus:border-sage-green"
                   />
