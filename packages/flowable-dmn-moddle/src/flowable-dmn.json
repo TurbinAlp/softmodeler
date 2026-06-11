@@ -1,0 +1,10 @@
+{
+  "name": "Flowable",
+  "uri": "http://flowable.org/dmn",
+  "prefix": "flowable",
+  "xml": {
+    "tagAlias": "lowerCase"
+  },
+  "associations": [],
+  "types": []
+}

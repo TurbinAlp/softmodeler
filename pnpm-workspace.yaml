@@ -7,3 +7,5 @@ onlyBuiltDependencies:
 allowBuilds:
   esbuild: true
   better-sqlite3: true
+  # inferno (via dmn-js) only has an opencollective donation postinstall — skip it.
+  inferno: false
