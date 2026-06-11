@@ -7,6 +7,10 @@ describe("parseUnaryTest", () => {
     ["-", { operator: "any", value: "" }],
     ['"yes"', { operator: "=", value: '"yes"' }],
     ["42", { operator: "=", value: "42" }],
+    // Flowable operator syntax
+    ["== 1", { operator: "=", value: "1" }],
+    ['== "TT"', { operator: "=", value: '"TT"' }],
+    ['!= "x"', { operator: "!=", value: '"x"' }],
     ['not("yes")', { operator: "!=", value: '"yes"' }],
     ["> 100", { operator: ">", value: "100" }],
     ["<=5", { operator: "<=", value: "5" }],
@@ -25,8 +29,8 @@ describe("parseUnaryTest", () => {
 describe("composeUnaryTest", () => {
   it("round-trips simple operators", () => {
     expect(composeUnaryTest("any", "")).toBe("");
-    expect(composeUnaryTest("=", '"yes"')).toBe('"yes"');
-    expect(composeUnaryTest("!=", '"yes"')).toBe('not("yes")');
+    expect(composeUnaryTest("=", '"yes"')).toBe('== "yes"');
+    expect(composeUnaryTest("!=", '"yes"')).toBe('!= "yes"');
     expect(composeUnaryTest(">", "100")).toBe("> 100");
     expect(composeUnaryTest("<=", "5")).toBe("<= 5");
     expect(composeUnaryTest("in", '"a", "b"')).toBe('"a", "b"');

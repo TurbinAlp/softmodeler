@@ -76,6 +76,12 @@ export function parseUnaryTest(rawText: string | undefined): SimpleTest | null {
 
   if (text === "" || text === "-") return { operator: "any", value: "" };
 
+  // Flowable operator syntax: == value (equals), != value (not equals).
+  const eq = /^==\s*(.+)$/s.exec(text);
+  if (eq) return { operator: "=", value: (eq[1] ?? "").trim() };
+  const ne = /^!=\s*(.+)$/s.exec(text);
+  if (ne) return { operator: "!=", value: (ne[1] ?? "").trim() };
+
   // not(...) → != (single) or "not in" (list)
   const notMatch = /^not\((.*)\)$/s.exec(text);
   if (notMatch) {
@@ -101,9 +107,12 @@ export function composeUnaryTest(operator: SimpleOperator, value: string): strin
     case "any":
       return "";
     case "=":
+      // Flowable equals syntax.
+      return v === "" ? "" : `== ${v}`;
+    case "!=":
+      return v === "" ? "" : `!= ${v}`;
     case "in":
       return v;
-    case "!=":
     case "not in":
       return v === "" ? "" : `not(${v})`;
     default:
