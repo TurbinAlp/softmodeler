@@ -8,6 +8,8 @@ import {
   getService,
 } from "@softmodeler/modeler-core";
 import type { BpmnModeler } from "@softmodeler/modeler-core";
+import { DmnModelerContext, useDmnModeler, createDmnModeler, openEditableView } from "@softmodeler/dmn-core";
+import type { DmnModeler } from "@softmodeler/dmn-core";
 import { validate } from "@softmodeler/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { api } from "../lib/api.js";
@@ -16,24 +18,26 @@ import { CanvasHostContext } from "../components/canvas-host-context.js";
 import { applyPropertyChanges } from "../lib/property-changes.js";
 
 /**
- * One bpmn-js Modeler per open BPMN tab. dmn/cmmn tabs get no modeler
+ * One modeler per open tab: a bpmn-js Modeler for BPMN tabs, a dmn-js Modeler
+ * for DMN tabs (each kept alive across tab switches). cmmn tabs get no modeler
  * (Layout renders a placeholder). Only the active tab's container is shown.
  */
 function MultiTabCanvas({ children }: { children: React.ReactNode }) {
   const containerHostRef = useRef<HTMLDivElement>(null);
-  const modelersRef = useRef<Map<string, BpmnModeler>>(new Map());
+  const bpmnModelersRef = useRef<Map<string, BpmnModeler>>(new Map());
+  const dmnModelersRef = useRef<Map<string, DmnModeler>>(new Map());
   const containersRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const [activeModeler, setActiveModeler] = useState<BpmnModeler | null>(null);
+  const [activeDmnModeler, setActiveDmnModeler] = useState<DmnModeler | null>(null);
 
   const tabs = useEditorStore((s) => s.tabs);
   const activeTabId = useEditorStore((s) => s.activeTabId);
 
-  const ensureModeler = useCallback((tabId: string, xml: string): BpmnModeler | null => {
-    const existing = modelersRef.current.get(tabId);
+  const ensureContainer = useCallback((tabId: string): HTMLDivElement | null => {
+    const existing = containersRef.current.get(tabId);
     if (existing) return existing;
     const host = containerHostRef.current;
     if (!host) return null;
-
     const container = document.createElement("div");
     container.style.width = "100%";
     container.style.height = "100%";
@@ -42,47 +46,109 @@ function MultiTabCanvas({ children }: { children: React.ReactNode }) {
     container.style.display = "none";
     host.appendChild(container);
     containersRef.current.set(tabId, container);
-
-    const instance = createModeler(container);
-    modelersRef.current.set(tabId, instance);
-    void instance.importXML(xml).catch((err: unknown) => {
-      console.error(`[AppEditor] Failed to import XML for tab ${tabId}:`, err);
-    });
-    return instance;
+    return container;
   }, []);
+
+  const ensureBpmnModeler = useCallback(
+    (tabId: string, xml: string): BpmnModeler | null => {
+      const existing = bpmnModelersRef.current.get(tabId);
+      if (existing) return existing;
+      const container = ensureContainer(tabId);
+      if (!container) return null;
+      const instance = createModeler(container);
+      bpmnModelersRef.current.set(tabId, instance);
+      void instance.importXML(xml).catch((err: unknown) => {
+        console.error(`[AppEditor] Failed to import BPMN XML for tab ${tabId}:`, err);
+      });
+      return instance;
+    },
+    [ensureContainer],
+  );
+
+  const ensureDmnModeler = useCallback(
+    (tabId: string, xml: string): DmnModeler | null => {
+      const existing = dmnModelersRef.current.get(tabId);
+      if (existing) return existing;
+      const container = ensureContainer(tabId);
+      if (!container) return null;
+      const instance = createDmnModeler(container);
+      dmnModelersRef.current.set(tabId, instance);
+      void instance
+        .importXML(xml)
+        // Open the decision table straight away (Flowable-style), skipping the DRD.
+        .then(() => openEditableView(instance))
+        .catch((err: unknown) => {
+          console.error(`[AppEditor] Failed to import DMN XML for tab ${tabId}:`, err);
+        });
+      return instance;
+    },
+    [ensureContainer],
+  );
 
   useEffect(() => {
     if (!containerHostRef.current) return;
     const tab = tabs.find((t) => t.id === activeTabId);
-    let modeler: BpmnModeler | null = null;
-    if (tab && tab.type === "bpmn") modeler = ensureModeler(activeTabId, tab.xml);
+    let bpmn: BpmnModeler | null = null;
+    let dmn: DmnModeler | null = null;
+    if (tab?.type === "bpmn") bpmn = ensureBpmnModeler(activeTabId, tab.xml);
+    else if (tab?.type === "dmn") dmn = ensureDmnModeler(activeTabId, tab.xml);
     containersRef.current.forEach((el, id) => {
       el.style.display = id === activeTabId ? "block" : "none";
     });
-    setActiveModeler(modeler);
-  }, [activeTabId, tabs, ensureModeler]);
+    setActiveModeler(bpmn);
+    setActiveDmnModeler(dmn);
+  }, [activeTabId, tabs, ensureBpmnModeler, ensureDmnModeler]);
 
   useEffect(() => {
     const tabIds = new Set(tabs.map((t) => t.id));
-    for (const [id, modeler] of modelersRef.current) {
-      if (!tabIds.has(id)) {
+    const destroyRemoved = <T extends { destroy: () => void }>(map: Map<string, T>) => {
+      for (const [id, modeler] of map) {
+        if (tabIds.has(id)) continue;
         try {
           modeler.destroy();
         } catch {
           /* ignore */
         }
-        modelersRef.current.delete(id);
+        map.delete(id);
         containersRef.current.get(id)?.remove();
         containersRef.current.delete(id);
       }
-    }
+    };
+    destroyRemoved(bpmnModelersRef.current);
+    destroyRemoved(dmnModelersRef.current);
   }, [tabs]);
 
   return (
     <ModelerContext.Provider value={activeModeler}>
-      <CanvasHostContext.Provider value={containerHostRef}>{children}</CanvasHostContext.Provider>
+      <DmnModelerContext.Provider value={activeDmnModeler}>
+        <CanvasHostContext.Provider value={containerHostRef}>{children}</CanvasHostContext.Provider>
+      </DmnModelerContext.Provider>
     </ModelerContext.Provider>
   );
+}
+
+/**
+ * Bridges dmn-js edits into the editor store. dmn-js's Manager-level
+ * `commandStack.changed` follows the active view (DRD / table / literal), so
+ * one subscription covers every edit. Renders nothing.
+ */
+function DmnEditorBridge() {
+  const dmnModeler = useDmnModeler();
+  const setCurrentXml = useEditorStore((s) => s.setCurrentXml);
+
+  useEffect(() => {
+    if (!dmnModeler) return;
+    const handler = () => {
+      void dmnModeler.saveXML({ format: true }).then(
+        ({ xml }) => setCurrentXml(xml),
+        (err: unknown) => console.error("[AppEditor] Failed to save DMN XML:", err),
+      );
+    };
+    dmnModeler.on("commandStack.changed", handler);
+    return () => dmnModeler.off("commandStack.changed", handler);
+  }, [dmnModeler, setCurrentXml]);
+
+  return null;
 }
 
 function EditorShell() {
@@ -251,6 +317,7 @@ export function AppEditorPage() {
     <div className="relative h-screen w-screen overflow-hidden">
       <MultiTabCanvas key={appId}>
         <EditorShell />
+        <DmnEditorBridge />
       </MultiTabCanvas>
     </div>
   );

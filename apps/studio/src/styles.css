@@ -6,15 +6,98 @@
 @import "bpmn-js/dist/assets/bpmn-js.css";
 @import "bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css";
 
+/* dmn-js: DRD + decision-table + literal-expression editors (diagram-js.css shared above). */
+@import "dmn-js/dist/assets/dmn-js-shared.css";
+@import "dmn-js/dist/assets/dmn-js-drd.css";
+@import "dmn-js/dist/assets/dmn-js-decision-table.css";
+@import "dmn-js/dist/assets/dmn-js-decision-table-controls.css";
+@import "dmn-js/dist/assets/dmn-js-literal-expression.css";
+@import "dmn-js/dist/assets/dmn-font/css/dmn-embedded.css";
+
 /* Ensure the bpmn-js container fills its parent */
 .bjs-container {
   width: 100% !important;
   height: 100% !important;
 }
 
-/* Hide the default bpmn-js palette — we use our own custom React palette */
-.djs-palette {
+/* Hide the default bpmn-js palette — we use our own custom React palette.
+   Scoped to the bpmn-js container so the dmn-js DRD keeps its own palette. */
+.bjs-container .djs-palette {
   display: none !important;
+}
+
+/* ── dmn-js editor: match the app shell (Inter font + sage-green accent) ──
+   dmn-js exposes themable CSS variables on .dmn-js-parent; our rules load after
+   the dmn-js stylesheets so these overrides win. The accent ramp is recolored
+   from dmn-js's default blue to the sage brand family. */
+.dmn-js-parent {
+  height: 100%;
+  --decision-table-font-family: "Inter", system-ui, sans-serif;
+  --literal-expression-font-family: "Inter", system-ui, sans-serif;
+  --boxed-expression-font-family: "Inter", system-ui, sans-serif;
+  --color-blue-205-100-35: hsl(137 28% 30%);
+  --color-blue-205-100-45: hsl(137 24% 40%);
+  --color-blue-205-100-45-opacity-30: hsl(137 24% 40% / 30%);
+  --color-blue-205-100-50: hsl(137 22% 44%);
+  --color-blue-205-100-50-opacity-15: hsl(137 22% 44% / 15%);
+  --color-blue-205-100-70: hsl(137 22% 64%);
+  --color-blue-205-100-80: hsl(137 26% 80%);
+  --color-blue-205-100-95: hsl(137 30% 95%);
+}
+
+/* ── Decision table: Flowable layout in our sage + neutral brand ── */
+/* Hit policy as a filled sage badge in the table header bar. */
+.dmn-decision-table-container .hit-policy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-sage-green);
+  color: #fff;
+  font-weight: 700;
+}
+.dmn-decision-table-container .hit-policy-explanation {
+  color: rgba(255, 255, 255, 0.85);
+}
+/* Output column gets a light sage tint; header sub-text stays neutral grey
+   (hierarchy via weight, per the brand), type italicised. */
+.dmn-decision-table-container thead th.output-cell {
+  background: var(--color-sage-green-faint);
+}
+.dmn-decision-table-container thead .input-cell .input-variable,
+.dmn-decision-table-container thead .output-cell .output-variable {
+  color: var(--color-slate-blue-muted);
+}
+.dmn-decision-table-container thead .input-cell .clause,
+.dmn-decision-table-container thead .output-cell .clause {
+  font-style: italic;
+}
+/* Simple-mode input entry: operator dropdown + value (Flowable-style). */
+.dmn-decision-table-container .dms-simple-input {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+.dmn-decision-table-container .dms-simple-operator {
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--color-slate-blue-muted);
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.dmn-decision-table-container .dms-simple-value {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  padding: 4px 6px;
+  outline: none;
+}
+.dmn-decision-table-container .dms-simple-value:focus {
+  box-shadow: inset 0 -2px 0 var(--color-sage-green);
 }
 
 /* ── Palette Panel ── */

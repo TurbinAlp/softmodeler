@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { PropertiesPanel } from "@softmodeler/properties-panel";
 import { Toast, ToastContainer } from "@softmodeler/ui-kit";
 import type { ValidationIssue } from "@softmodeler/validators";
-import { Layers, Table2, FolderTree } from "lucide-react";
+import { Layers, FolderTree } from "lucide-react";
 import { CanvasHostContext } from "./canvas-host-context.js";
 import { useEditorStore } from "../store/editor-store.js";
 import { TopBar } from "./TopBar.js";
@@ -64,7 +64,7 @@ export function Layout({ onPropertyChange }: LayoutProps) {
           <div className="pointer-events-auto relative flex-1 min-h-0">
             <div ref={canvasHostRef} className="absolute inset-0" />
             {!activeTab && <EmptyEditor />}
-            {activeTab && !isBpmn && <ComingSoonInline type={activeTab.type as "dmn" | "cmmn"} />}
+            {activeTab?.type === "cmmn" && <ComingSoonInline type="cmmn" />}
           </div>
 
           {isBpmn && <Toolbar />}
@@ -124,13 +124,13 @@ function EmptyEditor() {
   );
 }
 
-function ComingSoonInline({ type }: { type: "dmn" | "cmmn" }) {
-  const label = type === "dmn" ? "Decision (DMN)" : "Case (CMMN)";
+function ComingSoonInline({ type }: { type: "cmmn" }) {
+  const label = type === "cmmn" ? "Case (CMMN)" : "";
   return (
     <div className="absolute inset-0 z-[5] flex items-center justify-center bg-off-white">
       <div className="flex max-w-[340px] flex-col items-center gap-4 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl text-slate-blue" style={{ background: "var(--color-slate-blue-faint)" }}>
-          {type === "dmn" ? <Table2 size={30} /> : <FolderTree size={30} />}
+          <FolderTree size={30} />
         </div>
         <div className="flex flex-col gap-1.5">
           <h2 className="text-[18px] font-semibold text-sm-black">{label} editor coming soon</h2>
