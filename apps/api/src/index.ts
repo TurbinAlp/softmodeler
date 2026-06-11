@@ -53,7 +53,9 @@ app.get("/api/apps/:id/models", (c) => c.json(core.listModels(c.req.param("id"))
 app.post("/api/apps/:id/models", async (c) => {
   const b = await c.req.json<{ name?: string; key?: string; type?: core.ModelType; description?: string; xml?: string }>();
   if (!b.name || !b.key || !b.type) return c.json({ error: "name, key and type are required" }, 400);
-  const xml = b.xml !== undefined ? await core.ensureRenderable(b.xml) : undefined;
+  // ensureRenderable is BPMN-only (dagre layout); never run it on DMN/CMMN XML.
+  const xml =
+    b.xml !== undefined ? (b.type === "bpmn" ? await core.ensureRenderable(b.xml) : b.xml) : undefined;
   const model = core.createModel(c.req.param("id"), {
     name: b.name,
     key: b.key,
@@ -71,9 +73,14 @@ app.get("/api/models/:id", (c) => {
 });
 
 app.put("/api/models/:id/xml", async (c) => {
+  const id = c.req.param("id");
   const b = await c.req.json<{ xml?: string }>();
   if (typeof b.xml !== "string") return c.json({ error: "xml is required" }, 400);
-  core.updateModelXml(c.req.param("id"), await core.ensureRenderable(b.xml));
+  const model = core.getModel(id);
+  if (!model) return c.json({ error: "not found" }, 404);
+  // Only BPMN gets the dagre auto-layout pass; DMN/CMMN XML is stored verbatim.
+  const xml = model.type === "bpmn" ? await core.ensureRenderable(b.xml) : b.xml;
+  core.updateModelXml(id, xml);
   return c.json({ ok: true });
 });
 
@@ -105,6 +112,20 @@ app.post("/api/bpmn/inspect", async (c) => {
 app.post("/api/bpmn/generate", async (c) => {
   const b = await c.req.json<{ name: string; key: string; description?: string }>();
   return c.json({ xml: core.generateProcess(b) });
+});
+
+// ── DMN logic ──
+app.post("/api/dmn/validate", async (c) => {
+  const { xml } = await c.req.json<{ xml: string }>();
+  return c.json(await core.validateDmnXml(xml));
+});
+app.post("/api/dmn/inspect", async (c) => {
+  const { xml } = await c.req.json<{ xml: string }>();
+  return c.json(await core.inspectDmn(xml));
+});
+app.post("/api/dmn/generate", async (c) => {
+  const b = await c.req.json<{ name: string; key: string; description?: string }>();
+  return c.json({ xml: core.generateDecision(b) });
 });
 
 app.onError((err, c) => {
