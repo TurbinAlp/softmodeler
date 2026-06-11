@@ -22,7 +22,7 @@ function hasBlockingErrors(): boolean {
 
 export function useFileManagement() {
   const modeler = useModeler();
-  const { fileName, currentXml } = useEditorStore();
+  const fileName = useEditorStore((s) => s.fileName);
   const currentAppId = useEditorStore((s) => s.currentAppId);
   const openModel = useEditorStore((s) => s.openModel);
 
@@ -58,12 +58,19 @@ export function useFileManagement() {
   }, [currentAppId, openModel]);
 
   const handleSave = useCallback(() => {
-    if (hasBlockingErrors()) {
-      useEditorStore.getState().setValidationBlockOpen(true);
+    const st = useEditorStore.getState();
+    const activeTab = st.tabs.find((t) => t.id === st.activeTabId);
+    // DMN exports as a Flowable-deployable .dmn (no BPMN validation gate).
+    if (activeTab?.type === "dmn") {
+      downloadFile(st.currentXml, `${stripBpmnExtension(st.fileName)}.dmn`, "application/xml");
       return;
     }
-    downloadFile(patchCollapsedSubProcesses(currentXml), toBpmnFileName(fileName), "application/xml");
-  }, [currentXml, fileName]);
+    if (hasBlockingErrors()) {
+      st.setValidationBlockOpen(true);
+      return;
+    }
+    downloadFile(patchCollapsedSubProcesses(st.currentXml), toBpmnFileName(st.fileName), "application/xml");
+  }, []);
 
   const handleExportBpmn = handleSave;
 

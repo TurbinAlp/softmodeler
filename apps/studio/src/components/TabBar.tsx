@@ -31,6 +31,9 @@ export function TabBar() {
   const { canUndo, canRedo, undo, redo } = useCommandStack();
   const { handleSave } = useFileManagement();
 
+  const activeType = tabs.find((t) => t.id === activeTabId)?.type;
+  const exportTooltip = activeType === "dmn" ? "Export DMN (Ctrl+S)" : "Export BPMN (Ctrl+S)";
+
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [editValue, setEditValue] = React.useState("");
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -83,7 +86,7 @@ export function TabBar() {
     <>
       <div className="flex h-10 items-center gap-1 border-b border-slate-blue-faint bg-white px-2 shrink-0">
         {/* Action cluster */}
-        <IconButton variant="ghost" size="sm" onClick={handleSave} tooltip="Export BPMN (Ctrl+S)">
+        <IconButton variant="ghost" size="sm" onClick={handleSave} tooltip={exportTooltip}>
           <Save size={16} />
         </IconButton>
         <IconButton variant="ghost" size="sm" disabled={!canUndo} onClick={undo} tooltip="Undo (Ctrl+Z)">
