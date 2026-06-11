@@ -223,14 +223,15 @@
   padding-right: 22px;
 }
 
-/* Input/output columns ~20% wider than the dmn-js 192px default. min-width
-   forces it even though .tjs-container sizes to min-content. */
+/* Input/output column width. Since .tjs-container is min-content and .tjs-table
+   is width:100%, these widths drive the overall table width — shrinking them
+   shrinks the whole table. 168px ≈ 40% narrower than the previous 280px. */
 .dmn-decision-table-container th.input-cell,
 .dmn-decision-table-container th.output-cell,
 .dmn-decision-table-container td.input-cell,
 .dmn-decision-table-container td.output-cell {
-  width: 280px;
-  min-width: 280px;
+  width: 168px;
+  min-width: 168px;
 }
 
 /* ── Palette Panel ── */
