@@ -45,58 +45,166 @@
   --color-blue-205-100-95: hsl(137 30% 95%);
 }
 
-/* ── Decision table: Flowable layout in our sage + neutral brand ── */
-/* Hit policy as a filled sage badge in the table header bar. */
-.dmn-decision-table-container .hit-policy {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: var(--color-sage-green);
-  color: #fff;
+/* ── Decision table: clean monochrome + sage brand ──
+   Semantic table vars are defined on .dmn-decision-table-container; our rules
+   load after dmn-js so these win. Text pure black, borders/surfaces neutral
+   grey, sage-green as the single accent (selection, add-rule, focus). */
+.dmn-decision-table-container {
+  --decision-table-color: #000;
+  --table-cell-color: #000;
+  --table-cell-border-color: var(--color-slate-blue-line);
+  --table-head-border-color: var(--color-slate-blue-line);
+  --table-head-separator-color: var(--color-slate-blue-line);
+  --table-head-variable-color: var(--color-slate-blue-muted);
+  --table-head-clause-color: var(--color-slate-blue-muted);
+  --table-row-alternative-background-color: var(--color-slate-blue-surface);
+  --table-cell-selected-outline-color: var(--color-sage-green);
+  --table-foot-add-rule-color: var(--color-slate-blue-muted);
+  --table-foot-add-rule-hover-color: var(--color-sage-green);
+  --table-foot-add-rule-border-color: var(--color-slate-blue-line);
+  --table-foot-add-rule-hover-border-color: var(--color-sage-green);
+}
+/* Header group label: WHEN · INPUTS / THEN · OUTPUTS (uppercase, muted). */
+.dmn-decision-table-container thead .clause {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-slate-blue-muted);
+}
+.dmn-decision-table-container thead .input-cell .clause::after {
+  content: " · Inputs";
+}
+.dmn-decision-table-container thead .output-cell .clause::after {
+  content: " · Outputs";
+}
+.dmn-decision-table-container thead .annotation {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-slate-blue-muted);
+}
+/* Column name bold; the type shown as a neutral pill (not plain text). */
+.dmn-decision-table-container thead .input-label,
+.dmn-decision-table-container thead .input-expression,
+.dmn-decision-table-container thead .output-label,
+.dmn-decision-table-container thead .output-name {
   font-weight: 700;
+  color: #000;
 }
-.dmn-decision-table-container .hit-policy-explanation {
-  color: rgba(255, 255, 255, 0.85);
+.dmn-decision-table-container thead .input-variable,
+.dmn-decision-table-container thead .output-variable {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-slate-blue-faint);
+  color: var(--color-slate-blue-muted);
+  font-size: 11px;
 }
-/* Output column gets a light sage tint; header sub-text stays neutral grey
-   (hierarchy via weight, per the brand), type italicised. */
+/* Sage add-input / add-output buttons. */
+.dmn-decision-table-container .add-input,
+.dmn-decision-table-container .add-output {
+  color: var(--color-sage-green);
+}
+
+/* Hide dmn-js's "View DRD" button — single-decision models open straight to the
+   table, so there's no DRD to navigate back to. */
+.dmn-js-parent .view-drd {
+  display: none;
+}
+
+/* dmn-js's native hit-policy bar + inline hint are replaced by the branded
+   React DmnHitPolicyBar rendered above the table. */
+.dmn-decision-table-container .decision-table-properties,
+.dms-hit-policy-hint {
+  display: none;
+}
+/* The rules grid as a rounded card. */
+.dmn-decision-table-container .tjs-table-container {
+  border-top: solid 1px var(--table-cell-border-color);
+  border-radius: 10px;
+}
+.dmn-decision-table-container thead th {
+  background: var(--color-slate-blue-surface);
+}
 .dmn-decision-table-container thead th.output-cell {
   background: var(--color-sage-green-faint);
 }
-.dmn-decision-table-container thead .input-cell .input-variable,
-.dmn-decision-table-container thead .output-cell .output-variable {
-  color: var(--color-slate-blue-muted);
+
+/* ── Modern editor chrome: breathing room + a light canvas around the grid ── */
+.dmn-decision-table-container {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 28px 32px;
+  background: var(--color-off-white);
 }
-.dmn-decision-table-container thead .input-cell .clause,
-.dmn-decision-table-container thead .output-cell .clause {
-  font-style: italic;
+/* Roomier rows and a touch more space in cells. */
+.dmn-decision-table-container tbody td {
+  height: 42px;
 }
-/* Simple-mode input entry: operator dropdown + value (Flowable-style). */
-.dmn-decision-table-container .dms-simple-input {
-  display: flex;
-  align-items: stretch;
+.dmn-decision-table-container .dms-value,
+.dmn-decision-table-container .dms-operator-select {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.dmn-decision-table-container tbody .cell-editor,
+.dmn-decision-table-container tbody td.output-cell {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+/* Literal-expression editor gets the same padded canvas. */
+.dmn-literal-expression-container {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 28px 32px;
+  background: var(--color-off-white);
+}
+/* Remove the rule-number (index) column (header th + body td) so head/body/foot
+   stay aligned at operator|input|output and the add-rule "+" sits under it. */
+.dmn-decision-table-container th.index-column,
+.dmn-decision-table-container td.rule-index {
+  display: none;
+}
+
+/* Independent operator column: own header + a dropdown per rule row (leftmost). */
+.dmn-decision-table-container th.operator-column-header {
+  width: 64px;
+  background: var(--color-slate-blue-surface);
+}
+.dmn-decision-table-container td.operator-column {
+  width: 64px;
+  text-align: center;
+  padding: 0;
+}
+.dmn-decision-table-container .dms-operator-select {
   width: 100%;
-}
-.dmn-decision-table-container .dms-simple-operator {
   border: none;
   background: transparent;
   font: inherit;
-  color: var(--color-slate-blue-muted);
+  color: #000;
+  text-align: center;
   padding: 4px 2px;
   cursor: pointer;
 }
-.dmn-decision-table-container .dms-simple-value {
-  flex: 1;
-  min-width: 0;
+.dmn-decision-table-container .dms-operator-select:focus {
+  outline: none;
+  box-shadow: inset 0 -2px 0 var(--color-sage-green);
+}
+/* Value-only input cell. */
+.dmn-decision-table-container .dms-value {
+  width: 100%;
   border: none;
   background: transparent;
   font: inherit;
-  padding: 4px 6px;
+  color: #000;
+  padding: 4px 8px;
   outline: none;
 }
-.dmn-decision-table-container .dms-simple-value:focus {
+.dmn-decision-table-container .dms-value:focus {
   box-shadow: inset 0 -2px 0 var(--color-sage-green);
 }
 
