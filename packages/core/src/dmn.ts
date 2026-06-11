@@ -28,26 +28,18 @@ const DEFAULT_DECISION_XML = `<?xml version="1.0" encoding="UTF-8"?>
              exporterVersion="1.0">
   <decision id="KEY" name="NAME">
     <decisionTable id="decisionTable_KEY" hitPolicy="FIRST">
-      <input id="input_1" label="Input">
+      <input id="input_1">
         <inputExpression id="inputExpression_1" typeRef="string">
-          <text>input1</text>
+          <text></text>
         </inputExpression>
       </input>
-      <output id="output_1" label="Output" name="output" typeRef="string" />
+      <output id="output_1" name="output" typeRef="string" />
       <rule id="rule_1">
         <inputEntry id="inputEntry_1">
-          <text>"yes"</text>
-        </inputEntry>
-        <outputEntry id="outputEntry_1">
-          <text>"Approved"</text>
-        </outputEntry>
-      </rule>
-      <rule id="rule_2">
-        <inputEntry id="inputEntry_2">
           <text></text>
         </inputEntry>
-        <outputEntry id="outputEntry_2">
-          <text>"Rejected"</text>
+        <outputEntry id="outputEntry_1">
+          <text></text>
         </outputEntry>
       </rule>
     </decisionTable>
