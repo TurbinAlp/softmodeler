@@ -1,28 +1,39 @@
-import OperatorInputCell from "./OperatorInputCell.js";
+import ValueInputCell from "./ValueInputCell.js";
+import { OperatorHeaderCell, OperatorBodyCell } from "./OperatorColumn.js";
 
-// dmn-js's own RulesEditor registers the cell component at priority 1500; we
-// register higher so our operator editor wins for rule cells.
-const PRIORITY = 2000;
+// dmn-js's RulesEditor registers rule cells at 1500; we register higher so our
+// value-only input cell wins.
+const RULE_CELL_PRIORITY = 2000;
+// The rule-index cell sits in 'before-rule-cells' at the default priority; ours
+// is lower so the operator column renders just after the index column.
+const OPERATOR_BODY_PRIORITY = 750;
+
+type CellContext = { cellType: string };
 
 class SimpleInputEditor {
   static $inject = ["components"];
   constructor(components: {
-    onGetComponent(
-      type: string,
-      priority: number,
-      cb: (context: { cellType: string }) => unknown,
-    ): void;
+    onGetComponent(type: string, priorityOrCb: number | ((ctx: CellContext) => unknown), cb?: (ctx: CellContext) => unknown): void;
   }) {
-    components.onGetComponent("cell", PRIORITY, ({ cellType }) => {
-      if (cellType === "rule") return OperatorInputCell;
+    // Value-only editing for input rule cells.
+    components.onGetComponent("cell", RULE_CELL_PRIORITY, ({ cellType }) => {
+      if (cellType === "rule") return ValueInputCell;
+    });
+    // Independent operator column: header (after the index column, before inputs)
+    // and a body cell per rule row.
+    components.onGetComponent("cell", ({ cellType }) => {
+      if (cellType === "before-label-cells") return OperatorHeaderCell;
+    });
+    components.onGetComponent("cell", OPERATOR_BODY_PRIORITY, ({ cellType }) => {
+      if (cellType === "before-rule-cells") return OperatorBodyCell;
     });
   }
 }
 
 /**
- * dmn-js decision-table module that swaps rule-cell editing for a Flowable-style
- * operator dropdown + value (input entries). Add to the Modeler via
- * `decisionTable.additionalModules`.
+ * dmn-js decision-table module: gives input entries a Flowable-style operator
+ * dropdown in its own column, with value-only input cells. The model stays
+ * standard DMN (each input entry is one FEEL unary test).
  */
 export const simpleInputModule = {
   __init__: ["simpleInputEditor"],
