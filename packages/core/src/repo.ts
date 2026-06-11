@@ -1,8 +1,19 @@
 import { getDb } from "./db.js";
 import { generateProcess } from "./bpmn.js";
+import { generateDecision } from "./dmn.js";
 import type { AppRecord, AppSummary, ModelRecord, ModelType } from "./types.js";
 
 const uid = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
+
+/** Seed XML for a freshly created model when the caller supplies none. */
+function seedXml(
+  type: ModelType,
+  opts: { name: string; key: string; description?: string },
+): string {
+  if (type === "bpmn") return generateProcess(opts);
+  if (type === "dmn") return generateDecision(opts);
+  return ""; // cmmn: no editor/seed yet
+}
 
 interface AppRow {
   id: string;
@@ -109,11 +120,7 @@ export function createModel(
   input: { name: string; key: string; type: ModelType; description?: string; xml?: string },
 ): ModelRecord {
   const now = Date.now();
-  const xml =
-    input.xml ??
-    (input.type === "bpmn"
-      ? generateProcess({ name: input.name, key: input.key, description: input.description })
-      : "");
+  const xml = input.xml ?? seedXml(input.type, input);
   const model: ModelRecord = {
     id: uid("model"),
     appId,

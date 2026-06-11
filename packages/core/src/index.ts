@@ -24,3 +24,11 @@ export {
   type ValidateResult,
   type BpmnSummary,
 } from "./bpmn.js";
+export {
+  generateDecision,
+  parseDmn,
+  validateDmnXml,
+  inspectDmn,
+  type DmnValidateResult,
+  type DmnSummary,
+} from "./dmn.js";
