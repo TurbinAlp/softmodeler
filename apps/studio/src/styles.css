@@ -141,14 +141,9 @@
   padding: 28px 32px;
   background: var(--color-off-white);
 }
-/* Roomier rows and a touch more space in cells. */
+/* Roomier rows. */
 .dmn-decision-table-container tbody td {
   height: 42px;
-}
-.dmn-decision-table-container .dms-value,
-.dmn-decision-table-container .dms-operator-select {
-  padding-top: 8px;
-  padding-bottom: 8px;
 }
 .dmn-decision-table-container tbody .cell-editor,
 .dmn-decision-table-container tbody td.output-cell {
@@ -163,26 +158,24 @@
   padding: 28px 32px;
   background: var(--color-off-white);
 }
-/* Remove the rule-number (index) column (header th + body td) so head/body/foot
-   stay aligned at operator|input|output and the add-rule "+" sits under it. */
-.dmn-decision-table-container th.index-column,
+/* Keep a slim leftmost gutter (so the add-rule "+" aligns) but hide the row
+   numbers — the user doesn't want visible indices. */
 .dmn-decision-table-container td.rule-index {
-  display: none;
+  color: transparent;
 }
 
-/* Independent operator column: own header + a dropdown per rule row (leftmost). */
-.dmn-decision-table-container th.operator-column-header {
-  width: 64px;
-  background: var(--color-slate-blue-surface);
-}
-.dmn-decision-table-container td.operator-column {
-  width: 64px;
-  text-align: center;
-  padding: 0;
-}
-.dmn-decision-table-container .dms-operator-select {
+/* Each input cell carries its own operator dropdown + value, split as a
+   sub-column by a divider — per-input operators. */
+.dmn-decision-table-container .dms-cell {
+  display: flex;
+  align-items: stretch;
   width: 100%;
+}
+.dmn-decision-table-container .dms-op {
+  flex: 0 0 auto;
+  width: 48px;
   border: none;
+  border-right: 1px solid var(--color-slate-blue-line);
   background: transparent;
   font: inherit;
   color: #000;
@@ -190,13 +183,12 @@
   padding: 4px 2px;
   cursor: pointer;
 }
-.dmn-decision-table-container .dms-operator-select:focus {
+.dmn-decision-table-container .dms-op:focus {
   outline: none;
-  box-shadow: inset 0 -2px 0 var(--color-sage-green);
 }
-/* Value-only input cell. */
 .dmn-decision-table-container .dms-value {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   font: inherit;
