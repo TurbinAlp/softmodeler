@@ -16,6 +16,7 @@ export {
   type InputColumn,
   type OutputColumn,
 } from "./columns.js";
+export { sanitizeNumeric } from "./allowed-values.js";
 
 // Context
 export { DmnModelerContext } from "./context/DmnModelerContext.js";

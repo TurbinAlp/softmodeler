@@ -49,6 +49,18 @@ export function parseAllowedValues(text: string | undefined): string[] {
   return splitTopLevel(text).map(stripQuotes).filter((v) => v.length > 0);
 }
 
+/**
+ * Keep only a valid number string: digits, at most one leading minus, at most
+ * one decimal point. Strips everything else (letters, paste junk, "e", "+").
+ */
+export function sanitizeNumeric(input: string): string {
+  let out = input.replace(/[^0-9.\-]/g, "");
+  out = out.replace(/(?!^)-/g, ""); // minus only at the start
+  const dot = out.indexOf(".");
+  if (dot !== -1) out = out.slice(0, dot + 1) + out.slice(dot + 1).replace(/\./g, "");
+  return out;
+}
+
 /** Turn a plain value into its FEEL literal for the given type (quote strings). */
 export function toFeelLiteral(value: string, typeRef: string): string {
   const v = value.trim();

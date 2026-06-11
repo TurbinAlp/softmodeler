@@ -3,14 +3,20 @@ import { createElement } from "inferno-create-element";
 import { Cell } from "table-js/lib/components";
 import DecisionRulesCellEditorComponent from "dmn-js-decision-table/lib/features/decision-rules/components/DecisionRulesCellEditorComponent";
 import { parseUnaryTest, composeUnaryTest, OPERATORS, type SimpleOperator } from "./feel.js";
-import { parseAllowedValues, toFeelLiteral } from "../allowed-values.js";
+import { parseAllowedValues, toFeelLiteral, sanitizeNumeric } from "../allowed-values.js";
 
 interface CellProps {
   cell: { id: string; businessObject: { $type?: string; text?: string } };
   row: { id: string };
   col: {
     id: string;
-    businessObject?: { inputExpression?: { typeRef?: string }; inputValues?: { text?: string } };
+    businessObject?: {
+      id?: string;
+      inputExpression?: { typeRef?: string };
+      inputValues?: { text?: string };
+      outputValues?: { text?: string };
+      typeRef?: string;
+    };
   };
   rowIndex: number;
   colIndex: number;
@@ -41,6 +47,7 @@ export default class ValueInputCell extends Component<CellProps, CellState> {
         offElementsChanged(id: string, cb: () => void): void;
       }
     | undefined;
+  private _colId: string | undefined;
 
   constructor(props: CellProps, context: unknown) {
     super(props, context);
@@ -52,8 +59,10 @@ export default class ValueInputCell extends Component<CellProps, CellState> {
     this.onElementsChanged = this.onElementsChanged.bind(this);
     this.onOperatorChange = this.onOperatorChange.bind(this);
     this.onValueInput = this.onValueInput.bind(this);
+    this.onNumberInput = this.onNumberInput.bind(this);
     this.onValueBlur = this.onValueBlur.bind(this);
     this.onValueSelect = this.onValueSelect.bind(this);
+    this.onOutputSelect = this.onOutputSelect.bind(this);
   }
 
   componentWillMount(): void {
@@ -64,10 +73,15 @@ export default class ValueInputCell extends Component<CellProps, CellState> {
     this._modeling = ctx.injector.get("modeling") as ValueInputCell["_modeling"];
     this._changeSupport = ctx.changeSupport;
     this._changeSupport!.onElementsChanged(this.props.cell.id, this.onElementsChanged);
+    // Also react to the column (input clause) changing — e.g. when allowed
+    // values are edited — so the value editor switches to a dropdown at once.
+    this._colId = this.props.col?.businessObject?.id;
+    if (this._colId) this._changeSupport!.onElementsChanged(this._colId, this.onElementsChanged);
   }
 
   componentWillUnmount(): void {
     this._changeSupport!.offElementsChanged(this.props.cell.id, this.onElementsChanged);
+    if (this._colId) this._changeSupport!.offElementsChanged(this._colId, this.onElementsChanged);
   }
 
   onElementsChanged(): void {
@@ -92,6 +106,11 @@ export default class ValueInputCell extends Component<CellProps, CellState> {
     this.setState({ value: e.target.value });
   }
 
+  /** Number columns: keep only digits, a single leading sign and decimal point. */
+  onNumberInput(e: { target: { value: string } }): void {
+    this.setState({ value: sanitizeNumeric(e.target.value) });
+  }
+
   onValueBlur(): void {
     this.commitValue(this.state!.value);
   }
@@ -99,6 +118,11 @@ export default class ValueInputCell extends Component<CellProps, CellState> {
   onValueSelect(e: { target: { value: string } }): void {
     this.setState({ value: e.target.value });
     this.commitValue(e.target.value);
+  }
+
+  /** Output cell: the chosen allowed value is written directly as the cell FEEL. */
+  onOutputSelect(e: { target: { value: string } }): void {
+    this._modeling!.editCell(this.props.cell.businessObject, e.target.value);
   }
 
   /** Commit a value, defaulting the operator to "=" when one was typed against "any". */
@@ -111,6 +135,49 @@ export default class ValueInputCell extends Component<CellProps, CellState> {
 
   render() {
     const { cell, rowIndex, colIndex, col } = this.props;
+    const cellType = cell?.businessObject?.$type ?? "";
+
+    // Output cell: offer the column's allowed values as a dropdown; otherwise
+    // fall back to dmn-js's default FEEL editor.
+    if (/LiteralExpression$/.test(cellType)) {
+      const typeRefOut = col?.businessObject?.typeRef ?? "string";
+      const allowedOut = parseAllowedValues(col?.businessObject?.outputValues?.text);
+      let options: { value: string; label: string }[] | null = null;
+      if (allowedOut.length) {
+        options = allowedOut.map((v) => ({ value: toFeelLiteral(v, typeRefOut), label: v }));
+      } else if (typeRefOut === "boolean") {
+        options = [
+          { value: "true", label: "true" },
+          { value: "false", label: "false" },
+        ];
+      }
+      if (!options) {
+        return createElement(DecisionRulesCellEditorComponent as never, this.props as never);
+      }
+      const current = cell.businessObject.text ?? "";
+      return createElement(
+        Cell as never,
+        {
+          className: "output-cell",
+          elementId: cell.id,
+          coords: `${rowIndex}:${colIndex}`,
+          "data-row-id": this.props.row.id,
+          "data-col-id": this.props.col.id,
+        },
+        // Wrap in .dms-cell so the select fills the whole cell and the chevron
+        // sits at the far right edge.
+        createElement(
+          "div",
+          { className: "dms-cell" },
+          createElement(
+            "select",
+            { className: "dms-value dms-value-select", value: current, onChange: this.onOutputSelect },
+            createElement("option", { value: "", key: "__any" }, "-"),
+            options.map((o) => createElement("option", { value: o.value, key: o.value }, o.label)),
+          ),
+        ),
+      );
+    }
 
     if (!isInputEntry(cell) || parseUnaryTest(cell.businessObject?.text) === null) {
       return createElement(DecisionRulesCellEditorComponent as never, this.props as never);
@@ -120,21 +187,46 @@ export default class ValueInputCell extends Component<CellProps, CellState> {
     const typeRef = col?.businessObject?.inputExpression?.typeRef ?? "string";
     const allowed = parseAllowedValues(col?.businessObject?.inputValues?.text);
 
-    const valueEditor = allowed.length
-      ? createElement(
-          "select",
-          { className: "dms-value dms-value-select", value, onChange: this.onValueSelect },
-          createElement("option", { value: "", key: "__any" }, "-"),
-          allowed.map((v) => createElement("option", { value: toFeelLiteral(v, typeRef), key: v }, v)),
-        )
-      : createElement("input", {
-          className: "dms-value",
-          type: "text",
-          value,
-          placeholder: "value",
-          onInput: this.onValueInput,
-          onBlur: this.onValueBlur,
-        });
+    // The value editor follows the column type: allowed values → dropdown of
+    // those; boolean → true/false dropdown; number → numeric input; else text.
+    let valueEditor: unknown;
+    if (allowed.length) {
+      valueEditor = createElement(
+        "select",
+        { className: "dms-value dms-value-select", value, onChange: this.onValueSelect },
+        createElement("option", { value: "", key: "__any" }, "-"),
+        allowed.map((v) => createElement("option", { value: toFeelLiteral(v, typeRef), key: v }, v)),
+      );
+    } else if (typeRef === "boolean") {
+      valueEditor = createElement(
+        "select",
+        { className: "dms-value dms-value-select", value, onChange: this.onValueSelect },
+        createElement("option", { value: "", key: "__any" }, "-"),
+        createElement("option", { value: "true", key: "true" }, "true"),
+        createElement("option", { value: "false", key: "false" }, "false"),
+      );
+    } else if (typeRef === "number") {
+      // text + strict sanitize: more reliable than type=number at blocking
+      // letters/paste while keeping the typed value readable.
+      valueEditor = createElement("input", {
+        className: "dms-value",
+        type: "text",
+        inputMode: "decimal",
+        value,
+        placeholder: "value",
+        onInput: this.onNumberInput,
+        onBlur: this.onValueBlur,
+      });
+    } else {
+      valueEditor = createElement("input", {
+        className: "dms-value",
+        type: "text",
+        value,
+        placeholder: "value",
+        onInput: this.onValueInput,
+        onBlur: this.onValueBlur,
+      });
+    }
 
     return createElement(
       Cell as never,
