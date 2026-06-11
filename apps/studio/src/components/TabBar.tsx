@@ -76,7 +76,7 @@ export function TabBar() {
     const m = await api.createModel(currentAppId, {
       name: r.fileName,
       key: slug(r.fileName),
-      type: "bpmn",
+      type: r.type,
       xml: r.xml,
     });
     void openModel(currentAppId, m.id);

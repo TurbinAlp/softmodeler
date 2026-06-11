@@ -20,7 +20,14 @@ function nameToKey(name: string): string {
 }
 
 function stripExtension(name: string): string {
-  return name.replace(/\.(bpmn20\.xml|bpmn|xml)$/i, "");
+  return name.replace(/\.(bpmn20\.xml|bpmn|dmn|xml)$/i, "");
+}
+
+/** Detect the model type of an imported file from its name/namespace. */
+function detectType(name: string, xml: string): ModelType {
+  if (/\.dmn$/i.test(name)) return "dmn";
+  if (/spec\/DMN\//i.test(xml) || /flowable\.org\/dmn/i.test(xml)) return "dmn";
+  return "bpmn";
 }
 
 export interface CreateDiagramResult {
@@ -32,6 +39,7 @@ export interface CreateDiagramResult {
 export interface ImportDiagramResult {
   xml: string;
   fileName: string;
+  type: ModelType;
 }
 
 interface Props {
@@ -216,7 +224,7 @@ export function CreateDiagramDialog({ open, initialType = "bpmn", onClose, onCre
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".bpmn,.bpmn20.xml,.xml"
+                accept=".bpmn,.bpmn20.xml,.xml,.dmn"
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -256,7 +264,7 @@ export function CreateDiagramDialog({ open, initialType = "bpmn", onClose, onCre
                   <Upload size={24} style={{ color: "var(--color-slate-blue-soft)" }} />
                   <p className="text-[13px]" style={{ color: "var(--color-sm-black)" }}>
                     <span className="font-semibold underline decoration-dotted underline-offset-2" style={{ color: "var(--color-slate-blue)" }}>
-                      Upload a BPMN file
+                      Upload a BPMN or DMN file
                     </span>{" "}
                     or drag and drop
                   </p>
@@ -281,7 +289,11 @@ export function CreateDiagramDialog({ open, initialType = "bpmn", onClose, onCre
                 onCreate({ name: name.trim(), key: key.trim(), description, type });
               } else {
                 if (!importFile) return;
-                onImport({ xml: importFile.xml, fileName: stripExtension(importFile.name) });
+                onImport({
+                  xml: importFile.xml,
+                  fileName: stripExtension(importFile.name),
+                  type: detectType(importFile.name, importFile.xml),
+                });
               }
             }}
             disabled={activeTab === "create" ? !canCreate : !importFile}

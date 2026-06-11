@@ -129,7 +129,7 @@ export function AppHomePage() {
     const m = await addModel(app.id, {
       name: result.fileName,
       key: slug(result.fileName),
-      type: "bpmn",
+      type: result.type,
       xml: result.xml,
     });
     navigate(`/app/${app.id}/model/${m.id}`);
