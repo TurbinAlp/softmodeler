@@ -9,6 +9,7 @@ import { TopBar } from "./TopBar.js";
 import { TabBar } from "./TabBar.js";
 import { Toolbar } from "./Toolbar.js";
 import { PalettePanel } from "./PalettePanel.js";
+import { DmnHitPolicyBar } from "./DmnHitPolicyBar.js";
 import { ValidationPanel } from "./ValidationPanel.js";
 import { XmlViewer } from "./XmlViewer.js";
 import { ValidationBlockModal } from "./ValidationBlockModal.js";
@@ -35,6 +36,7 @@ export function Layout({ onPropertyChange }: LayoutProps) {
   const canvasHostRef = useContext(CanvasHostContext);
   const activeTab = tabs.find((t) => t.id === activeTabId);
   const isBpmn = activeTab?.type === "bpmn";
+  const isDmn = activeTab?.type === "dmn";
 
   const elementIssues: ValidationIssue[] = selectedElement
     ? validationIssues.filter((i: ValidationIssue) => i.elementId === selectedElement.id)
@@ -61,6 +63,7 @@ export function Layout({ onPropertyChange }: LayoutProps) {
         )}
 
         <div className="relative flex flex-1 flex-col min-w-0">
+          {isDmn && <DmnHitPolicyBar />}
           <div className="pointer-events-auto relative flex-1 min-h-0">
             <div ref={canvasHostRef} className="absolute inset-0" />
             {!activeTab && <EmptyEditor />}
