@@ -10,6 +10,7 @@ import { TabBar } from "./TabBar.js";
 import { Toolbar } from "./Toolbar.js";
 import { PalettePanel } from "./PalettePanel.js";
 import { DmnHitPolicyBar } from "./DmnHitPolicyBar.js";
+import { DmnColumnEditor } from "./DmnColumnEditor.js";
 import { ValidationPanel } from "./ValidationPanel.js";
 import { XmlViewer } from "./XmlViewer.js";
 import { ValidationBlockModal } from "./ValidationBlockModal.js";
@@ -64,6 +65,7 @@ export function Layout({ onPropertyChange }: LayoutProps) {
 
         <div className="relative flex flex-1 flex-col min-w-0">
           {isDmn && <DmnHitPolicyBar />}
+          {isDmn && <DmnColumnEditor />}
           <div className="pointer-events-auto relative flex-1 min-h-0">
             <div ref={canvasHostRef} className="absolute inset-0" />
             {!activeTab && <EmptyEditor />}

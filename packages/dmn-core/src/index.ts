@@ -7,6 +7,16 @@ export { openEditableView } from "./views.js";
 // Hit policy
 export { getHitPolicy, setHitPolicy, type HitPolicyState } from "./hit-policy.js";
 
+// Column (input/output) definitions
+export {
+  getColumns,
+  editInputColumn,
+  editOutputColumn,
+  type DmnColumns,
+  type InputColumn,
+  type OutputColumn,
+} from "./columns.js";
+
 // Context
 export { DmnModelerContext } from "./context/DmnModelerContext.js";
 

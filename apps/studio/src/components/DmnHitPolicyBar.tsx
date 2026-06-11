@@ -115,7 +115,7 @@ function HitPolicyDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center"
       style={{ background: "rgba(26, 26, 26, 0.4)", backdropFilter: "blur(2px)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
