@@ -173,14 +173,17 @@
 }
 .dmn-decision-table-container .dms-op {
   flex: 0 0 auto;
-  width: 48px;
+  /* Width follows the selected operator text (=, >, IS NOT IN…). */
+  field-sizing: content;
+  width: auto;
+  min-width: 24px;
   border: none;
   border-right: 1px solid var(--color-slate-blue-line);
   background: transparent;
   font: inherit;
   color: #000;
-  text-align: center;
-  padding: 4px 2px;
+  text-align: left;
+  padding: 4px 8px;
   cursor: pointer;
 }
 .dmn-decision-table-container .dms-op:focus {
@@ -193,11 +196,41 @@
   background: transparent;
   font: inherit;
   color: #000;
+  text-align: left;
   padding: 4px 8px;
   outline: none;
 }
 .dmn-decision-table-container .dms-value:focus {
   box-shadow: inset 0 -2px 0 var(--color-sage-green);
+}
+/* dropdown chevron, always pinned to the right edge, for the in-cell
+   selects — value stays on the left with a clear gap before the chevron. */
+.dmn-decision-table-container .dms-op,
+.dmn-decision-table-container .dms-value-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 14px;
+}
+/* The value dropdown fills the cell; chevron sits alone at the far right. */
+.dmn-decision-table-container .dms-value-select {
+  padding-right: 28px;
+}
+/* The operator dropdown is content-sized; keep its chevron tight. */
+.dmn-decision-table-container .dms-op {
+  padding-right: 22px;
+}
+
+/* Input/output columns ~20% wider than the dmn-js 192px default. min-width
+   forces it even though .tjs-container sizes to min-content. */
+.dmn-decision-table-container th.input-cell,
+.dmn-decision-table-container th.output-cell,
+.dmn-decision-table-container td.input-cell,
+.dmn-decision-table-container td.output-cell {
+  width: 280px;
+  min-width: 280px;
 }
 
 /* ── Palette Panel ── */
