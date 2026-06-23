@@ -5,9 +5,9 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@softmodeler/ui-kit";
+} from "@softflow/ui-kit";
 import { PropertyInput } from "../components/PropertyInput.js";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface ImplementationSectionProps {
   element: any;

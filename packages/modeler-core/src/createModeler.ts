@@ -1,5 +1,5 @@
 import Modeler from 'bpmn-js/lib/Modeler';
-import { flowableModdleDescriptor } from '@softmodeler/flowable-moddle';
+import { flowableModdleDescriptor } from '@softflow/flowable-moddle';
 import { flowableRendererModule } from './renderer/FlowableRenderer.js';
 import type { BpmnModeler } from './types.js';
 

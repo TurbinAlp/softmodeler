@@ -1,13 +1,13 @@
 # Validators
 
-The `@softmodeler/validators` package provides BPMN validation with built-in rules for Flowable compatibility.
+The `@softflow/validators` package provides BPMN validation with built-in rules for Flowable compatibility.
 
 ## validate()
 
 Validates a BPMN definitions object and returns a list of issues.
 
 ```tsx
-import { validate } from "@softmodeler/validators";
+import { validate } from "@softflow/validators";
 
 const issues = validate(definitions);
 
@@ -78,7 +78,7 @@ interface ValidationIssue {
 You can create custom validation rules by implementing the `ValidationRule` interface.
 
 ```ts
-import { ValidationRule, ValidationIssue } from "@softmodeler/validators";
+import { ValidationRule, ValidationIssue } from "@softflow/validators";
 
 const noScriptTaskRule: ValidationRule = {
   id: "no-script-task",
@@ -101,7 +101,7 @@ const noScriptTaskRule: ValidationRule = {
 ### Registering Custom Rules
 
 ```ts
-import { validate, registerRule } from "@softmodeler/validators";
+import { validate, registerRule } from "@softflow/validators";
 
 registerRule(noScriptTaskRule);
 
@@ -112,8 +112,8 @@ const issues = validate(definitions);
 ### Using with the Modeler
 
 ```tsx
-import { useModeler } from "@softmodeler/modeler-core";
-import { validate } from "@softmodeler/validators";
+import { useModeler } from "@softflow/modeler-core";
+import { validate } from "@softflow/validators";
 
 function ValidationPanel() {
   const modeler = useModeler();

@@ -1,5 +1,5 @@
 {
-  "name": "softmodeler",
+  "name": "softflow",
   "private": true,
   "version": "0.1.0",
   "description": "Web-based Flowable-first BPMN 2.0 modeler",

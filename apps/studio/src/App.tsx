@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-import { TooltipProvider } from "@softmodeler/ui-kit";
+import { TooltipProvider } from "@softflow/ui-kit";
 import { WelcomePage } from "./pages/WelcomePage.js";
 import { AppHomePage } from "./pages/AppHomePage.js";
 import { AppEditorPage } from "./pages/AppEditorPage.js";

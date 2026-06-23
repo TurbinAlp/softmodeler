@@ -1,10 +1,10 @@
 {
-  "name": "@softmodeler/mcp",
+  "name": "@softflow/mcp",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
-    "softmodeler-mcp": "./dist/stdio.js"
+    "softflow-mcp": "./dist/stdio.js"
   },
   "scripts": {
     "build": "tsc",

@@ -1,7 +1,7 @@
 import { BpmnModdle } from "bpmn-moddle";
 import dagre from "@dagrejs/dagre";
-import { flowableModdleDescriptor } from "@softmodeler/flowable-moddle";
-import { validate, type ValidationIssue } from "@softmodeler/validators";
+import { flowableModdleDescriptor } from "@softflow/flowable-moddle";
+import { validate, type ValidationIssue } from "@softflow/validators";
 
 function escapeXml(str: string): string {
   return str

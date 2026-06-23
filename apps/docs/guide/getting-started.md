@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide walks you through installing SoftModeler and rendering your first BPMN diagram.
+This guide walks you through installing Softflow and rendering your first BPMN diagram.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ This guide walks you through installing SoftModeler and rendering your first BPM
 Install the core packages from npm:
 
 ```bash
-pnpm add @softmodeler/modeler-core @softmodeler/properties-panel @softmodeler/validators
+pnpm add @softflow/modeler-core @softflow/properties-panel @softflow/validators
 ```
 
 ## Quick Start
@@ -20,8 +20,8 @@ pnpm add @softmodeler/modeler-core @softmodeler/properties-panel @softmodeler/va
 ### 1. Import the modeler
 
 ```tsx
-import { SoftModelerCanvas } from "@softmodeler/modeler-core";
-import { PropertiesPanel } from "@softmodeler/properties-panel";
+import { SoftflowCanvas } from "@softflow/modeler-core";
+import { PropertiesPanel } from "@softflow/properties-panel";
 ```
 
 ### 2. Render the canvas
@@ -30,7 +30,7 @@ import { PropertiesPanel } from "@softmodeler/properties-panel";
 function App() {
   return (
     <div style={{ display: "flex", height: "100vh" }}>
-      <SoftModelerCanvas
+      <SoftflowCanvas
         xml={initialBpmnXml}
         onSave={(xml) => console.log("Saved:", xml)}
       />
@@ -48,7 +48,7 @@ You can start with an empty diagram or load existing XML:
 const initialBpmnXml = `<?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
              xmlns:flowable="http://flowable.org/bpmn"
-             targetNamespace="http://softmodeler.com/bpmn">
+             targetNamespace="http://softflow.com/bpmn">
   <process id="Process_1" name="My Process" isExecutable="true">
     <startEvent id="StartEvent_1" />
   </process>
@@ -56,21 +56,21 @@ const initialBpmnXml = `<?xml version="1.0" encoding="UTF-8"?>
 ```
 
 ::: tip
-SoftModeler automatically includes the Flowable namespace in new diagrams. You do not need to declare it manually when creating diagrams through the UI.
+Softflow automatically includes the Flowable namespace in new diagrams. You do not need to declare it manually when creating diagrams through the UI.
 :::
 
 ## Basic Usage
 
-The `SoftModelerCanvas` component is the main entry point. It renders the BPMN diagram and exposes the modeling API through React hooks.
+The `SoftflowCanvas` component is the main entry point. It renders the BPMN diagram and exposes the modeling API through React hooks.
 
 ```tsx
-import { SoftModelerCanvas, useModeler } from "@softmodeler/modeler-core";
+import { SoftflowCanvas, useModeler } from "@softflow/modeler-core";
 
 function ModelerApp() {
   return (
-    <SoftModelerCanvas xml={initialBpmnXml}>
+    <SoftflowCanvas xml={initialBpmnXml}>
       <Toolbar />
-    </SoftModelerCanvas>
+    </SoftflowCanvas>
   );
 }
 

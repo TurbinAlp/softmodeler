@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: SoftModeler
+  name: Softflow
   text: BPMN 2.0 Modeler
   tagline: Flowable-first BPMN 2.0 Modeler for the modern web
   actions:

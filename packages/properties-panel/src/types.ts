@@ -1,4 +1,4 @@
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface SectionSummaryItem {
   label: string;

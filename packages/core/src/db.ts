@@ -5,12 +5,12 @@ import { dirname } from "node:path";
 let db: Database.Database | null = null;
 
 /**
- * Open (once) the shared SQLite database. Path comes from SOFTMODELER_DB,
- * defaulting to ./softmodeler.db. Use ":memory:" for tests.
+ * Open (once) the shared SQLite database. Path comes from SOFTFLOW_DB,
+ * defaulting to ./softflow.db. Use ":memory:" for tests.
  */
 export function getDb(): Database.Database {
   if (db) return db;
-  const path = process.env.SOFTMODELER_DB ?? "./softmodeler.db";
+  const path = process.env.SOFTFLOW_DB ?? "./softflow.db";
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   db = new Database(path);
   db.pragma("journal_mode = WAL");

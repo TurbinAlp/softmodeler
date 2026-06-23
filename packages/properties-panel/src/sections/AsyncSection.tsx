@@ -1,6 +1,6 @@
 import * as React from "react";
-import { Switch } from "@softmodeler/ui-kit";
-import type { ValidationIssue } from "@softmodeler/validators";
+import { Switch } from "@softflow/ui-kit";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface AsyncSectionProps {
   element: any;

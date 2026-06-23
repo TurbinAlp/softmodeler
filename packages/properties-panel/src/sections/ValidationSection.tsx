@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface ValidationSectionProps {
   element: any;

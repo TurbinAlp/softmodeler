@@ -1,8 +1,8 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
 import { Plus, X, Save, Undo2, Redo2, GitBranch, Table2, FolderTree } from "lucide-react";
-import { IconButton, Separator } from "@softmodeler/ui-kit";
-import { useCommandStack } from "@softmodeler/modeler-core";
+import { IconButton, Separator } from "@softflow/ui-kit";
+import { useCommandStack } from "@softflow/modeler-core";
 import { useEditorStore } from "../store/editor-store.js";
 import { api, type ModelType } from "../lib/api.js";
 import { useFileManagement } from "../hooks/use-file-management.js";

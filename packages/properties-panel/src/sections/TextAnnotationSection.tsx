@@ -1,6 +1,6 @@
 import * as React from "react";
 import { PropertyTextarea } from "../components/PropertyInput.js";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface TextAnnotationSectionProps {
   element: any;

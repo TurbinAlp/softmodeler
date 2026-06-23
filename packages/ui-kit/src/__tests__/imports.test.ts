@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-describe("@softmodeler/ui-kit exports", () => {
+describe("@softflow/ui-kit exports", () => {
   it("should export all components", async () => {
     const exports = await import("../index.js");
 

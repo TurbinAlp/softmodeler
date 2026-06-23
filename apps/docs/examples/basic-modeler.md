@@ -1,19 +1,19 @@
 # Basic Modeler
 
-A complete example of embedding the SoftModeler BPMN editor in a React application with a properties panel and validation.
+A complete example of embedding the Softflow BPMN editor in a React application with a properties panel and validation.
 
 ## Full Example
 
 ```tsx
 import { useState } from "react";
-import { SoftModelerCanvas, useModeler } from "@softmodeler/modeler-core";
-import { PropertiesPanel } from "@softmodeler/properties-panel";
-import { validate, ValidationIssue } from "@softmodeler/validators";
+import { SoftflowCanvas, useModeler } from "@softflow/modeler-core";
+import { PropertiesPanel } from "@softflow/properties-panel";
+import { validate, ValidationIssue } from "@softflow/validators";
 
 const INITIAL_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
              xmlns:flowable="http://flowable.org/bpmn"
-             targetNamespace="http://softmodeler.com/bpmn">
+             targetNamespace="http://softflow.com/bpmn">
   <process id="Process_1" name="My Process" isExecutable="true">
     <startEvent id="StartEvent_1" name="Start" />
   </process>
@@ -22,10 +22,10 @@ const INITIAL_XML = `<?xml version="1.0" encoding="UTF-8"?>
 export default function App() {
   return (
     <div style={{ display: "flex", height: "100vh" }}>
-      <SoftModelerCanvas xml={INITIAL_XML} onSave={handleSave}>
+      <SoftflowCanvas xml={INITIAL_XML} onSave={handleSave}>
         <Toolbar />
         <PropertiesPanel position="right" width={350} />
-      </SoftModelerCanvas>
+      </SoftflowCanvas>
     </div>
   );
 }
@@ -98,7 +98,7 @@ cd my-modeler
 ### 2. Install dependencies
 
 ```bash
-pnpm add @softmodeler/modeler-core @softmodeler/properties-panel @softmodeler/validators
+pnpm add @softflow/modeler-core @softflow/properties-panel @softflow/validators
 ```
 
 ### 3. Replace `src/App.tsx`

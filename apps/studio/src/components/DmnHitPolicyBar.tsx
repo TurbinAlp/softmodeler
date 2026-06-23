@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ChevronDown, X } from "lucide-react";
-import { useDmnModeler, getHitPolicy, setHitPolicy } from "@softmodeler/dmn-core";
+import { useDmnModeler, getHitPolicy, setHitPolicy } from "@softflow/dmn-core";
 
 const POLICIES: { value: string; label: string }[] = [
   { value: "UNIQUE", label: "Unique" },

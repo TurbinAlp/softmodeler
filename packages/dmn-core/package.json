@@ -1,5 +1,5 @@
 {
-  "name": "@softmodeler/dmn-core",
+  "name": "@softflow/dmn-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@softmodeler/flowable-dmn-moddle": "workspace:*",
+    "@softflow/flowable-dmn-moddle": "workspace:*",
     "dmn-js": "^17.8.1",
     "dmn-js-decision-table": "^17.8.1",
     "inferno": "^5.6.3",

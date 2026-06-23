@@ -118,8 +118,8 @@ export function getService<K extends keyof ModelerServices>(
   return modeler.get(name);
 }
 
-/** Props accepted by the SoftModelerCanvas component. */
-export interface SoftModelerCanvasProps {
+/** Props accepted by the SoftflowCanvas component. */
+export interface SoftflowCanvasProps {
   /** BPMN 2.0 XML to import on mount. */
   initialXml?: string;
   /** Called whenever the diagram changes (after command stack events). Receives the latest XML. */

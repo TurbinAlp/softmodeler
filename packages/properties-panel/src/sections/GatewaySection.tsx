@@ -5,8 +5,8 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@softmodeler/ui-kit";
-import type { ValidationIssue } from "@softmodeler/validators";
+} from "@softflow/ui-kit";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface GatewaySectionProps {
   element: any;

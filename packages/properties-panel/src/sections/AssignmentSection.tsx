@@ -1,7 +1,7 @@
 import * as React from "react";
 import { PropertyInput } from "../components/PropertyInput.js";
 import { DurationInput } from "../components/DurationInput.js";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface AssignmentSectionProps {
   element: any;

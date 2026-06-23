@@ -1,8 +1,8 @@
-import { ScrollArea } from "@softmodeler/ui-kit";
-import { useModeler } from "@softmodeler/modeler-core";
+import { ScrollArea } from "@softflow/ui-kit";
+import { useModeler } from "@softflow/modeler-core";
 import { AlertTriangle, AlertCircle, Info, X } from "lucide-react";
 import { useEditorStore } from "../store/editor-store.js";
-import type { ValidationIssue, ValidationSeverity } from "@softmodeler/validators";
+import type { ValidationIssue, ValidationSeverity } from "@softflow/validators";
 import { useCallback } from "react";
 
 const severityConfig: Record<ValidationSeverity, { icon: typeof AlertCircle; color: string; label: string }> = {

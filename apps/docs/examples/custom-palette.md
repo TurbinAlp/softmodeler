@@ -7,7 +7,7 @@ This example demonstrates how to extend the modeler palette with custom items an
 Use the `registerPaletteProvider` function to add new entries to the modeling palette.
 
 ```tsx
-import { registerPaletteProvider } from "@softmodeler/palette-extensions";
+import { registerPaletteProvider } from "@softflow/palette-extensions";
 
 registerPaletteProvider({
   id: "custom-tasks",
@@ -60,7 +60,7 @@ registerPaletteProvider({
 Custom renderers let you change how specific elements appear on the canvas.
 
 ```tsx
-import { registerRenderer } from "@softmodeler/modeler-core";
+import { registerRenderer } from "@softflow/modeler-core";
 
 registerRenderer({
   id: "http-task-renderer",
@@ -114,10 +114,10 @@ registerRenderer({
 Bringing together custom palette entries, a custom renderer, and the modeler:
 
 ```tsx
-import { SoftModelerCanvas } from "@softmodeler/modeler-core";
-import { PropertiesPanel } from "@softmodeler/properties-panel";
-import { registerPaletteProvider } from "@softmodeler/palette-extensions";
-import { registerRenderer } from "@softmodeler/modeler-core";
+import { SoftflowCanvas } from "@softflow/modeler-core";
+import { PropertiesPanel } from "@softflow/properties-panel";
+import { registerPaletteProvider } from "@softflow/palette-extensions";
+import { registerRenderer } from "@softflow/modeler-core";
 
 // Register custom palette entries
 registerPaletteProvider({
@@ -168,14 +168,14 @@ registerRenderer({
 export default function CustomPaletteApp() {
   return (
     <div style={{ height: "100vh" }}>
-      <SoftModelerCanvas xml={initialXml}>
+      <SoftflowCanvas xml={initialXml}>
         <PropertiesPanel />
-      </SoftModelerCanvas>
+      </SoftflowCanvas>
     </div>
   );
 }
 ```
 
 ::: tip
-Register palette providers and renderers before rendering `SoftModelerCanvas`. Registration calls made after the canvas mounts will not take effect until the next re-mount.
+Register palette providers and renderers before rendering `SoftflowCanvas`. Registration calls made after the canvas mounts will not take effect until the next re-mount.
 :::

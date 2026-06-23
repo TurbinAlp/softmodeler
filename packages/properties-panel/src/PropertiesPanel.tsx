@@ -8,9 +8,9 @@ import {
   DialogFooter,
   DialogTitle,
   DialogDescription,
-} from "@softmodeler/ui-kit";
+} from "@softflow/ui-kit";
 import { Pencil, Info, AlertTriangle, X } from "lucide-react";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 import { getProviders } from "./registry.js";
 import type { PropertySection, SectionSummaryItem } from "./types.js";
 

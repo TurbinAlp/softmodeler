@@ -165,7 +165,7 @@ export function AppHomePage() {
             >
               <Box size={18} color="#fff" />
             </div>
-            <span className="text-[15px] font-semibold tracking-[-0.01em] text-slate-blue">SoftModeler</span>
+            <span className="text-[15px] font-semibold tracking-[-0.01em] text-slate-blue">Softflow</span>
           </button>
           <span className="ml-1 flex items-center gap-1 text-[13px]">
             <span className="text-slate-blue-muted">/</span>

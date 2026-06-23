@@ -11,7 +11,8 @@ Thumbs.db
 *.tsbuildinfo
 **/.vitepress/cache/
 .claude
-# SQLite data (SOFTMODELER_DB)
+.idea/
+# SQLite data (SOFTFLOW_DB)
 *.db
 *.db-shm
 *.db-wal

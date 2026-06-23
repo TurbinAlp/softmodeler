@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useModeler } from "@softmodeler/modeler-core";
+import { useModeler } from "@softflow/modeler-core";
 import { useEditorStore } from "../store/editor-store.js";
 import { api } from "../lib/api.js";
 import { downloadFile, downloadBlob, svgToPng, patchCollapsedSubProcesses } from "../lib/export-utils.js";

@@ -32,7 +32,7 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.13.0
         version: 1.29.0(zod@4.4.3)
-      '@softmodeler/core':
+      '@softflow/core':
         specifier: workspace:*
         version: link:../../packages/core
       hono:
@@ -60,28 +60,28 @@ importers:
       '@monaco-editor/react':
         specifier: ^4.7.0
         version: 4.7.0(monaco-editor@0.55.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@softmodeler/dmn-core':
+      '@softflow/dmn-core':
         specifier: workspace:*
         version: link:../../packages/dmn-core
-      '@softmodeler/flowable-moddle':
+      '@softflow/flowable-moddle':
         specifier: workspace:*
         version: link:../../packages/flowable-moddle
-      '@softmodeler/modeler-core':
+      '@softflow/modeler-core':
         specifier: workspace:*
         version: link:../../packages/modeler-core
-      '@softmodeler/palette-extensions':
+      '@softflow/palette-extensions':
         specifier: workspace:*
         version: link:../../packages/palette-extensions
-      '@softmodeler/properties-panel':
+      '@softflow/properties-panel':
         specifier: workspace:*
         version: link:../../packages/properties-panel
-      '@softmodeler/tokens':
+      '@softflow/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
-      '@softmodeler/ui-kit':
+      '@softflow/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
-      '@softmodeler/validators':
+      '@softflow/validators':
         specifier: workspace:*
         version: link:../../packages/validators
       idb-keyval:
@@ -130,13 +130,13 @@ importers:
       '@dagrejs/dagre':
         specifier: ^1.1.4
         version: 1.1.8
-      '@softmodeler/flowable-dmn-moddle':
+      '@softflow/flowable-dmn-moddle':
         specifier: workspace:*
         version: link:../flowable-dmn-moddle
-      '@softmodeler/flowable-moddle':
+      '@softflow/flowable-moddle':
         specifier: workspace:*
         version: link:../flowable-moddle
-      '@softmodeler/validators':
+      '@softflow/validators':
         specifier: workspace:*
         version: link:../validators
       better-sqlite3:
@@ -164,7 +164,7 @@ importers:
 
   packages/dmn-core:
     dependencies:
-      '@softmodeler/flowable-dmn-moddle':
+      '@softflow/flowable-dmn-moddle':
         specifier: workspace:*
         version: link:../flowable-dmn-moddle
       dmn-js:
@@ -249,7 +249,7 @@ importers:
 
   packages/modeler-core:
     dependencies:
-      '@softmodeler/flowable-moddle':
+      '@softflow/flowable-moddle':
         specifier: workspace:*
         version: link:../flowable-moddle
       bpmn-js:
@@ -277,7 +277,7 @@ importers:
 
   packages/palette-extensions:
     dependencies:
-      '@softmodeler/flowable-moddle':
+      '@softflow/flowable-moddle':
         specifier: workspace:*
         version: link:../flowable-moddle
     devDependencies:
@@ -293,16 +293,16 @@ importers:
 
   packages/properties-panel:
     dependencies:
-      '@softmodeler/flowable-moddle':
+      '@softflow/flowable-moddle':
         specifier: workspace:*
         version: link:../flowable-moddle
-      '@softmodeler/tokens':
+      '@softflow/tokens':
         specifier: workspace:*
         version: link:../tokens
-      '@softmodeler/ui-kit':
+      '@softflow/ui-kit':
         specifier: workspace:*
         version: link:../ui-kit
-      '@softmodeler/validators':
+      '@softflow/validators':
         specifier: workspace:*
         version: link:../validators
       lucide-react:
@@ -369,7 +369,7 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.1.0
         version: 1.2.8(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@softmodeler/tokens':
+      '@softflow/tokens':
         specifier: workspace:*
         version: link:../tokens
       class-variance-authority:

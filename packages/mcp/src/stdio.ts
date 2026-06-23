@@ -7,10 +7,10 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   // stderr so we don't corrupt the stdio JSON-RPC stream
-  console.error("[softmodeler-mcp] stdio server ready");
+  console.error("[softflow-mcp] stdio server ready");
 }
 
 main().catch((err) => {
-  console.error("[softmodeler-mcp] fatal:", err);
+  console.error("[softflow-mcp] fatal:", err);
   process.exit(1);
 });

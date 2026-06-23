@@ -17,7 +17,7 @@ import {
   ValidationSection,
 } from "../src/index.js";
 
-describe("@softmodeler/properties-panel", () => {
+describe("@softflow/properties-panel", () => {
   it("exports PropertiesPanel component", () => {
     expect(PropertiesPanel).toBeDefined();
     expect(typeof PropertiesPanel).toBe("function");

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { PropertyInput, PropertyTextarea } from "../components/PropertyInput.js";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 /** Convert a display name to a valid BPMN ID (no spaces, no special chars at start) */
 function nameToId(name: string): string {

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { PropertyInput } from "../components/PropertyInput.js";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface CamelTaskSectionProps {
   element: any;

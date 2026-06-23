@@ -1,7 +1,7 @@
 import * as React from "react";
-import { Input, Textarea } from "@softmodeler/ui-kit";
-import type { InputProps } from "@softmodeler/ui-kit";
-import type { TextareaProps } from "@softmodeler/ui-kit";
+import { Input, Textarea } from "@softflow/ui-kit";
+import type { InputProps } from "@softflow/ui-kit";
+import type { TextareaProps } from "@softflow/ui-kit";
 
 /**
  * Input that uses local state for typing and syncs to the model on blur.

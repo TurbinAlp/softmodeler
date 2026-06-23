@@ -1,6 +1,6 @@
-/** Thin client for the SoftModeler HTTP API — the single source of truth. */
-const BASE = process.env.SOFTMODELER_API_URL ?? "http://localhost:8787";
-const API_KEY = process.env.SOFTMODELER_API_KEY;
+/** Thin client for the Softflow HTTP API — the single source of truth. */
+const BASE = process.env.SOFTFLOW_API_URL ?? "http://localhost:8787";
+const API_KEY = process.env.SOFTFLOW_API_KEY;
 
 async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {

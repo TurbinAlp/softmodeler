@@ -1,7 +1,7 @@
 import { useContext } from "react";
-import { PropertiesPanel } from "@softmodeler/properties-panel";
-import { Toast, ToastContainer } from "@softmodeler/ui-kit";
-import type { ValidationIssue } from "@softmodeler/validators";
+import { PropertiesPanel } from "@softflow/properties-panel";
+import { Toast, ToastContainer } from "@softflow/ui-kit";
+import type { ValidationIssue } from "@softflow/validators";
 import { Layers, FolderTree } from "lucide-react";
 import { CanvasHostContext } from "./canvas-host-context.js";
 import { useEditorStore } from "../store/editor-store.js";

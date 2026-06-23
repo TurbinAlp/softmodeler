@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import Modeler from 'bpmn-js/lib/Modeler';
-import { flowableModdleDescriptor } from '@softmodeler/flowable-moddle';
+import { flowableModdleDescriptor } from '@softflow/flowable-moddle';
 import { flowableRendererModule } from './renderer/FlowableRenderer.js';
 import { ModelerContext } from './context/ModelerContext.js';
 import { getService } from './types.js';
-import type { BpmnModeler, SoftModelerCanvasProps } from './types.js';
+import type { BpmnModeler, SoftflowCanvasProps } from './types.js';
 
 /**
  * Main React wrapper around bpmn-js.
@@ -16,13 +16,13 @@ import type { BpmnModeler, SoftModelerCanvasProps } from './types.js';
  * React 18 StrictMode safe — uses a ref guard to prevent double-init on the
  * extra mount/unmount cycle that StrictMode performs in development.
  */
-export function SoftModelerCanvas({
+export function SoftflowCanvas({
   initialXml,
   onChange,
   readOnly: _readOnly,
   className,
   children,
-}: SoftModelerCanvasProps) {
+}: SoftflowCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const modelerRef = useRef<BpmnModeler | null>(null);
   const initGuardRef = useRef(false);
@@ -59,7 +59,7 @@ export function SoftModelerCanvas({
     // Import initial XML if provided
     if (initialXml) {
       void instance.importXML(initialXml).catch((err: unknown) => {
-        console.error('[SoftModelerCanvas] Failed to import initial XML:', err);
+        console.error('[SoftflowCanvas] Failed to import initial XML:', err);
       });
     }
 
@@ -72,7 +72,7 @@ export function SoftModelerCanvas({
           onChangeRef.current?.(xml);
         },
         (err: unknown) => {
-          console.error('[SoftModelerCanvas] Failed to save XML:', err);
+          console.error('[SoftflowCanvas] Failed to save XML:', err);
         },
       );
     };

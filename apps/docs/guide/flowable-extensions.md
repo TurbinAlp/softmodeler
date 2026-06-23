@@ -1,10 +1,10 @@
 # Flowable Extensions
 
-SoftModeler provides first-class support for Flowable BPMN extensions. This page documents all supported extension attributes and elements.
+Softflow provides first-class support for Flowable BPMN extensions. This page documents all supported extension attributes and elements.
 
 ## Overview
 
-Flowable extends the BPMN 2.0 standard with additional attributes and elements under the `http://flowable.org/bpmn` namespace. SoftModeler reads, writes, and validates these extensions natively.
+Flowable extends the BPMN 2.0 standard with additional attributes and elements under the `http://flowable.org/bpmn` namespace. Softflow reads, writes, and validates these extensions natively.
 
 ## UserTask Extensions
 

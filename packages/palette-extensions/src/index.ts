@@ -9,7 +9,7 @@ export type { PaletteEntry, BpmnElement, FlowableTaskType } from './types.js';
  *
  * Usage with bpmn-js:
  * ```ts
- * import flowablePaletteModule from '@softmodeler/palette-extensions';
+ * import flowablePaletteModule from '@softflow/palette-extensions';
  *
  * const modeler = new BpmnModeler({
  *   additionalModules: [flowablePaletteModule],

@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router";
-import { IconButton } from "@softmodeler/ui-kit";
+import { IconButton } from "@softflow/ui-kit";
 import { Box, Boxes, Code, AlertTriangle, PanelRight } from "lucide-react";
 import { useEditorStore } from "../store/editor-store.js";
 
@@ -35,7 +35,7 @@ export function TopBar() {
           >
             <Box size={16} color="#fff" />
           </div>
-          <span className="text-[14px] font-semibold text-slate-blue whitespace-nowrap">SoftModeler</span>
+          <span className="text-[14px] font-semibold text-slate-blue whitespace-nowrap">Softflow</span>
         </button>
         <span className="flex items-center gap-1 text-[13px] min-w-0">
           <span className="text-slate-blue-muted">/</span>

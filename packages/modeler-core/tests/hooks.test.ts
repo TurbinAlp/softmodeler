@@ -204,7 +204,7 @@ describe('module exports', () => {
   // 5s timeout, so give this single test extra headroom.
   it('barrel exports are importable', async () => {
     const mod = await import('../src/index.js');
-    expect(mod.SoftModelerCanvas).toBeDefined();
+    expect(mod.SoftflowCanvas).toBeDefined();
     expect(mod.ModelerContext).toBeDefined();
     expect(mod.useModeler).toBeDefined();
     expect(mod.useSelection).toBeDefined();

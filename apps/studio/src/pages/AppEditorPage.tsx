@@ -6,11 +6,11 @@ import {
   useSelection,
   createModeler,
   getService,
-} from "@softmodeler/modeler-core";
-import type { BpmnModeler } from "@softmodeler/modeler-core";
-import { DmnModelerContext, useDmnModeler, createDmnModeler, openEditableView } from "@softmodeler/dmn-core";
-import type { DmnModeler } from "@softmodeler/dmn-core";
-import { validate } from "@softmodeler/validators";
+} from "@softflow/modeler-core";
+import type { BpmnModeler } from "@softflow/modeler-core";
+import { DmnModelerContext, useDmnModeler, createDmnModeler, openEditableView } from "@softflow/dmn-core";
+import type { DmnModeler } from "@softflow/dmn-core";
+import { validate } from "@softflow/validators";
 import { useEditorStore } from "../store/editor-store.js";
 import { api } from "../lib/api.js";
 import { Layout } from "../components/Layout.js";

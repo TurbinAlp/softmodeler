@@ -1,6 +1,6 @@
 # Properties Panel
 
-The `@softmodeler/properties-panel` package provides a configurable properties panel for editing BPMN element attributes, including Flowable extensions.
+The `@softflow/properties-panel` package provides a configurable properties panel for editing BPMN element attributes, including Flowable extensions.
 
 ## PropertiesPanel
 
@@ -19,11 +19,11 @@ The main component that renders the properties editing UI.
 ### Example
 
 ```tsx
-import { PropertiesPanel } from "@softmodeler/properties-panel";
+import { PropertiesPanel } from "@softflow/properties-panel";
 
 function App() {
   return (
-    <SoftModelerCanvas xml={bpmnXml}>
+    <SoftflowCanvas xml={bpmnXml}>
       <PropertiesPanel
         position="right"
         width={400}
@@ -31,7 +31,7 @@ function App() {
           console.log(`${id}.${prop} = ${value}`);
         }}
       />
-    </SoftModelerCanvas>
+    </SoftflowCanvas>
   );
 }
 ```
@@ -77,7 +77,7 @@ interface PropertyField {
 Register a custom property provider at runtime.
 
 ```ts
-import { registerProvider } from "@softmodeler/properties-panel";
+import { registerProvider } from "@softflow/properties-panel";
 
 registerProvider({
   id: "custom-service-props",
@@ -116,7 +116,7 @@ registerProvider({
 ### Adding a Custom Tab
 
 ```tsx
-import { registerProvider } from "@softmodeler/properties-panel";
+import { registerProvider } from "@softflow/properties-panel";
 
 // Add documentation fields to all flow elements
 registerProvider({
@@ -152,8 +152,8 @@ registerProvider({
 ### Conditional Field Visibility
 
 ```tsx
-import { PropertiesPanel } from "@softmodeler/properties-panel";
-import { useSelection } from "@softmodeler/modeler-core";
+import { PropertiesPanel } from "@softflow/properties-panel";
+import { useSelection } from "@softflow/modeler-core";
 
 function ConditionalPanel() {
   const { primary } = useSelection();

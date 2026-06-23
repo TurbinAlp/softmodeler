@@ -1,5 +1,5 @@
 {
-  "name": "@softmodeler/api",
+  "name": "@softflow/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
   "dependencies": {
     "@hono/node-server": "^1.14.0",
     "@modelcontextprotocol/sdk": "^1.13.0",
-    "@softmodeler/core": "workspace:*",
+    "@softflow/core": "workspace:*",
     "hono": "^4.7.0"
   },
   "devDependencies": {

@@ -14,8 +14,8 @@ import {
   DialogHeader,
   DialogFooter,
   DialogTitle,
-} from "@softmodeler/ui-kit";
-import type { ValidationIssue } from "@softmodeler/validators";
+} from "@softflow/ui-kit";
+import type { ValidationIssue } from "@softflow/validators";
 import { Plus, Pencil, Trash2, GripVertical } from "lucide-react";
 
 export interface FormFieldsSectionProps {

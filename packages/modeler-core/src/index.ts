@@ -1,5 +1,5 @@
 // Component
-export { SoftModelerCanvas } from './SoftModelerCanvas.js';
+export { SoftflowCanvas } from './SoftflowCanvas.js';
 
 // Renderer
 export { flowableRendererModule } from './renderer/FlowableRenderer.js';
@@ -33,6 +33,6 @@ export type {
   ElementRegistry,
   Canvas,
   ModelerServices,
-  SoftModelerCanvasProps,
+  SoftflowCanvasProps,
   CommandStackState,
 } from './types.js';

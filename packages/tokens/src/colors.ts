@@ -1,5 +1,5 @@
 /**
- * Single source of truth for SoftModeler colors.
+ * Single source of truth for Softflow colors.
  *
  * `baseColors` are exact, authored hex values. Change one here and it
  * propagates everywhere — CSS utilities, CSS `var(--color-*)`, and JS

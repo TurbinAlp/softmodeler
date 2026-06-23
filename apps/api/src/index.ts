@@ -1,15 +1,15 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import * as core from "@softmodeler/core";
+import * as core from "@softflow/core";
 
 const app = new Hono();
 
 app.use("*", cors());
 
-// API-key auth. Only enforced when SOFTMODELER_API_KEY is set (so local dev,
+// API-key auth. Only enforced when SOFTFLOW_API_KEY is set (so local dev,
 // which leaves it unset, stays open). Set it for remote/shared deployments.
-const API_KEY = process.env.SOFTMODELER_API_KEY;
+const API_KEY = process.env.SOFTFLOW_API_KEY;
 app.use("/api/*", async (c, next) => {
   if (API_KEY && c.req.header("Authorization") !== `Bearer ${API_KEY}`) {
     return c.json({ error: "unauthorized" }, 401);
@@ -135,6 +135,6 @@ app.onError((err, c) => {
 
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port });
-console.log(`[api] SoftModeler API listening on http://localhost:${port}`);
+console.log(`[api] Softflow API listening on http://localhost:${port}`);
 
 export { app };

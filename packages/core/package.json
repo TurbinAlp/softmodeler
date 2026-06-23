@@ -1,5 +1,5 @@
 {
-  "name": "@softmodeler/core",
+  "name": "@softflow/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,9 +20,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@softmodeler/flowable-moddle": "workspace:*",
-    "@softmodeler/flowable-dmn-moddle": "workspace:*",
-    "@softmodeler/validators": "workspace:*",
+    "@softflow/flowable-moddle": "workspace:*",
+    "@softflow/flowable-dmn-moddle": "workspace:*",
+    "@softflow/validators": "workspace:*",
     "@dagrejs/dagre": "^1.1.4",
     "better-sqlite3": "^11.8.0",
     "bpmn-moddle": "^10.0.0",

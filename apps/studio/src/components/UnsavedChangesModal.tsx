@@ -3,7 +3,7 @@ import {
   DialogContent,
   DialogTitle,
   Button,
-} from "@softmodeler/ui-kit";
+} from "@softflow/ui-kit";
 import { AlertTriangle } from "lucide-react";
 import { useEditorStore } from "../store/editor-store.js";
 

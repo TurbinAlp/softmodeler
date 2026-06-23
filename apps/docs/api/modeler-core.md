@@ -1,8 +1,8 @@
 # Modeler Core
 
-The `@softmodeler/modeler-core` package provides the main canvas component and React hooks for interacting with the BPMN modeler.
+The `@softflow/modeler-core` package provides the main canvas component and React hooks for interacting with the BPMN modeler.
 
-## SoftModelerCanvas
+## SoftflowCanvas
 
 The primary component that renders the BPMN modeling canvas.
 
@@ -19,7 +19,7 @@ The primary component that renders the BPMN modeling canvas.
 ### Example
 
 ```tsx
-<SoftModelerCanvas
+<SoftflowCanvas
   xml={bpmnXml}
   onSave={(xml) => saveToDisk(xml)}
   onChange={(xml) => setDirty(true)}
@@ -27,19 +27,19 @@ The primary component that renders the BPMN modeling canvas.
 >
   <Toolbar />
   <PropertiesPanel />
-</SoftModelerCanvas>
+</SoftflowCanvas>
 ```
 
 ## Hooks
 
-All hooks must be called inside a component rendered as a child of `SoftModelerCanvas`.
+All hooks must be called inside a component rendered as a child of `SoftflowCanvas`.
 
 ### useModeler
 
 Returns the modeler instance with full access to the modeling API.
 
 ```tsx
-import { useModeler } from "@softmodeler/modeler-core";
+import { useModeler } from "@softflow/modeler-core";
 
 function ExportButton() {
   const modeler = useModeler();
@@ -67,7 +67,7 @@ function ExportButton() {
 Tracks the currently selected element(s) on the canvas.
 
 ```tsx
-import { useSelection } from "@softmodeler/modeler-core";
+import { useSelection } from "@softflow/modeler-core";
 
 function SelectionInfo() {
   const { selected, primary } = useSelection();
@@ -91,7 +91,7 @@ function SelectionInfo() {
 Returns the business object for a specific element by ID.
 
 ```tsx
-import { useElement } from "@softmodeler/modeler-core";
+import { useElement } from "@softflow/modeler-core";
 
 function ElementDetails({ elementId }: { elementId: string }) {
   const element = useElement(elementId);
@@ -120,7 +120,7 @@ function ElementDetails({ elementId }: { elementId: string }) {
 Provides undo/redo functionality and command execution.
 
 ```tsx
-import { useCommandStack } from "@softmodeler/modeler-core";
+import { useCommandStack } from "@softflow/modeler-core";
 
 function UndoRedo() {
   const { undo, redo, canUndo, canRedo, execute } = useCommandStack();
@@ -149,7 +149,7 @@ function UndoRedo() {
 Subscribe to modeler events for custom integrations.
 
 ```tsx
-import { useEventBus } from "@softmodeler/modeler-core";
+import { useEventBus } from "@softflow/modeler-core";
 import { useEffect } from "react";
 
 function EventLogger() {

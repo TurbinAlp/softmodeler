@@ -1,6 +1,6 @@
 <div align="center">
 
-# SoftModeler
+# Softflow
 
 **A modern, open-source BPMN 2.0 Process Designer for Flowable**
 
@@ -8,7 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
 [![Flowable](https://img.shields.io/badge/Flowable-Compatible-e4372e.svg)](https://www.flowable.com/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/softmodeler/softmodeler/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/softflow/softflow/pulls)
 
 Build, validate, and export Flowable-compatible BPMN 2.0 process definitions — entirely in your browser.
 
@@ -19,11 +19,11 @@ Build, validate, and export Flowable-compatible BPMN 2.0 process definitions —
 ---
 
 <!-- Replace with actual screenshot -->
-<!-- ![SoftModeler Editor](docs/screenshots/editor-hero.png) -->
+<!-- ![Softflow Editor](docs/screenshots/editor-hero.png) -->
 
-## Why SoftModeler?
+## Why Softflow?
 
-Existing open-source BPMN tools either lack **Flowable-specific properties** or feel outdated. SoftModeler is built from the ground up with Flowable compatibility in mind — assignees, listeners, form fields, call activity parameters, async configuration, and more — all with a clean, modern UI.
+Existing open-source BPMN tools either lack **Flowable-specific properties** or feel outdated. Softflow is built from the ground up with Flowable compatibility in mind — assignees, listeners, form fields, call activity parameters, async configuration, and more — all with a clean, modern UI.
 
 > **No backend required.** Everything runs in the browser. Import a file, design your process, export and deploy to Flowable.
 
@@ -83,8 +83,8 @@ Existing open-source BPMN tools either lack **Flowable-specific properties** or 
 
 ```bash
 # Clone the repository
-git clone https://github.com/softmodeler/softmodeler.git
-cd softmodeler
+git clone https://github.com/softflow/softflow.git
+cd softflow
 
 # Install dependencies
 pnpm install
@@ -109,10 +109,10 @@ Open **http://localhost:5173** — you're ready to model.
 
 ## 🏗 Architecture
 
-SoftModeler is a **pnpm monorepo** powered by Turbo:
+Softflow is a **pnpm monorepo** powered by Turbo:
 
 ```
-softmodeler/
+softflow/
 ├── apps/
 │   ├── studio/                 Main web application (Vite + React)
 │   └── docs/                   Documentation (VitePress)
@@ -144,7 +144,7 @@ softmodeler/
 
 ### Packages
 
-#### `@softmodeler/modeler-core`
+#### `@softflow/modeler-core`
 bpmn-js integration for React — context provider and hooks:
 
 ```tsx
@@ -153,16 +153,16 @@ const selection = useSelection();   // selected elements
 const { undo, redo } = useCommandStack();
 ```
 
-#### `@softmodeler/properties-panel`
+#### `@softflow/properties-panel`
 Provider/section registry mapping BPMN types → property editors. Supports General, Assignment, Implementation, Script, Call Activity, Multi-Instance, Listeners, Form Fields, Conditions, Event Definitions, and more.
 
-#### `@softmodeler/validators`
+#### `@softflow/validators`
 Validation engine with rules for missing names, disconnected elements, missing start/end events, gateway conditions, service task implementation, user task assignment, and more.
 
-#### `@softmodeler/flowable-moddle`
+#### `@softflow/flowable-moddle`
 bpmn-moddle descriptor for Flowable extensions — assignee, candidateUsers, listeners, async config, call activity parameters, form properties, etc.
 
-#### `@softmodeler/ui-kit`
+#### `@softflow/ui-kit`
 Shared component library: Button, Dialog, Select, Switch, Tabs, Accordion, Input, Toast, and more. Built on Radix UI with a Tailwind preset.
 
 ## 🎨 Design System
@@ -215,6 +215,6 @@ Contributions are welcome! Whether it's bug reports, feature requests, or pull r
 
 **Built with care for the Flowable community.**
 
-If you find SoftModeler useful, consider giving it a ⭐ on GitHub.
+If you find Softflow useful, consider giving it a ⭐ on GitHub.
 
 </div>

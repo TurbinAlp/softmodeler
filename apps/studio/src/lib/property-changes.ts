@@ -18,7 +18,7 @@
  * deliberately loosely typed.
  */
 
-import { getService } from "@softmodeler/modeler-core";
+import { getService } from "@softflow/modeler-core";
 import type {
   BpmnElement,
   BpmnModeler,
@@ -26,7 +26,7 @@ import type {
   Moddle,
   ModdleElement,
   ElementRegistry,
-} from "@softmodeler/modeler-core";
+} from "@softflow/modeler-core";
 
 interface ChangeContext {
   sel: BpmnElement;

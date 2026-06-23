@@ -8,7 +8,7 @@ import {
   sanitizeNumeric,
   type InputColumn,
   type OutputColumn,
-} from "@softmodeler/dmn-core";
+} from "@softflow/dmn-core";
 
 const TYPES: { value: string; label: string }[] = [
   { value: "string", label: "String" },

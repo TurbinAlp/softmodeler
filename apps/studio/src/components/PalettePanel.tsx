@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from "react";
-import { useModeler } from "@softmodeler/modeler-core";
+import { useModeler } from "@softflow/modeler-core";
 import {
   IconButton,
-} from "@softmodeler/ui-kit";
+} from "@softflow/ui-kit";
 import {
   ChevronDown,
   ChevronRight,

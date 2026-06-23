@@ -1,5 +1,5 @@
 import DmnModeler from "dmn-js/lib/Modeler";
-import { flowableDmnModdleDescriptor } from "@softmodeler/flowable-dmn-moddle";
+import { flowableDmnModdleDescriptor } from "@softflow/flowable-dmn-moddle";
 import { simpleInputModule } from "./simple-input/index.js";
 import type { DmnModeler as DmnModelerInstance } from "./types.js";
 

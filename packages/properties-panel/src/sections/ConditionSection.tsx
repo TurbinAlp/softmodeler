@@ -1,7 +1,7 @@
 import * as React from "react";
-import { Switch } from "@softmodeler/ui-kit";
+import { Switch } from "@softflow/ui-kit";
 import { PropertyTextarea } from "../components/PropertyInput.js";
-import type { ValidationIssue } from "@softmodeler/validators";
+import type { ValidationIssue } from "@softflow/validators";
 
 export interface ConditionSectionProps {
   element: any;

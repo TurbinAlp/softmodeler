@@ -1,5 +1,5 @@
 {
-  "name": "@softmodeler/properties-panel",
+  "name": "@softflow/properties-panel",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -22,10 +22,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@softmodeler/flowable-moddle": "workspace:*",
-    "@softmodeler/tokens": "workspace:*",
-    "@softmodeler/ui-kit": "workspace:*",
-    "@softmodeler/validators": "workspace:*",
+    "@softflow/flowable-moddle": "workspace:*",
+    "@softflow/tokens": "workspace:*",
+    "@softflow/ui-kit": "workspace:*",
+    "@softflow/validators": "workspace:*",
     "lucide-react": "^0.460.0"
   },
   "peerDependencies": {

@@ -1,5 +1,5 @@
-import { IconButton, Separator } from "@softmodeler/ui-kit";
-import { useModeler } from "@softmodeler/modeler-core";
+import { IconButton, Separator } from "@softflow/ui-kit";
+import { useModeler } from "@softflow/modeler-core";
 import { ZoomIn, ZoomOut, Maximize, RotateCcw } from "lucide-react";
 import { useCallback } from "react";
 

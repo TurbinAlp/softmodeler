@@ -1,5 +1,5 @@
 /**
- * HTTP client for the SoftModeler API (apps/api). Replaces the old IndexedDB
+ * HTTP client for the Softflow API (apps/api). Replaces the old IndexedDB
  * persistence so the browser app and MCP/AI share one SQLite-backed store.
  */
 export type ModelType = "bpmn" | "dmn" | "cmmn";

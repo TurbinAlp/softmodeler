@@ -4,9 +4,9 @@ import { apiClient } from "./api-client.js";
 
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 
-/** Build a SoftModeler MCP server with all tools registered (proxying to the API). */
+/** Build a Softflow MCP server with all tools registered (proxying to the API). */
 export function createMcpServer(): McpServer {
-  const server = new McpServer({ name: "softmodeler", version: "0.1.0" });
+  const server = new McpServer({ name: "softflow", version: "0.1.0" });
 
   // ── BPMN logic ──
   server.registerTool(
@@ -33,7 +33,7 @@ export function createMcpServer(): McpServer {
   // ── Apps & models ──
   server.registerTool(
     "list_apps",
-    { description: "List all SoftModeler apps.", inputSchema: {} },
+    { description: "List all Softflow apps.", inputSchema: {} },
     async () => json(await apiClient.listApps()),
   );
   server.registerTool(

@@ -1,5 +1,5 @@
 {
-  "name": "@softmodeler/flowable-dmn-moddle",
+  "name": "@softflow/flowable-dmn-moddle",
   "version": "0.1.0",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 import { DmnModdle } from "dmn-moddle";
-import { flowableDmnModdleDescriptor } from "@softmodeler/flowable-dmn-moddle";
-import { validateDmn, type ValidationIssue } from "@softmodeler/validators";
+import { flowableDmnModdleDescriptor } from "@softflow/flowable-dmn-moddle";
+import { validateDmn, type ValidationIssue } from "@softflow/validators";
 
 function escapeXml(str: string): string {
   return str
@@ -24,7 +24,7 @@ const DEFAULT_DECISION_XML = `<?xml version="1.0" encoding="UTF-8"?>
              id="definitions_KEY"
              name="NAME"
              namespace="http://www.flowable.org/dmn"
-             exporter="SoftModeler"
+             exporter="Softflow"
              exporterVersion="1.0">
   <decision id="KEY" name="NAME">
     <decisionTable id="decisionTable_KEY" hitPolicy="FIRST">

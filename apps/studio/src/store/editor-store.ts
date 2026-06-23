@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import type { ValidationIssue } from "@softmodeler/validators";
-import type { BpmnElement } from "@softmodeler/modeler-core";
+import type { ValidationIssue } from "@softflow/validators";
+import type { BpmnElement } from "@softflow/modeler-core";
 import { api, type ModelType } from "../lib/api.js";
 
 export interface ToastMessage {
